@@ -5,8 +5,14 @@ async function getAllUtilisateurs() {
   return rows;
 }
 
+async function getUtilisateurByLogin(login) {
+  const { rows } = await query('SELECT * FROM utilisateurs WHERE login = $1 LIMIT 1;', [login]);
+  return rows[0] || null;
+}
+
 module.exports = {
   getAllUtilisateurs,
+  getUtilisateurByLogin,
 };
 
 

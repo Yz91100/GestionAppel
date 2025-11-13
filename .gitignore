@@ -48,3 +48,5 @@ frontend/.vite/
 frontend/.next/
 frontend/.cache/
 backend/.cache/
+
+backend/tttt.js

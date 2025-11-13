@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const dotenv = require('dotenv');
 const utilisateursRoutes = require('./view/utilisateursRoutes');
+const authRoutes = require('./view/authRoutes');
 
 const backendEnvPath = path.resolve(__dirname, '.env');
 const rootEnvPath = path.resolve(__dirname, '..', '.env');
@@ -32,6 +33,7 @@ app.get('/', (req, res) => {
 
 // Routes MVC
 app.use(utilisateursRoutes);
+app.use(authRoutes);
 
 // Gestion d'erreurs simple
 app.use((err, req, res, next) => {
