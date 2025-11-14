@@ -32,6 +32,24 @@ async function deleteUtilisateur(id) {
   return query('DELETE FROM utilisateurs WHERE id_utilisateur = $1;', [id]);
 }
 
+// Récupérer par ID
+async function getUtilisateurById(id) {
+  const result = await query(
+    'SELECT * FROM utilisateurs WHERE id_utilisateur = $1',
+    [id]
+  );
+  return result.rows[0];
+}
+
+// Mettre à jour le mot de passe (ancien style)
+async function updateMotDePasse(id, nouveauHash) {
+  const result = await query(
+    'UPDATE utilisateurs SET mot_de_passe = $1 WHERE id_utilisateur = $2',
+    [nouveauHash, id]
+  );
+  return result.rowCount;
+}
+
 // Mettre à jour le token de réinitialisation
 async function updateResetToken(email, resetToken, resetTokenExpiry) {
   await query(
@@ -40,7 +58,7 @@ async function updateResetToken(email, resetToken, resetTokenExpiry) {
   );
 }
 
-// Mettre à jour le mot de passe et vérifier le token
+// Mettre à jour le mot de passe avec token de réinitialisation
 async function updatePassword(resetToken, newPassword) {
   const { rows } = await query(
     'UPDATE utilisateurs SET mot_de_passe = $1, reset_token = NULL, reset_token_expiry = NULL WHERE reset_token = $2 AND reset_token_expiry > NOW() RETURNING *;',
@@ -64,6 +82,8 @@ module.exports = {
   getUtilisateurByEmail,
   createUtilisateur,
   deleteUtilisateur,
+  getUtilisateurById,
+  updateMotDePasse,
   updateResetToken,
   updatePassword,
   changePassword,
