@@ -24,7 +24,6 @@ async function deleteUtilisateur(id) {
   return query('DELETE FROM utilisateurs WHERE id_utilisateur = $1;', [id]);
 }
 
-
 async function getUtilisateurById(id) {
   const result = await query(
     'SELECT * FROM utilisateurs WHERE id_utilisateur = $1',
@@ -41,15 +40,11 @@ async function updateMotDePasse(id, nouveauHash) {
   return result.rowCount; // 1 si OK
 }
 
-
-
-
-
 module.exports = {
   getAllUtilisateurs,
   getUtilisateurByLogin,
   createUtilisateur,
   deleteUtilisateur,
   getUtilisateurById,
-  updateMotDePasse
+  updateMotDePasse,
 };

@@ -11,11 +11,52 @@ function verifierToken(req, res, next) {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded; // contient id_utilisateur, login, role
+    req.user = decoded; // contient sub (id_utilisateur), login, role
     next();
   } catch (error) {
     res.status(401).json({ error: 'Token invalide.' });
   }
 }
 
-module.exports = verifierToken;
+function verifierRoleEnseignant(req, res, next) {
+  if (!req.user) {
+    return res.status(401).json({ error: 'Token non vérifié.' });
+  }
+
+  if (req.user.role !== 'enseignant') {
+    return res.status(403).json({ error: 'Accès refusé. Rôle enseignant requis.' });
+  }
+
+  next();
+}
+
+function verifierRoleScolarite(req, res, next) {
+  if (!req.user) {
+    return res.status(401).json({ error: 'Token non vérifié.' });
+  }
+
+  if (req.user.role !== 'scolarite') {
+    return res.status(403).json({ error: 'Accès refusé. Rôle scolarité requis.' });
+  }
+
+  next();
+}
+
+function verifierRoleEnseignantOuScolarite(req, res, next) {
+  if (!req.user) {
+    return res.status(401).json({ error: 'Token non vérifié.' });
+  }
+
+  if (req.user.role !== 'enseignant' && req.user.role !== 'scolarite') {
+    return res.status(403).json({ error: 'Accès refusé. Rôle enseignant ou scolarité requis.' });
+  }
+
+  next();
+}
+
+module.exports = {
+  verifierToken,
+  verifierRoleEnseignant,
+  verifierRoleScolarite,
+  verifierRoleEnseignantOuScolarite,
+};
