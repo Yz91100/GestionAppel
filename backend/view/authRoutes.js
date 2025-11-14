@@ -3,7 +3,10 @@ const router = express.Router();
 const authController = require('../controller/authController');
 const { sendResetEmail } = require('../utils/emailService');
 
+// Routes de login et authentification
 router.post('/login', authController.handleLogin);
+
+// Routes de réinitialisation de mot de passe
 router.post('/forgot-password', authController.requestPasswordReset);
 router.post('/reset-password', authController.resetPassword);
 router.post('/change-password', authController.changePassword);

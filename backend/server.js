@@ -4,6 +4,7 @@ const fs = require('fs');
 const dotenv = require('dotenv');
 const utilisateursRoutes = require('./view/utilisateursRoutes');
 const authRoutes = require('./view/authRoutes');
+const scolariteRoutes = require('./view/scolariteRoutes');
 
 const backendEnvPath = path.resolve(__dirname, '.env');
 const rootEnvPath = path.resolve(__dirname, '..', '.env');
@@ -39,9 +40,10 @@ app.get('/', (req, res) => {
   res.send('Bienvenue sur mon API Express 🚀');
 });
 
-// Routes MVC
-app.use(utilisateursRoutes);
-app.use(authRoutes);
+app.use('/api', utilisateursRoutes);
+app.use('/api', authRoutes);
+app.use('/api', scolariteRoutes);
+
 
 // Gestion d'erreurs simple
 app.use((err, req, res, next) => {
