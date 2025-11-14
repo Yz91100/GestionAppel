@@ -26,7 +26,7 @@ async function deleteUtilisateur(id) {
 
 
 async function getUtilisateurById(id) {
-  const result = await pool.query(
+  const result = await query(
     'SELECT * FROM utilisateurs WHERE id_utilisateur = $1',
     [id]
   );
@@ -34,7 +34,7 @@ async function getUtilisateurById(id) {
 }
 
 async function updateMotDePasse(id, nouveauHash) {
-  const result = await pool.query(
+  const result = await query(
     'UPDATE utilisateurs SET mot_de_passe = $1 WHERE id_utilisateur = $2',
     [nouveauHash, id]
   );
