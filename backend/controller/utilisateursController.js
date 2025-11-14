@@ -3,6 +3,7 @@ const {
   getAllUtilisateurs,
   createUtilisateur,
   deleteUtilisateur,
+  getUtilisateurById, updateMotDePasse,
 } = require('../models/utilisateursModel');
 
 const SALT_ROUNDS = parseInt(process.env.BCRYPT_SALT_ROUNDS || '10', 10);
@@ -59,10 +60,49 @@ async function supprimerUtilisateur(req, res, next) {
   }
 }
 
+
+
+async function modifierMotDePasse(req, res, next) {
+  try {
+    const { id } = req.params;
+    const { ancien_mdp, nouveau_mdp } = req.body;
+
+    if (!ancien_mdp || !nouveau_mdp) {
+      return res.status(400).json({ error: 'ancien_mdp et nouveau_mdp sont requis.' });
+    }
+
+    const utilisateur = await getUtilisateurById(id);
+    if (!utilisateur) {
+      return res.status(404).json({ error: 'Utilisateur introuvable.' });
+    }
+
+    // Vérifier l'ancien mot de passe
+    const match = await bcrypt.compare(ancien_mdp, utilisateur.mot_de_passe);
+    if (!match) {
+      return res.status(401).json({ error: 'Ancien mot de passe incorrect.' });
+    }
+
+    // Hasher le nouveau mot de passe
+    const hashed = await bcrypt.hash(nouveau_mdp, SALT_ROUNDS);
+
+    await updateMotDePasse(id, hashed);
+
+    res.json({ message: 'Mot de passe modifié avec succès.' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+
+
+
 module.exports = {
   afficherUtilisateurs,
   ajouterUtilisateur,
   supprimerUtilisateur,
+  modifierMotDePasse,
 };
+
+
 
 
