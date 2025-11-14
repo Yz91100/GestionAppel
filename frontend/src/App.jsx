@@ -6,6 +6,8 @@ import EnseignantHome from './pages/EnseignantHome';
 import ScolariteHome from './pages/ScolariteHome';
 import EtudiantDetails from './pages/EtudiantDetails';
 import AppelEdit from './pages/AppelEdit';
+import AbsencesFilter from './components/AbsencesFilter';
+import UserManagement from './components/UserManagement';
 
 function App() {
   return (
@@ -18,6 +20,8 @@ function App() {
         <Route path="/scolarite" element={<ScolariteHome />} />
         <Route path="/scolarite/etudiant/:id" element={<EtudiantDetails />} />
         <Route path="/scolarite/appel/:id/edit" element={<AppelEdit />} />
+        <Route path="/scolarite/absences-filter" element={<AbsencesFilter />} />
+        <Route path="/scolarite/users" element={<UserManagement />} />
       </Routes>
     </Router>
   );
