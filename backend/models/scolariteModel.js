@@ -1,0 +1,270 @@
+const { query } = require('../middleware/connexion_db');
+
+/**
+ * US30 - Liste des absents d'un cours donné
+ */
+async function getAbsentsByCours(idCours) {
+  const sql = `
+    SELECT 
+      e.id_etudiant,
+      e.nom,
+      e.prenom,
+      e.photo,
+      c.nom_cours,
+      c.date_cours,
+      c.creneau,
+      u.nom as enseignant_nom,
+      u.prenom as enseignant_prenom
+    FROM e_appel ea
+    JOIN etudiants e ON ea.id_etudiant = e.id_etudiant
+    JOIN appel a ON ea.id_appel = a.id_appel
+    JOIN cours c ON a.id_cours = c.id_cours
+    LEFT JOIN utilisateurs u ON c.id_enseignant = u.id_utilisateur
+    WHERE ea.presence = 'absent' AND c.id_cours = $1
+    ORDER BY e.nom, e.prenom
+  `;
+  const { rows } = await query(sql, [idCours]);
+  return rows;
+}
+
+/**
+ * US31 - Récapitulatif des absences de la semaine
+ */
+async function getAbsencesWeek(dateDebut, dateFin, idGroupe = null, idEtudiant = null) {
+  let sql = `
+    SELECT 
+      e.id_etudiant,
+      e.nom,
+      e.prenom,
+      COUNT(*) as nb_absences,
+      g.nom_groupe
+    FROM e_appel ea
+    JOIN etudiants e ON ea.id_etudiant = e.id_etudiant
+    JOIN appel a ON ea.id_appel = a.id_appel
+    JOIN cours c ON a.id_cours = c.id_cours
+    JOIN e_groupe eg ON e.id_etudiant = eg.id_etudiant
+    JOIN groupe g ON eg.id_groupe = g.id_groupe
+    WHERE ea.presence = 'absent'
+      AND c.date_cours BETWEEN $1 AND $2
+  `;
+  
+  const params = [dateDebut, dateFin];
+  
+  if (idGroupe) {
+    sql += ` AND g.id_groupe = $${params.length + 1}`;
+    params.push(idGroupe);
+  }
+  
+  if (idEtudiant) {
+    sql += ` AND e.id_etudiant = $${params.length + 1}`;
+    params.push(idEtudiant);
+  }
+  
+  sql += ` GROUP BY e.id_etudiant, e.nom, e.prenom, g.nom_groupe ORDER BY nb_absences DESC`;
+  
+  const { rows } = await query(sql, params);
+  return rows;
+}
+
+/**
+ * US33 - Historique complet d'un étudiant
+ */
+async function getHistoriqueEtudiant(idEtudiant) {
+  const sql = `
+    SELECT 
+      c.id_cours,
+      c.nom_cours,
+      c.date_cours,
+      c.creneau,
+      ea.presence,
+      u.nom as enseignant_nom,
+      u.prenom as enseignant_prenom,
+      a.date_appel
+    FROM e_appel ea
+    JOIN appel a ON ea.id_appel = a.id_appel
+    JOIN cours c ON a.id_cours = c.id_cours
+    LEFT JOIN utilisateurs u ON c.id_enseignant = u.id_utilisateur
+    WHERE ea.id_etudiant = $1
+    ORDER BY c.date_cours DESC, c.creneau DESC
+  `;
+  const { rows } = await query(sql, [idEtudiant]);
+  return rows;
+}
+
+/**
+ * US34 - Filtres dynamiques
+ */
+async function getAbsencesFiltered(filters = {}) {
+  const { idGroupe, idEnseignant, dateDebut, dateFin } = filters;
+  
+  let sql = `
+    SELECT 
+      e.id_etudiant,
+      e.nom,
+      e.prenom,
+      e.photo,
+      c.id_cours,
+      c.nom_cours,
+      c.date_cours,
+      c.creneau,
+      g.nom_groupe,
+      u.nom as enseignant_nom,
+      u.prenom as enseignant_prenom,
+      a.id_appel
+    FROM e_appel ea
+    JOIN etudiants e ON ea.id_etudiant = e.id_etudiant
+    JOIN appel a ON ea.id_appel = a.id_appel
+    JOIN cours c ON a.id_cours = c.id_cours
+    JOIN e_groupe eg ON e.id_etudiant = eg.id_etudiant
+    JOIN groupe g ON eg.id_groupe = g.id_groupe
+    LEFT JOIN utilisateurs u ON c.id_enseignant = u.id_utilisateur
+    WHERE ea.presence = 'absent'
+  `;
+  
+  const params = [];
+  
+  if (idGroupe) {
+    sql += ` AND g.id_groupe = $${params.length + 1}`;
+    params.push(idGroupe);
+  }
+  
+  if (idEnseignant) {
+    sql += ` AND c.id_enseignant = $${params.length + 1}`;
+    params.push(idEnseignant);
+  }
+  
+  if (dateDebut && dateFin) {
+    sql += ` AND c.date_cours BETWEEN $${params.length + 1} AND $${params.length + 2}`;
+    params.push(dateDebut, dateFin);
+  }
+  
+  sql += ` ORDER BY c.date_cours DESC, e.nom, e.prenom`;
+  
+  const { rows } = await query(sql, params);
+  return rows;
+}
+
+/**
+ * US33 - Recherche étudiant
+ */
+async function searchEtudiants(searchTerm) {
+  const sql = `
+    SELECT 
+      e.id_etudiant,
+      e.nom,
+      e.prenom,
+      e.photo,
+      g.nom_groupe,
+      COUNT(CASE WHEN ea.presence = 'absent' THEN 1 END) as nb_absences_total
+    FROM etudiants e
+    LEFT JOIN e_groupe eg ON e.id_etudiant = eg.id_etudiant
+    LEFT JOIN groupe g ON eg.id_groupe = g.id_groupe
+    LEFT JOIN e_appel ea ON e.id_etudiant = ea.id_etudiant
+    WHERE LOWER(e.nom) LIKE LOWER($1) OR LOWER(e.prenom) LIKE LOWER($1)
+    GROUP BY e.id_etudiant, e.nom, e.prenom, e.photo, g.nom_groupe
+    ORDER BY e.nom, e.prenom
+  `;
+  const { rows } = await query(sql, [`%${searchTerm}%`]);
+  return rows;
+}
+
+/**
+ * US35 - Récupérer un appel pour édition
+ */
+async function getAppelDetails(idAppel) {
+  const sql = `
+    SELECT 
+      a.id_appel,
+      a.id_cours,
+      a.date_appel,
+      a.statut,
+      c.nom_cours,
+      c.date_cours,
+      c.creneau,
+      json_agg(
+        json_build_object(
+          'id_etudiant', e.id_etudiant,
+          'nom', e.nom,
+          'prenom', e.prenom,
+          'photo', e.photo,
+          'presence', ea.presence
+        ) ORDER BY e.nom, e.prenom
+      ) as etudiants
+    FROM appel a
+    JOIN cours c ON a.id_cours = c.id_cours
+    LEFT JOIN e_appel ea ON a.id_appel = ea.id_appel
+    LEFT JOIN etudiants e ON ea.id_etudiant = e.id_etudiant
+    WHERE a.id_appel = $1
+    GROUP BY a.id_appel, c.id_cours, c.nom_cours, c.date_cours, c.creneau
+  `;
+  const { rows } = await query(sql, [idAppel]);
+  return rows[0];
+}
+
+/**
+ * US35 - Corriger un appel
+ */
+async function updateAppel(idAppel, presences) {
+  const { getClient } = require('../middleware/connexion_db');
+  const client = await getClient();
+  
+  try {
+    await client.query('BEGIN');
+    
+    // Supprimer les anciennes présences
+    await client.query('DELETE FROM e_appel WHERE id_appel = $1', [idAppel]);
+    
+    // Réinsérer les nouvelles présences
+    for (const p of presences) {
+      await client.query(
+        'INSERT INTO e_appel (id_appel, id_etudiant, presence) VALUES ($1, $2, $3)',
+        [idAppel, p.id_etudiant, p.presence]
+      );
+    }
+    
+    // Mettre à jour la date de modification
+    await client.query(
+      'UPDATE appel SET date_appel = NOW() WHERE id_appel = $1',
+      [idAppel]
+    );
+    
+    await client.query('COMMIT');
+    return true;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/**
+ * Listes pour filtres
+ */
+async function getAllGroupes() {
+  const { rows } = await query('SELECT * FROM groupe ORDER BY nom_groupe');
+  return rows;
+}
+
+async function getAllEnseignants() {
+  const sql = `
+    SELECT id_utilisateur, nom, prenom 
+    FROM utilisateurs 
+    WHERE role = 'enseignant' 
+    ORDER BY nom, prenom
+  `;
+  const { rows } = await query(sql);
+  return rows;
+}
+
+module.exports = {
+  getAbsentsByCours,
+  getAbsencesWeek,
+  getHistoriqueEtudiant,
+  getAbsencesFiltered,
+  searchEtudiants,
+  getAppelDetails,
+  updateAppel,
+  getAllGroupes,
+  getAllEnseignants,
+};

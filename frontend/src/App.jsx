@@ -2,6 +2,8 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Login from './components/Login';
 import EnseignantHome from './pages/EnseignantHome';
 import ScolariteHome from './pages/ScolariteHome';
+import EtudiantDetails from './pages/EtudiantDetails';
+import AppelEdit from './pages/AppelEdit';
 
 function App() {
   return (
@@ -10,6 +12,8 @@ function App() {
         <Route path="/" element={<Login />} />
         <Route path="/enseignant" element={<EnseignantHome />} />
         <Route path="/scolarite" element={<ScolariteHome />} />
+        <Route path="/scolarite/etudiant/:id" element={<EtudiantDetails />} />
+        <Route path="/scolarite/appel/:id/edit" element={<AppelEdit />} />
       </Routes>
     </Router>
   );
