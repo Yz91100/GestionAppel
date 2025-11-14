@@ -1,34 +1,27 @@
 import { useNavigate } from "react-router-dom";
 
-function CourseCard({ matiere, salle, groupe, buttonLabel }) {
+function CourseCard({ idCours, matiere, salle, groupe, buttonLabel }) {
   const navigate = useNavigate();
 
+  function handleClick() {
+    if (buttonLabel === "Faire l'appel") {
+      navigate(`/enseignant/appel/${idCours}`);
+    } else {
+      navigate("/enseignant"); 
+    }
+  }
+
   return (
-    <div style={{
-      backgroundColor: "#e5e7eb",
-      padding: "25px",
-      borderRadius: "12px",
-      textAlign: "center",
-      marginBottom: "25px",
-      boxShadow: "0 2px 6px rgba(0,0,0,0.1)"
-    }}>
-      <h2>{matiere}</h2>
+    <div className="bg-gray-200 p-6 rounded-xl text-center shadow-md mb-6">
+      <h2 className="text-xl font-bold">{matiere}</h2>
       <p>Salle : {salle}</p>
       <p>Groupe : {groupe}</p>
 
       <button
-        onClick={() => navigate("/appel")}
-        style={{
-          marginTop: "18px",
-          padding: "10px 25px",
-          backgroundColor: buttonLabel === "Faire l'appel" ? "#dc2626" : "white",
-          color: buttonLabel === "Faire l'appel" ? "white" : "black",
-          border: "2px solid black",
-          borderRadius: "8px",
-          fontSize: "16px",
-          cursor: "pointer",
-          fontWeight: "bold"
-        }}
+        onClick={handleClick}
+        className={`mt-4 px-6 py-2 rounded-lg font-semibold border border-black
+          ${buttonLabel === "Faire l'appel" ? "bg-red-600 text-white" : "bg-white"}
+        `}
       >
         {buttonLabel}
       </button>
@@ -37,4 +30,3 @@ function CourseCard({ matiere, salle, groupe, buttonLabel }) {
 }
 
 export default CourseCard;
-

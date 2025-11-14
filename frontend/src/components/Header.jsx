@@ -1,43 +1,25 @@
-
-
 function Header() {
   return (
-    <div
-      style={{
-        backgroundColor: "white",
-        borderBottom: "1px solid #ddd"
-      }}
-    >
-      {/* conteneur centré */}
-      <div style={{
-        maxWidth: "900px",
-        margin: "0 auto",
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        padding: "10px 20px"
-      }}>
+    <header className="bg-white border-b border-gray-300">
+      <div className="max-w-4xl mx-auto flex items-center justify-between px-6 py-3">
+        
         {/* Logo */}
-        <img
-          src="/logo.png"
+        <img 
+          src="/logo.png" 
           alt="Logo Telecom"
-          style={{ height: "60px" }}
+          className="h-14"
         />
 
-        {/* Bouton menu */}
+        {/* Bouton Menu */}
         <button
-          style={{
-            padding: "8px 15px",
-            border: "1px solid black",
-            backgroundColor: "white",
-            borderRadius: "5px",
-            cursor: "pointer"
-          }}
+          className="px-4 py-2 bg-white border border-black rounded-md 
+                     hover:bg-gray-100 transition font-medium"
         >
           Menu
         </button>
+
       </div>
-    </div>
+    </header>
   );
 }
 
