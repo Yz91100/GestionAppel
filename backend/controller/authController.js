@@ -1,4 +1,4 @@
-const { getUtilisateurByLogin, getUtilisateurByEmail, updateResetToken, updatePassword } = require('../models/utilisateursModel');
+const { getUtilisateurByLogin, getUtilisateurByEmail, updateResetToken, updatePassword, changePassword } = require('../models/utilisateursModel');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
@@ -54,9 +54,16 @@ async function requestPasswordReset(req, res) {
   try {
     const { email } = req.body;
     
-    // Utiliser votre fonction existante ou en créer une nouvelle
+    if (!email) {
+      return res.status(400).json({ message: 'Email requis' });
+    }
+
+    console.log(`🔍 Demande de réinitialisation pour: ${email}`);
+    
+    // Vérifier que l'utilisateur existe
     const user = await getUtilisateurByEmail(email);
     if (!user) {
+      console.warn(`⚠️ Aucun utilisateur trouvé avec l'email: ${email}`);
       return res.status(404).json({ message: 'Aucun utilisateur trouvé avec cet email' });
     }
 
@@ -64,16 +71,18 @@ async function requestPasswordReset(req, res) {
     const resetToken = crypto.randomBytes(32).toString('hex');
     const resetTokenExpiry = new Date(Date.now() + 3600000); // 1 heure
 
+    console.log(`📝 Token généré pour ${email}`);
+
     // Sauvegarder le token dans la base de données
     await updateResetToken(email, resetToken, resetTokenExpiry);
 
     // Envoyer l'email
     await sendResetEmail(email, resetToken);
 
-    res.status(200).json({ message: 'Email de réinitialisation envoyé' });
+    res.status(200).json({ message: 'Email de réinitialisation envoyé avec succès' });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Erreur serveur' });
+    console.error('❌ Erreur requestPasswordReset:', error.message);
+    res.status(500).json({ message: 'Erreur serveur', error: error.message });
   }
 }
 
@@ -82,6 +91,12 @@ async function resetPassword(req, res) {
   try {
     const { token, newPassword } = req.body;
 
+    if (!token || !newPassword) {
+      return res.status(400).json({ message: 'Token et nouveau mot de passe requis' });
+    }
+
+    console.log(`🔐 Tentative de réinitialisation avec token: ${token.substring(0, 10)}...`);
+
     // Hasher le nouveau mot de passe
     const hashedPassword = await bcrypt.hash(newPassword, 10);
 
@@ -89,18 +104,63 @@ async function resetPassword(req, res) {
     const success = await updatePassword(token, hashedPassword);
 
     if (!success) {
+      console.warn('⚠️ Token invalide ou expiré');
       return res.status(400).json({ message: 'Token invalide ou expiré' });
     }
 
+    console.log('✅ Mot de passe réinitialisé avec succès');
     res.status(200).json({ message: 'Mot de passe réinitialisé avec succès' });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Erreur serveur' });
+    console.error('❌ Erreur resetPassword:', error.message);
+    res.status(500).json({ message: 'Erreur serveur', error: error.message });
+  }
+}
+
+// Fonction pour changer le mot de passe d'un utilisateur authentifié
+async function changePasswordController(req, res) {
+  try {
+    const { userId, currentPassword, newPassword } = req.body;
+
+    if (!userId || !currentPassword || !newPassword) {
+      return res.status(400).json({ message: 'userId, currentPassword et newPassword requis' });
+    }
+
+    console.log(`🔐 Demande de changement de mot de passe pour l'utilisateur: ${userId}`);
+
+    // Récupérer l'utilisateur
+    const user = await getUtilisateurByLogin(userId); // Ou on peut passer l'ID directement
+    if (!user) {
+      return res.status(404).json({ message: 'Utilisateur non trouvé' });
+    }
+
+    // Vérifier le mot de passe actuel
+    const isValid = await bcrypt.compare(currentPassword, user.mot_de_passe);
+    if (!isValid) {
+      console.warn(`⚠️ Mot de passe actuel incorrect pour l'utilisateur: ${userId}`);
+      return res.status(401).json({ message: 'Mot de passe actuel incorrect' });
+    }
+
+    // Hasher le nouveau mot de passe
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    // Mettre à jour le mot de passe
+    const success = await changePassword(user.id_utilisateur, hashedPassword);
+
+    if (!success) {
+      return res.status(500).json({ message: 'Erreur lors de la mise à jour du mot de passe' });
+    }
+
+    console.log(`✅ Mot de passe changé avec succès pour l'utilisateur: ${userId}`);
+    res.status(200).json({ message: 'Mot de passe changé avec succès' });
+  } catch (error) {
+    console.error('❌ Erreur changePassword:', error.message);
+    res.status(500).json({ message: 'Erreur serveur', error: error.message });
   }
 }
 
 module.exports = {
-  handleLogin,
-  requestPasswordReset, 
-  resetPassword
+  handleLogin: handleLogin,
+  requestPasswordReset: requestPasswordReset,
+  resetPassword: resetPassword,
+  changePassword: changePasswordController
 };

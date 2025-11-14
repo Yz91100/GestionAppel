@@ -33,11 +33,21 @@ async function updatePassword(resetToken, newPassword) {
   return rows.length > 0; // Retourne true si une ligne a été mise à jour
 }
 
+// Changer le mot de passe d'un utilisateur authentifié
+async function changePassword(userId, newPassword) {
+  const { rows } = await query(
+    'UPDATE utilisateurs SET mot_de_passe = $1 WHERE id_utilisateur = $2 RETURNING *;',
+    [newPassword, userId]
+  );
+  return rows.length > 0; // Retourne true si une ligne a été mise à jour
+}
+
 module.exports = {
   getAllUtilisateurs,
   getUtilisateurByLogin,
   getUtilisateurByEmail,
   updateResetToken,
   updatePassword,
+  changePassword,
 };
 
