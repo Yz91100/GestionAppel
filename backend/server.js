@@ -39,9 +39,9 @@ app.get('/', (req, res) => {
   res.send('Bienvenue sur mon API Express 🚀');
 });
 
-// Routes MVC
-app.use(utilisateursRoutes);
-app.use(authRoutes);
+app.use('/api', utilisateursRoutes);
+app.use('/api', authRoutes);
+
 
 // Gestion d'erreurs simple
 app.use((err, req, res, next) => {

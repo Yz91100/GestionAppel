@@ -3,9 +3,6 @@ const { handleLogin } = require('../controller/authController');
 
 const router = express.Router();
 
-// Login: email + mdp dans le body JSON
-router.post('/api/login', handleLogin);
+router.post('/login', handleLogin);
 
 module.exports = router;
-
-
