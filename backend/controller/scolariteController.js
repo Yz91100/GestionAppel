@@ -110,6 +110,15 @@ async function handleGetEnseignants(req, res, next) {
   }
 }
 
+async function handleGetCours(req, res, next) {
+  try {
+    const cours = await scolariteModel.getAllCours();
+    res.json({ success: true, data: cours });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   handleGetAbsentsByCours,
   handleGetAbsencesWeek,
@@ -120,4 +129,5 @@ module.exports = {
   handleUpdateAppel,
   handleGetGroupes,
   handleGetEnseignants,
+  handleGetCours,
 };

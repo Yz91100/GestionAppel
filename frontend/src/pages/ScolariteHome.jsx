@@ -5,7 +5,8 @@ import {
   getAbsencesFiltered, 
   searchEtudiants, 
   getGroupes, 
-  getEnseignants 
+  getEnseignants,
+  getCours // ← AJOUTER
 } from '../services/scolariteService';
 
 function ScolariteHome() {
@@ -17,16 +18,18 @@ function ScolariteHome() {
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   
-  // Filtres
+  // Filtres (AJOUTER idCours)
   const [filters, setFilters] = useState({
     idGroupe: '',
     idEnseignant: '',
+    idCours: '', // ← AJOUTER
     dateDebut: '',
     dateFin: ''
   });
   
   const [groupes, setGroupes] = useState([]);
   const [enseignants, setEnseignants] = useState([]);
+  const [cours, setCours] = useState([]); // ← AJOUTER
 
   useEffect(() => {
     loadFiltersData();
@@ -35,9 +38,14 @@ function ScolariteHome() {
 
   const loadFiltersData = async () => {
     try {
-      const [grp, ens] = await Promise.all([getGroupes(), getEnseignants()]);
+      const [grp, ens, crs] = await Promise.all([
+        getGroupes(), 
+        getEnseignants(),
+        getCours() // ← AJOUTER
+      ]);
       setGroupes(grp);
       setEnseignants(ens);
+      setCours(crs); // ← AJOUTER
     } catch (error) {
       console.error('Erreur chargement filtres:', error);
     }
@@ -153,10 +161,10 @@ function ScolariteHome() {
           )}
         </div>
 
-        {/* US30, US34 - Filtres */}
+        {/* US30, US34 - Filtres (MODIFIÉ : grid-cols-5 au lieu de 4) */}
         <div className="bg-white p-6 rounded-lg shadow">
           <h2 className="text-lg font-semibold mb-4">Filtrer les absences</h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             <select
               name="idGroupe"
               value={filters.idGroupe}
@@ -179,6 +187,21 @@ function ScolariteHome() {
               {enseignants.map(e => (
                 <option key={e.id_utilisateur} value={e.id_utilisateur}>
                   {e.prenom} {e.nom}
+                </option>
+              ))}
+            </select>
+
+            {/* ← AJOUTER CE SELECT */}
+            <select
+              name="idCours"
+              value={filters.idCours}
+              onChange={handleFilterChange}
+              className="px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Tous les cours</option>
+              {cours.map(c => (
+                <option key={c.id_cours} value={c.id_cours}>
+                  {c.nom_cours} - {new Date(c.date_cours).toLocaleDateString('fr-FR')}
                 </option>
               ))}
             </select>

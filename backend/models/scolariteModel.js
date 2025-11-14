@@ -95,7 +95,7 @@ async function getHistoriqueEtudiant(idEtudiant) {
  * US34 - Filtres dynamiques
  */
 async function getAbsencesFiltered(filters = {}) {
-  const { idGroupe, idEnseignant, dateDebut, dateFin } = filters;
+  const { idGroupe, idEnseignant, idCours, dateDebut, dateFin } = filters; // ← AJOUTER idCours ICI
   
   let sql = `
     SELECT 
@@ -131,6 +131,11 @@ async function getAbsencesFiltered(filters = {}) {
   if (idEnseignant) {
     sql += ` AND c.id_enseignant = $${params.length + 1}`;
     params.push(idEnseignant);
+  }
+
+  if (idCours) {
+    sql += ` AND c.id_cours = $${params.length + 1}`;
+    params.push(idCours);
   }
   
   if (dateDebut && dateFin) {
@@ -257,6 +262,16 @@ async function getAllEnseignants() {
   return rows;
 }
 
+async function getAllCours() {
+  const sql = `
+    SELECT DISTINCT c.id_cours, c.nom_cours, c.date_cours
+    FROM cours c
+    ORDER BY c.date_cours DESC, c.nom_cours
+  `;
+  const { rows } = await query(sql);
+  return rows;
+}
+
 module.exports = {
   getAbsentsByCours,
   getAbsencesWeek,
@@ -267,4 +282,5 @@ module.exports = {
   updateAppel,
   getAllGroupes,
   getAllEnseignants,
+  getAllCours,
 };

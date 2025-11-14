@@ -81,3 +81,10 @@ export const getEnseignants = async () => {
   });
   return data.data;
 };
+
+export const getCours = async () => {
+  const { data } = await axios.get(`${API_URL}/scolarite/cours`, {
+    headers: getAuthHeader()
+  });
+  return data.data;
+};

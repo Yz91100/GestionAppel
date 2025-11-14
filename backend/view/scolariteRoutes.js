@@ -9,6 +9,7 @@ const {
   handleUpdateAppel,
   handleGetGroupes,
   handleGetEnseignants,
+  handleGetCours,
 } = require('../controller/scolariteController');
 
 const router = express.Router();
@@ -37,5 +38,8 @@ router.put('/scolarite/appel/:idAppel', handleUpdateAppel);
 // Listes pour filtres
 router.get('/scolarite/groupes', handleGetGroupes);
 router.get('/scolarite/enseignants', handleGetEnseignants);
+
+// Liste des cours (US30)
+router.get('/scolarite/cours', handleGetCours);
 
 module.exports = router;
