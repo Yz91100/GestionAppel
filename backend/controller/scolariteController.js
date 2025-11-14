@@ -1,0 +1,133 @@
+const scolariteModel = require('../models/scolariteModel');
+
+// US30
+async function handleGetAbsentsByCours(req, res, next) {
+  try {
+    const { idCours } = req.params;
+    const absents = await scolariteModel.getAbsentsByCours(idCours);
+    res.json({ success: true, data: absents });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// US31
+async function handleGetAbsencesWeek(req, res, next) {
+  try {
+    const { dateDebut, dateFin, idGroupe, idEtudiant } = req.query;
+    const absences = await scolariteModel.getAbsencesWeek(
+      dateDebut,
+      dateFin,
+      idGroupe,
+      idEtudiant
+    );
+    res.json({ success: true, data: absences });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// US33
+async function handleGetHistoriqueEtudiant(req, res, next) {
+  try {
+    const { idEtudiant } = req.params;
+    const historique = await scolariteModel.getHistoriqueEtudiant(idEtudiant);
+    res.json({ success: true, data: historique });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// US34
+async function handleGetAbsencesFiltered(req, res, next) {
+  try {
+    const filters = req.query;
+    const absences = await scolariteModel.getAbsencesFiltered(filters);
+    res.json({ success: true, data: absences });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// US33 - Recherche
+async function handleSearchEtudiants(req, res, next) {
+  try {
+    const { q } = req.query;
+    if (!q || q.trim().length < 2) {
+      return res.status(400).json({ error: 'Minimum 2 caractères requis' });
+    }
+    const etudiants = await scolariteModel.searchEtudiants(q);
+    res.json({ success: true, data: etudiants });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// US35 - Détails appel
+async function handleGetAppelDetails(req, res, next) {
+  try {
+    const { idAppel } = req.params;
+    const appel = await scolariteModel.getAppelDetails(idAppel);
+    res.json({ success: true, data: appel });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// US35 - Corriger appel
+async function handleUpdateAppel(req, res, next) {
+  try {
+    const { idAppel } = req.params;
+    const { presences } = req.body;
+    
+    if (!presences || !Array.isArray(presences)) {
+      return res.status(400).json({ error: 'Données invalides' });
+    }
+    
+    await scolariteModel.updateAppel(idAppel, presences);
+    res.json({ success: true, message: 'Appel corrigé avec succès' });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Listes pour filtres
+async function handleGetGroupes(req, res, next) {
+  try {
+    const groupes = await scolariteModel.getAllGroupes();
+    res.json({ success: true, data: groupes });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function handleGetEnseignants(req, res, next) {
+  try {
+    const enseignants = await scolariteModel.getAllEnseignants();
+    res.json({ success: true, data: enseignants });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function handleGetCours(req, res, next) {
+  try {
+    const cours = await scolariteModel.getAllCours();
+    res.json({ success: true, data: cours });
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = {
+  handleGetAbsentsByCours,
+  handleGetAbsencesWeek,
+  handleGetHistoriqueEtudiant,
+  handleGetAbsencesFiltered,
+  handleSearchEtudiants,
+  handleGetAppelDetails,
+  handleUpdateAppel,
+  handleGetGroupes,
+  handleGetEnseignants,
+  handleGetCours,
+};
