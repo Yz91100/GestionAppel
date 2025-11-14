@@ -1,6 +1,8 @@
+const { getUtilisateurByLogin, getUtilisateurByEmail, updateResetToken, updatePassword } = require('../models/utilisateursModel');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-const { getUtilisateurByLogin } = require('../models/utilisateursModel');
+const crypto = require('crypto');
+const { sendResetEmail } = require('../utils/emailService');
 
 async function handleLogin(req, res, next) {
   try {
@@ -47,8 +49,58 @@ async function handleLogin(req, res, next) {
   }
 }
 
+// Fonction pour demander une réinitialisation
+async function requestPasswordReset(req, res) {
+  try {
+    const { email } = req.body;
+    
+    // Utiliser votre fonction existante ou en créer une nouvelle
+    const user = await getUtilisateurByEmail(email);
+    if (!user) {
+      return res.status(404).json({ message: 'Aucun utilisateur trouvé avec cet email' });
+    }
+
+    // Générer un token de réinitialisation
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    const resetTokenExpiry = new Date(Date.now() + 3600000); // 1 heure
+
+    // Sauvegarder le token dans la base de données
+    await updateResetToken(email, resetToken, resetTokenExpiry);
+
+    // Envoyer l'email
+    await sendResetEmail(email, resetToken);
+
+    res.status(200).json({ message: 'Email de réinitialisation envoyé' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+}
+
+// Fonction pour réinitialiser le mot de passe
+async function resetPassword(req, res) {
+  try {
+    const { token, newPassword } = req.body;
+
+    // Hasher le nouveau mot de passe
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    // Mettre à jour le mot de passe et effacer le token
+    const success = await updatePassword(token, hashedPassword);
+
+    if (!success) {
+      return res.status(400).json({ message: 'Token invalide ou expiré' });
+    }
+
+    res.status(200).json({ message: 'Mot de passe réinitialisé avec succès' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+}
+
 module.exports = {
   handleLogin,
+  requestPasswordReset, 
+  resetPassword
 };
-
-
