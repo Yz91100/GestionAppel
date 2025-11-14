@@ -113,6 +113,27 @@ function ScolariteHome() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
+        {/* Boutons d'accès aux nouvelles fonctionnalités */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <button
+            onClick={() => navigate('/scolarite/absences-filter')}
+            className="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-lg shadow p-6 text-left transition-all hover:shadow-lg"
+          >
+            <div className="text-2xl mb-2">📊</div>
+            <h3 className="text-lg font-semibold mb-1">Filtrer les absences</h3>
+            <p className="text-sm text-blue-100">Consultez les absences par période (jour, semaine, mois, année)</p>
+          </button>
+          
+          <button
+            onClick={() => navigate('/scolarite/users')}
+            className="bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white rounded-lg shadow p-6 text-left transition-all hover:shadow-lg"
+          >
+            <div className="text-2xl mb-2">👥</div>
+            <h3 className="text-lg font-semibold mb-1">Gestion des utilisateurs</h3>
+            <p className="text-sm text-purple-100">Ajouter, consulter et supprimer des utilisateurs</p>
+          </button>
+        </div>
+
         {/* US33 - Recherche étudiant */}
         <div className="bg-white p-6 rounded-lg shadow">
           <h2 className="text-lg font-semibold mb-4">Rechercher un étudiant</h2>
