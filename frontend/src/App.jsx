@@ -21,6 +21,7 @@ import ResetPassword from "./components/ResetPassword";
 function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     // Récupérer l'utilisateur du localStorage au chargement
@@ -34,6 +35,24 @@ function App() {
       }
     }
     setLoading(false);
+
+    // Écouter les changements du localStorage
+    const handleStorageChange = () => {
+      const updatedUser = localStorage.getItem('user');
+      if (updatedUser) {
+        try {
+          setUser(JSON.parse(updatedUser));
+          setRefreshKey(prev => prev + 1);
+        } catch (error) {
+          setUser(null);
+        }
+      } else {
+        setUser(null);
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
   if (loading) {
@@ -51,7 +70,7 @@ function App() {
   );
 
   return (
-    <Router>
+    <Router key={refreshKey}>
       <Routes>
         {/* Connexion - pas de header */}
         <Route path="/login" element={<Login />} />
@@ -62,23 +81,15 @@ function App() {
         <Route path="/reset-password" element={<ResetPassword />} />
 
         {/* Enseignant */}
-        {user?.role === 'enseignant' && (
-          <>
-            <Route path="/enseignant" element={<ProtectedLayout component={TeacherHome} />} />
-            <Route path="/enseignant/appel/:id" element={<ProtectedLayout component={AppelEnseignant} />} />
-          </>
-        )}
+        <Route path="/enseignant" element={user?.role === 'enseignant' ? <ProtectedLayout component={TeacherHome} /> : <Navigate to="/login" />} />
+        <Route path="/enseignant/appel/:id" element={user?.role === 'enseignant' ? <ProtectedLayout component={AppelEnseignant} /> : <Navigate to="/login" />} />
 
         {/* Scolarité */}
-        {user?.role === 'scolarite' && (
-          <>
-            <Route path="/scolarite" element={<ProtectedLayout component={ScolariteHome} />} />
-            <Route path="/scolarite/etudiant/:id" element={<ProtectedLayout component={EtudiantDetails} />} />
-            <Route path="/scolarite/appel/:id/edit" element={<ProtectedLayout component={AppelEdit} />} />
-            <Route path="/scolarite/absences-filter" element={<ProtectedLayout component={AbsencesFilter} />} />
-            <Route path="/scolarite/users" element={<ProtectedLayout component={UserManagement} />} />
-          </>
-        )}
+        <Route path="/scolarite" element={user?.role === 'scolarite' ? <ProtectedLayout component={ScolariteHome} /> : <Navigate to="/login" />} />
+        <Route path="/scolarite/etudiant/:id" element={user?.role === 'scolarite' ? <ProtectedLayout component={EtudiantDetails} /> : <Navigate to="/login" />} />
+        <Route path="/scolarite/appel/:id/edit" element={user?.role === 'scolarite' ? <ProtectedLayout component={AppelEdit} /> : <Navigate to="/login" />} />
+        <Route path="/scolarite/absences-filter" element={user?.role === 'scolarite' ? <ProtectedLayout component={AbsencesFilter} /> : <Navigate to="/login" />} />
+        <Route path="/scolarite/users" element={user?.role === 'scolarite' ? <ProtectedLayout component={UserManagement} /> : <Navigate to="/login" />} />
 
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/login" />} />
