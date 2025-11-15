@@ -1,4 +1,11 @@
 const express = require('express');
+<<<<<<< HEAD
+const { handleLogin } = require('../controller/authController');
+
+const router = express.Router();
+
+router.post('/login', handleLogin);
+=======
 const router = express.Router();
 const authController = require('../controller/authController');
 const { sendResetEmail } = require('../utils/emailService');
@@ -44,5 +51,6 @@ router.post('/test-email', async (req, res) => {
     res.status(500).json({ error: 'Erreur envoi email', details: error.message });
   }
 });
+>>>>>>> a07d0d9dc19a81018d55ef95dca35d67dde79e52
 
 module.exports = router;
