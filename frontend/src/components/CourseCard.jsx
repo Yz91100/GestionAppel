@@ -7,7 +7,7 @@ function CourseCard({ idCours, matiere, salle, groupe, buttonLabel }) {
     if (buttonLabel === "Faire l'appel") {
       navigate(`/enseignant/appel/${idCours}`);
     } else {
-      navigate("/enseignant"); 
+      navigate("/enseignant");
     }
   }
 
@@ -19,8 +19,12 @@ function CourseCard({ idCours, matiere, salle, groupe, buttonLabel }) {
 
       <button
         onClick={handleClick}
-        className={`mt-4 px-6 py-2 rounded-lg font-semibold border border-black
-          ${buttonLabel === "Faire l'appel" ? "bg-red-600 text-white" : "bg-white"}
+        className={`mt-4 px-6 py-2 rounded-lg font-semibold transition border border-black
+          ${
+            buttonLabel === "Faire l'appel"
+              ? "bg-red-600 hover:bg-red-700 text-white"   // Rouge doux
+              : "bg-white hover:bg-gray-100"
+          }
         `}
       >
         {buttonLabel}
@@ -30,3 +34,4 @@ function CourseCard({ idCours, matiere, salle, groupe, buttonLabel }) {
 }
 
 export default CourseCard;
+

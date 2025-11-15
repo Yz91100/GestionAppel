@@ -1,23 +1,40 @@
-
 import Header from "../components/Header";
 import CourseCard from "../components/CourseCard";
+import { getCurrentUser } from "../services/authService";
+import { useNavigate } from "react-router-dom";
 
 function TeacherHome() {
+  const user = getCurrentUser();
+  const navigate = useNavigate();
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-start p-6 bg-gray-50">
-      <div className="w-full max-w-4xl">
-        <Header />
+    <div className="min-h-screen bg-gray-50">
+      
+      {/* HEADER moderne */}
+      <div className="bg-white shadow">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-800">Dashboard Enseignant</h1>
+            <p className="text-sm text-gray-600">
+              Bonjour {user?.prenom} {user?.nom}
+            </p>
+          </div>
 
-        <main className="text-center py-10">
-          {/* Titre principal */}
-          <h1 className="text-3xl font-bold mb-10 text-gray-800">
-            Accueil Enseignant
-          </h1>
+          <button
+            onClick={() => navigate("/")}
+            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
+          >
+            Déconnexion
+          </button>
+        </div>
+      </div>
 
-          {/* Cours actuel */}
-          <h2 className="text-xl font-semibold text-gray-700 mb-4">
-            Cours actuel
-          </h2>
+      {/* CONTENU */}
+      <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+        {/* Cours actuel */}
+        <div className="bg-white p-6 rounded-lg shadow">
+          <h2 className="text-xl font-semibold mb-4">Cours actuel</h2>
 
           <CourseCard
             idCours={1}
@@ -26,13 +43,11 @@ function TeacherHome() {
             groupe="FISE 1A"
             buttonLabel="Faire l'appel"
           />
+        </div>
 
-          <div className="h-10" />
-
-          {/* Cours suivant */}
-          <h2 className="text-xl font-semibold text-gray-700 mb-4">
-            Cours suivant
-          </h2>
+        {/* Cours suivant */}
+        <div className="bg-white p-6 rounded-lg shadow">
+          <h2 className="text-xl font-semibold mb-4">Cours suivant</h2>
 
           <CourseCard
             idCours={2}
@@ -41,10 +56,11 @@ function TeacherHome() {
             groupe="FISE 2B"
             buttonLabel="Cours suivants"
           />
-        </main>
+        </div>
       </div>
     </div>
   );
 }
 
 export default TeacherHome;
+
