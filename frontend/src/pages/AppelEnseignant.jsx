@@ -14,26 +14,34 @@ function AppelEnseignant() {
   // Charger étudiants depuis l'API
   useEffect(() => {
     const loadEtudiants = async () => {
+      // Fallback données fictives par défaut
+      const defaultData = [
+        { id_etudiant: 1, nom: "Snow", prenom: "Jon", presence: "none" },
+        { id_etudiant: 2, nom: "Stark", prenom: "Arya", presence: "none" },
+        { id_etudiant: 3, nom: "Stark", prenom: "Sansa", presence: "none" },
+        { id_etudiant: 4, nom: "Stark", prenom: "Bran", presence: "none" },
+        { id_etudiant: 5, nom: "Lannister", prenom: "Tyrion", presence: "none" },
+        { id_etudiant: 6, nom: "Targaryen", prenom: "Daenerys", presence: "none" },
+      ];
+
       try {
         const data = await getAllEtudiants();
-        // Ajouter la clé 'presence' à chaque étudiant
-        const etudiantsWithPresence = data.map((e) => ({
-          ...e,
-          id_etudiant: e.id,
-          presence: "none",
-        }));
-        setEtudiants(etudiantsWithPresence);
+        if (data && data.length > 0) {
+          // Ajouter la clé 'presence' à chaque étudiant
+          const etudiantsWithPresence = data.map((e) => ({
+            ...e,
+            id_etudiant: e.id,
+            presence: "none",
+          }));
+          setEtudiants(etudiantsWithPresence);
+        } else {
+          setEtudiants(defaultData);
+        }
         setError(null);
       } catch (err) {
         console.error("Erreur lors du chargement des étudiants:", err);
-        setError("Impossible de charger les étudiants");
-        // Fallback données fictives
-        setEtudiants([
-          { id_etudiant: 1, nom: "Snow", prenom: "Jon", presence: "none" },
-          { id_etudiant: 2, nom: "Stark", prenom: "Arya", presence: "none" },
-          { id_etudiant: 3, nom: "Stark", prenom: "Sansa", presence: "none" },
-          { id_etudiant: 4, nom: "Stark", prenom: "Bran", presence: "none" },
-        ]);
+        // Utiliser les données fictives en cas d'erreur
+        setEtudiants(defaultData);
       } finally {
         setLoading(false);
       }
