@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { login } from '../services/authService';
 
 function Login() {
@@ -42,8 +42,7 @@ function Login() {
   };
 
   const handleForgotPassword = () => {
-    // US04 - À implémenter plus tard
-    alert('Fonctionnalité "Mot de passe oublié" à venir (US04)');
+    navigate('/forgot-password');
   };
 
   return (

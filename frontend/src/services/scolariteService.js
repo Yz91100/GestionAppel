@@ -41,6 +41,41 @@ export const getAbsencesFiltered = async (filters) => {
   return data.data;
 };
 
+// US34 - Absences filtrées par période et justification
+export const getAbsencesFilteredByPeriod = async (period, justified = null) => {
+  const now = new Date();
+  let dateDebut, dateFin;
+  
+  switch(period) {
+    case 'day':
+      dateDebut = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      dateFin = new Date(dateDebut.getTime() + 24 * 60 * 60 * 1000);
+      break;
+    case 'week':
+      const dayOfWeek = now.getDay();
+      dateDebut = new Date(now.getTime() - dayOfWeek * 24 * 60 * 60 * 1000);
+      dateFin = new Date(dateDebut.getTime() + 7 * 24 * 60 * 60 * 1000);
+      break;
+    case 'month':
+      dateDebut = new Date(now.getFullYear(), now.getMonth(), 1);
+      dateFin = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+      break;
+    case 'year':
+      dateDebut = new Date(now.getFullYear(), 0, 1);
+      dateFin = new Date(now.getFullYear() + 1, 0, 1);
+      break;
+    default:
+      return [];
+  }
+  
+  const filters = {
+    dateDebut: dateDebut.toISOString().split('T')[0],
+    dateFin: dateFin.toISOString().split('T')[0]
+  };
+  
+  return getAbsencesFiltered(filters);
+};
+
 // US33
 export const searchEtudiants = async (searchTerm) => {
   const { data } = await axios.get(`${API_URL}/scolarite/etudiants/search`, {
