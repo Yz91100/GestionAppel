@@ -27,10 +27,18 @@ function Login() {
     try {
       const response = await login(formData.login, formData.password);
       
+      // Sauvegarder le token et l'utilisateur
+      localStorage.setItem('token', response.token);
+      localStorage.setItem('user', JSON.stringify(response.user));
+      
       if (response.user.role === 'enseignant') {
         navigate('/enseignant');
       } else if (response.user.role === 'scolarite') {
         navigate('/scolarite');
+      } else if (response.user.role === 'etudiant') {
+        navigate('/etudiant');
+      } else if (response.user.role === 'admin') {
+        navigate('/admin');
       } else {
         setError('Rôle utilisateur non reconnu');
       }

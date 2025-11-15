@@ -6,6 +6,7 @@ function UserManagement() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [selectedRole, setSelectedRole] = useState('all');
   
   // État du formulaire
   const [formData, setFormData] = useState({
@@ -13,7 +14,8 @@ function UserManagement() {
     mot_de_passe: '',
     role: 'etudiant',
     nom: '',
-    prenom: ''
+    prenom: '',
+    email: ''
   });
   
   // États pour la suppression
@@ -50,8 +52,8 @@ function UserManagement() {
   const handleAddUser = async (e) => {
     e.preventDefault();
     
-    if (!formData.login || !formData.mot_de_passe || !formData.nom || !formData.prenom) {
-      setError('Tous les champs sont obligatoires');
+    if (!formData.login || !formData.mot_de_passe || !formData.role || !formData.nom || !formData.prenom || !formData.email) {
+      setError('Tous les champs sont requis');
       return;
     }
 
@@ -65,7 +67,8 @@ function UserManagement() {
         mot_de_passe: '',
         role: 'etudiant',
         nom: '',
-        prenom: ''
+        prenom: '',
+        email: ''
       });
       setTimeout(() => setSuccess(''), 3000);
       loadUtilisateurs();
@@ -227,6 +230,21 @@ function UserManagement() {
                     <option value="scolarite">Scolarité</option>
                     <option value="admin">Administrateur</option>
                   </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                    placeholder="user@example.com"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                    required
+                  />
                 </div>
 
                 <button
