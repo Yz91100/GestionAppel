@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { getAllEtudiants } from "../services/etudiantsService";
 
 function AppelEnseignant() {
   const { id } = useParams(); 
@@ -8,17 +9,37 @@ function AppelEnseignant() {
   const [etudiants, setEtudiants] = useState([]);
   const [recherche, setRecherche] = useState("");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // Charger étudiants fictifs
+  // Charger étudiants depuis l'API
   useEffect(() => {
-    setEtudiants([
-      { id_etudiant: 1, nom: "Snow", prenom: "Jon", presence: "none" },
-      { id_etudiant: 2, nom: "Stark", prenom: "Arya", presence: "none" },
-      { id_etudiant: 3, nom: "Stark", prenom: "Sansa", presence: "none" },
-      { id_etudiant: 4, nom: "Stark", prenom: "Bran", presence: "none" },
-    ]);
-    setLoading(false);
-  }, []);
+    const loadEtudiants = async () => {
+      try {
+        const data = await getAllEtudiants();
+        // Ajouter la clé 'presence' à chaque étudiant
+        const etudiantsWithPresence = data.map((e) => ({
+          ...e,
+          id_etudiant: e.id,
+          presence: "none",
+        }));
+        setEtudiants(etudiantsWithPresence);
+        setError(null);
+      } catch (err) {
+        console.error("Erreur lors du chargement des étudiants:", err);
+        setError("Impossible de charger les étudiants");
+        // Fallback données fictives
+        setEtudiants([
+          { id_etudiant: 1, nom: "Snow", prenom: "Jon", presence: "none" },
+          { id_etudiant: 2, nom: "Stark", prenom: "Arya", presence: "none" },
+          { id_etudiant: 3, nom: "Stark", prenom: "Sansa", presence: "none" },
+          { id_etudiant: 4, nom: "Stark", prenom: "Bran", presence: "none" },
+        ]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadEtudiants();
+  }, [id]);
 
   // Filtrage
   const filtered = etudiants.filter((e) =>
@@ -41,7 +62,9 @@ function AppelEnseignant() {
     );
   }
 
-  if (loading) return <p className="p-10">Chargement...</p>;
+  if (loading) return <p className="p-10">Chargement des étudiants...</p>;
+
+  if (error) return <p className="p-10 text-red-600">{error}</p>;
 
   return (
     <div className="max-w-4xl mx-auto mt-10 px-4">

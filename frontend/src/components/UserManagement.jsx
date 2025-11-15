@@ -12,7 +12,7 @@ function UserManagement() {
   const [formData, setFormData] = useState({
     login: '',
     mot_de_passe: '',
-    role: 'etudiant',
+    role: 'enseignant',
     nom: '',
     prenom: '',
     email: ''
@@ -65,7 +65,7 @@ function UserManagement() {
       setFormData({
         login: '',
         mot_de_passe: '',
-        role: 'etudiant',
+        role: 'enseignant',
         nom: '',
         prenom: '',
         email: ''
@@ -105,9 +105,7 @@ function UserManagement() {
   const getRoleLabel = (role) => {
     const roles = {
       'enseignant': 'Enseignant',
-      'etudiant': 'Étudiant',
-      'scolarite': 'Scolarité',
-      'admin': 'Administrateur'
+      'scolarite': 'Scolarité'
     };
     return roles[role] || role;
   };
@@ -115,9 +113,7 @@ function UserManagement() {
   const getRoleBgColor = (role) => {
     const colors = {
       'enseignant': 'bg-blue-100 text-blue-800',
-      'etudiant': 'bg-green-100 text-green-800',
-      'scolarite': 'bg-purple-100 text-purple-800',
-      'admin': 'bg-red-100 text-red-800'
+      'scolarite': 'bg-purple-100 text-purple-800'
     };
     return colors[role] || 'bg-gray-100 text-gray-800';
   };
@@ -225,10 +221,8 @@ function UserManagement() {
                     onChange={handleInputChange}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
                   >
-                    <option value="etudiant">Étudiant</option>
                     <option value="enseignant">Enseignant</option>
                     <option value="scolarite">Scolarité</option>
-                    <option value="admin">Administrateur</option>
                   </select>
                 </div>
 

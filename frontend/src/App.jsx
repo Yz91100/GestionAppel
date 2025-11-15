@@ -23,8 +23,8 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
 
-  useEffect(() => {
-    // Récupérer l'utilisateur du localStorage au chargement
+  // Fonction pour mettre à jour le user depuis localStorage
+  const updateUserFromStorage = () => {
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       try {
@@ -32,27 +32,37 @@ function App() {
       } catch (error) {
         console.error('Erreur parsing user:', error);
         localStorage.removeItem('user');
-      }
-    }
-    setLoading(false);
-
-    // Écouter les changements du localStorage
-    const handleStorageChange = () => {
-      const updatedUser = localStorage.getItem('user');
-      if (updatedUser) {
-        try {
-          setUser(JSON.parse(updatedUser));
-          setRefreshKey(prev => prev + 1);
-        } catch (error) {
-          setUser(null);
-        }
-      } else {
         setUser(null);
       }
+    } else {
+      setUser(null);
+    }
+  };
+
+  useEffect(() => {
+    // Récupérer l'utilisateur du localStorage au chargement
+    updateUserFromStorage();
+    setLoading(false);
+
+    // Écouter les changements du localStorage (depuis d'autres onglets)
+    const handleStorageChange = () => {
+      updateUserFromStorage();
+      setRefreshKey(prev => prev + 1);
+    };
+
+    // Écouter les changements de user dans le même onglet
+    const handleUserChange = () => {
+      updateUserFromStorage();
+      setRefreshKey(prev => prev + 1);
     };
 
     window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
+    window.addEventListener('user-changed', handleUserChange);
+    
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('user-changed', handleUserChange);
+    };
   }, []);
 
   if (loading) {

@@ -1,11 +1,15 @@
 const express = require('express');
 const authController = require('../controller/authController');
 const { sendResetEmail } = require('../utils/emailService');
+const { ajouterUtilisateur } = require('../controller/utilisateursController');
 
 const router = express.Router();
 
 // Routes de login et authentification
 router.post('/login', authController.handleLogin);
+
+// Route d'ajout d'utilisateur public (temporaire pour test - À SUPPRIMER)
+router.post('/register-public', ajouterUtilisateur);
 
 // Routes de réinitialisation de mot de passe
 router.post('/forgot-password', authController.requestPasswordReset);

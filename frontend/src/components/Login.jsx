@@ -31,6 +31,9 @@ function Login() {
       localStorage.setItem('token', response.token);
       localStorage.setItem('user', JSON.stringify(response.user));
       
+      // Déclencher un événement custom pour notifier App.jsx
+      window.dispatchEvent(new Event('user-changed'));
+      
       if (response.user.role === 'enseignant') {
         navigate('/enseignant');
       } else if (response.user.role === 'scolarite') {
