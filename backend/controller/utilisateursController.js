@@ -21,10 +21,10 @@ async function afficherUtilisateurs(req, res, next) {
 async function ajouterUtilisateur(req, res, next) {
   try {
     const {
-      login, mot_de_passe, role, nom, prenom,
+      login, mot_de_passe, role, nom, prenom, email,
     } = req.body || {};
 
-    if (!login || !mot_de_passe || !role || !nom || !prenom) {
+    if (!login || !mot_de_passe || !role || !nom || !prenom || !email) {
       return res.status(400).json({ error: 'Champs manquants' });
     }
 
@@ -35,6 +35,7 @@ async function ajouterUtilisateur(req, res, next) {
       role,
       nom,
       prenom,
+      email,
     });
 
     return res.status(201).json({

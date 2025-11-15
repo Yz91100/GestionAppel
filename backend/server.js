@@ -5,6 +5,7 @@ const dotenv = require('dotenv');
 const utilisateursRoutes = require('./view/utilisateursRoutes');
 const authRoutes = require('./view/authRoutes');
 const scolariteRoutes = require('./view/scolariteRoutes');
+const etudiantsRoutes = require('./view/etudiantsRoutes');
 
 const backendEnvPath = path.resolve(__dirname, '.env');
 const rootEnvPath = path.resolve(__dirname, '..', '.env');
@@ -49,6 +50,7 @@ app.get('/', (req, res) => {
 app.use('/api', utilisateursRoutes);
 app.use('/api', authRoutes);
 app.use('/api', scolariteRoutes);
+app.use('/api/etudiants', etudiantsRoutes);
 
 
 // Gestion d'erreurs simple

@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { logout, getCurrentUser } from '../services/authService';
+import { getCurrentUser } from '../services/authService';
 import { 
   getAbsencesFiltered, 
   searchEtudiants, 
   getGroupes, 
   getEnseignants,
-  getCours // ← AJOUTER
+  getCours
 } from '../services/scolariteService';
 
 function ScolariteHome() {
@@ -81,11 +81,6 @@ function ScolariteHome() {
     loadAbsences();
   };
 
-  const handleLogout = () => {
-    logout();
-    navigate('/');
-  };
-
   const viewEtudiantDetails = (idEtudiant) => {
     navigate(`/scolarite/etudiant/${idEtudiant}`);
   };
@@ -96,22 +91,6 @@ function ScolariteHome() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white shadow">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-800">Dashboard Scolarité</h1>
-            <p className="text-sm text-gray-600">Bonjour {user?.prenom} {user?.nom}</p>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
-          >
-            Déconnexion
-          </button>
-        </div>
-      </div>
-
       <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
         {/* Boutons d'accès aux nouvelles fonctionnalités */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

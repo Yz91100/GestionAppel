@@ -1,17 +1,15 @@
 const express = require('express');
-<<<<<<< HEAD
-const { handleLogin } = require('../controller/authController');
-
-const router = express.Router();
-
-router.post('/login', handleLogin);
-=======
-const router = express.Router();
 const authController = require('../controller/authController');
 const { sendResetEmail } = require('../utils/emailService');
+const { ajouterUtilisateur } = require('../controller/utilisateursController');
+
+const router = express.Router();
 
 // Routes de login et authentification
 router.post('/login', authController.handleLogin);
+
+// Route d'ajout d'utilisateur public (temporaire pour test - À SUPPRIMER)
+router.post('/register-public', ajouterUtilisateur);
 
 // Routes de réinitialisation de mot de passe
 router.post('/forgot-password', authController.requestPasswordReset);
@@ -51,6 +49,5 @@ router.post('/test-email', async (req, res) => {
     res.status(500).json({ error: 'Erreur envoi email', details: error.message });
   }
 });
->>>>>>> a07d0d9dc19a81018d55ef95dca35d67dde79e52
 
 module.exports = router;

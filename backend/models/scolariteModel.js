@@ -92,10 +92,10 @@ async function getHistoriqueEtudiant(idEtudiant) {
 }
 
 /**
- * US34 - Filtres dynamiques
+ * US34 - Filtres dynamiques (SANS DOUBLONS - Filtrage côté backend)
  */
 async function getAbsencesFiltered(filters = {}) {
-  const { idGroupe, idEnseignant, idCours, dateDebut, dateFin } = filters; // ← AJOUTER idCours ICI
+  const { idGroupe, idEnseignant, idCours, dateDebut, dateFin } = filters;
   
   let sql = `
     SELECT 
@@ -115,8 +115,8 @@ async function getAbsencesFiltered(filters = {}) {
     JOIN etudiants e ON ea.id_etudiant = e.id_etudiant
     JOIN appel a ON ea.id_appel = a.id_appel
     JOIN cours c ON a.id_cours = c.id_cours
-    JOIN e_groupe eg ON e.id_etudiant = eg.id_etudiant
-    JOIN groupe g ON eg.id_groupe = g.id_groupe
+    LEFT JOIN e_groupe eg ON e.id_etudiant = eg.id_etudiant
+    LEFT JOIN groupe g ON eg.id_groupe = g.id_groupe
     LEFT JOIN utilisateurs u ON c.id_enseignant = u.id_utilisateur
     WHERE ea.presence = 'absent'
   `;
@@ -146,8 +146,40 @@ async function getAbsencesFiltered(filters = {}) {
   sql += ` ORDER BY c.date_cours DESC, e.nom, e.prenom`;
   
   const { rows } = await query(sql, params);
-  return rows;
+  
+  // ✅ SUPPRESSION DES DOUBLONS CÔTÉ BACKEND
+  const uniqueAbsences = new Map();
+  
+  rows.forEach(row => {
+    // Clé unique : combinaison id_etudiant + id_cours
+    const key = `${row.id_etudiant}-${row.id_cours}`;
+    
+    if (!uniqueAbsences.has(key)) {
+      // Première occurrence : on initialise avec le groupe
+      uniqueAbsences.set(key, {
+        ...row,
+        nom_groupe: row.nom_groupe || ''
+      });
+    } else {
+      // Doublon détecté : on agrège les groupes
+      const existing = uniqueAbsences.get(key);
+      if (row.nom_groupe && !existing.nom_groupe.includes(row.nom_groupe)) {
+        existing.nom_groupe += existing.nom_groupe ? `, ${row.nom_groupe}` : row.nom_groupe;
+      }
+    }
+  });
+  
+  // Convertir la Map en tableau et trier
+  return Array.from(uniqueAbsences.values()).sort((a, b) => {
+    // Tri par date décroissante, puis par nom
+    if (b.date_cours !== a.date_cours) {
+      return new Date(b.date_cours) - new Date(a.date_cours);
+    }
+    return a.nom.localeCompare(b.nom);
+  });
 }
+
+
 
 /**
  * US33 - Recherche étudiant

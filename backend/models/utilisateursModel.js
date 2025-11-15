@@ -17,12 +17,12 @@ async function getUtilisateurByEmail(email) {
 }
 
 // Créer un nouvel utilisateur
-async function createUtilisateur({ login, mot_de_passe, role, nom, prenom }) {
+async function createUtilisateur({ login, mot_de_passe, role, nom, prenom, email }) {
   const { rows } = await query(
-    `INSERT INTO utilisateurs (login, mot_de_passe, role, nom, prenom)
-     VALUES ($1, $2, $3, $4, $5)
+    `INSERT INTO utilisateurs (login, mot_de_passe, role, nom, prenom, email)
+     VALUES ($1, $2, $3, $4, $5, $6)
      RETURNING *;`,
-    [login, mot_de_passe, role, nom, prenom],
+    [login, mot_de_passe, role, nom, prenom, email],
   );
   return rows[0] || null;
 }
