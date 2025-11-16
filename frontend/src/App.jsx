@@ -17,6 +17,8 @@ import UserManagement from "./components/UserManagement";
 /* Auth */
 import ForgotPassword from "./components/ForgotPassword";
 import ResetPassword from "./components/ResetPassword";
+import ChangerMotDePasse from "./pages/ChangerMotDePasse.jsx";
+
 
 function App() {
   const [user, setUser] = useState(null);
@@ -89,6 +91,17 @@ function App() {
         {/* Auth */}
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        
+        {/* Change password (enseignant + scolarité) */}
+        <Route
+          path="/changer-mot-de-passe"
+          element={
+            user?.role === "enseignant" || user?.role === "scolarite"
+            ? <ProtectedLayout component={ChangerMotDePasse} />
+            : <Navigate to="/login" />
+          }
+        />
+
 
         {/* Enseignant */}
         <Route path="/enseignant" element={user?.role === 'enseignant' ? <ProtectedLayout component={TeacherHome} /> : <Navigate to="/login" />} />

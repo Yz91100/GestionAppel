@@ -58,6 +58,14 @@ function Header({ user }) {
               </div>
               
               <button
+                onClick={() => navigate('/changer-mot-de-passe')}
+                className="w-full text-left px-4 py-3 text-blue-600 hover:bg-blue-50 transition font-medium text-sm"
+              >
+                Changer mon mot de passe
+              </button>
+
+
+              <button
                 onClick={handleLogout}
                 className="w-full text-left px-4 py-3 text-red-600 hover:bg-red-50 transition font-medium text-sm"
               >
