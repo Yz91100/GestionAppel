@@ -6,6 +6,8 @@ import Header from "./components/Header";
 /* Pages Enseignant */
 import TeacherHome from "./pages/TeacherHome";
 import AppelEnseignant from "./pages/AppelEnseignant.jsx";
+import AppelModeSelection from "./pages/AppelModeSelection.jsx";
+import AppelProfil from "./pages/AppelProfil.jsx";
 
 /* Pages Scolarité */
 import ScolariteHome from "./pages/ScolariteHome";
@@ -25,13 +27,13 @@ function App() {
 
   // Fonction pour mettre à jour le user depuis localStorage
   const updateUserFromStorage = () => {
-    const storedUser = localStorage.getItem('user');
+    const storedUser = localStorage.getItem("user");
     if (storedUser) {
       try {
         setUser(JSON.parse(storedUser));
       } catch (error) {
-        console.error('Erreur parsing user:', error);
-        localStorage.removeItem('user');
+        console.error("Erreur parsing user:", error);
+        localStorage.removeItem("user");
         setUser(null);
       }
     } else {
@@ -40,36 +42,37 @@ function App() {
   };
 
   useEffect(() => {
-    // Récupérer l'utilisateur du localStorage au chargement
     updateUserFromStorage();
     setLoading(false);
 
-    // Écouter les changements du localStorage (depuis d'autres onglets)
     const handleStorageChange = () => {
       updateUserFromStorage();
-      setRefreshKey(prev => prev + 1);
+      setRefreshKey((prev) => prev + 1);
     };
 
-    // Écouter les changements de user dans le même onglet
     const handleUserChange = () => {
       updateUserFromStorage();
-      setRefreshKey(prev => prev + 1);
+      setRefreshKey((prev) => prev + 1);
     };
 
-    window.addEventListener('storage', handleStorageChange);
-    window.addEventListener('user-changed', handleUserChange);
-    
+    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("user-changed", handleUserChange);
+
     return () => {
-      window.removeEventListener('storage', handleStorageChange);
-      window.removeEventListener('user-changed', handleUserChange);
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("user-changed", handleUserChange);
     };
   }, []);
 
   if (loading) {
-    return <div className="flex items-center justify-center h-screen">Chargement...</div>;
+    return (
+      <div className="flex items-center justify-center h-screen">
+        Chargement...
+      </div>
+    );
   }
 
-  // Composant wrapper pour les pages avec Header
+  // Layout avec le header
   const ProtectedLayout = ({ component: Component }) => (
     <>
       <Header user={user} />
@@ -82,24 +85,129 @@ function App() {
   return (
     <Router key={refreshKey}>
       <Routes>
-        {/* Connexion - pas de header */}
+        
+        {/* Connexion */}
         <Route path="/login" element={<Login />} />
-        <Route path="/" element={user ? <Navigate to={`/${user.role}`} /> : <Navigate to="/login" />} />
+        <Route
+          path="/"
+          element={
+            user ? <Navigate to={`/${user.role}`} /> : <Navigate to="/login" />
+          }
+        />
 
         {/* Auth */}
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
 
-        {/* Enseignant */}
-        <Route path="/enseignant" element={user?.role === 'enseignant' ? <ProtectedLayout component={TeacherHome} /> : <Navigate to="/login" />} />
-        <Route path="/enseignant/appel/:id" element={user?.role === 'enseignant' ? <ProtectedLayout component={AppelEnseignant} /> : <Navigate to="/login" />} />
+        {/* ========================== */}
+        {/*        ENSEIGNANT          */}
+        {/* ========================== */}
 
-        {/* Scolarité */}
-        <Route path="/scolarite" element={user?.role === 'scolarite' ? <ProtectedLayout component={ScolariteHome} /> : <Navigate to="/login" />} />
-        <Route path="/scolarite/etudiant/:id" element={user?.role === 'scolarite' ? <ProtectedLayout component={EtudiantDetails} /> : <Navigate to="/login" />} />
-        <Route path="/scolarite/appel/:id/edit" element={user?.role === 'scolarite' ? <ProtectedLayout component={AppelEdit} /> : <Navigate to="/login" />} />
-        <Route path="/scolarite/absences-filter" element={user?.role === 'scolarite' ? <ProtectedLayout component={AbsencesFilter} /> : <Navigate to="/login" />} />
-        <Route path="/scolarite/users" element={user?.role === 'scolarite' ? <ProtectedLayout component={UserManagement} /> : <Navigate to="/login" />} />
+        <Route
+          path="/enseignant"
+          element={
+            user?.role === "enseignant" ? (
+              <ProtectedLayout component={TeacherHome} />
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+
+        {/* Page de sélection du mode d'appel */}
+        <Route
+          path="/enseignant/appel/:id/mode"
+          element={
+            user?.role === "enseignant" ? (
+              <ProtectedLayout component={AppelModeSelection} />
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+
+        {/* Appel en mode profil / trombinoscope */}
+        <Route
+          path="/enseignant/appel/:id/profil"
+          element={
+            user?.role === "enseignant" ? (
+              <ProtectedLayout component={AppelProfil} />
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+
+        {/* Appel en mode liste */}
+        <Route
+          path="/enseignant/appel/:id"
+          element={
+            user?.role === "enseignant" ? (
+              <ProtectedLayout component={AppelEnseignant} />
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+
+        {/* ========================== */}
+        {/*         SCOLARITE          */}
+        {/* ========================== */}
+
+        <Route
+          path="/scolarite"
+          element={
+            user?.role === "scolarite" ? (
+              <ProtectedLayout component={ScolariteHome} />
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+
+        <Route
+          path="/scolarite/etudiant/:id"
+          element={
+            user?.role === "scolarite" ? (
+              <ProtectedLayout component={EtudiantDetails} />
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+
+        <Route
+          path="/scolarite/appel/:id/edit"
+          element={
+            user?.role === "scolarite" ? (
+              <ProtectedLayout component={AppelEdit} />
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+
+        <Route
+          path="/scolarite/absences-filter"
+          element={
+            user?.role === "scolarite" ? (
+              <ProtectedLayout component={AbsencesFilter} />
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+
+        <Route
+          path="/scolarite/users"
+          element={
+            user?.role === "scolarite" ? (
+              <ProtectedLayout component={UserManagement} />
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
 
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/login" />} />
@@ -109,3 +217,4 @@ function App() {
 }
 
 export default App;
+
