@@ -2,6 +2,8 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const dotenv = require('dotenv');
+const swaggerUi = require('swagger-ui-express');
+const swaggerSpec = require('../documentation/swagger');
 const utilisateursRoutes = require('./view/utilisateursRoutes');
 const authRoutes = require('./view/authRoutes');
 const scolariteRoutes = require('./view/scolariteRoutes');
@@ -42,9 +44,15 @@ app.use((req, res, next) => {
 // Middleware pour lire le JSON envoyé par le frontend
 app.use(express.json());
 
+// Documentation Swagger
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+  customCss: '.swagger-ui .topbar { display: none }',
+  customSiteTitle: 'API Gestion de Présence - Documentation'
+}));
+
 // Exemple de route GET
 app.get('/', (req, res) => {
-  res.send('Bienvenue sur mon API Express 🚀');
+  res.send('Bienvenue sur mon API Express 🚀<br><br><a href="/api-docs">📚 Accéder à la documentation Swagger</a>');
 });
 
 app.use('/api', utilisateursRoutes);
