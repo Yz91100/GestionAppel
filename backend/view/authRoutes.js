@@ -2,6 +2,8 @@ const express = require('express');
 const authController = require('../controller/authController');
 const { sendResetEmail } = require('../utils/emailService');
 const { ajouterUtilisateur } = require('../controller/utilisateursController');
+const { modifierMotDePasse } = require('../controller/utilisateursController');
+
 
 const router = express.Router();
 
@@ -14,7 +16,8 @@ router.post('/register-public', ajouterUtilisateur);
 // Routes de réinitialisation de mot de passe
 router.post('/forgot-password', authController.requestPasswordReset);
 router.post('/reset-password', authController.resetPassword);
-router.post('/change-password', authController.changePassword);
+router.post('/change-password/:id', modifierMotDePasse);
+
 
 // Route de test pour l'envoi d'email
 router.post('/test-email', async (req, res) => {
