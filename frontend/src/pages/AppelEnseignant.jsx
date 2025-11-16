@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { getAllEtudiants } from "../services/etudiantsService";
 
 function AppelEnseignant() {
   const { id } = useParams();
@@ -9,45 +8,19 @@ function AppelEnseignant() {
   const [etudiants, setEtudiants] = useState([]);
   const [recherche, setRecherche] = useState("");
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
-  // Charger étudiants depuis l'API
+  // Charger étudiants fictifs (ANCIEN COMPORTEMENT)
   useEffect(() => {
-    const loadEtudiants = async () => {
-      // Fallback données fictives par défaut
-      const defaultData = [
-        { id_etudiant: 1, nom: "Snow", prenom: "Jon", presence: "none" },
-        { id_etudiant: 2, nom: "Stark", prenom: "Arya", presence: "none" },
-        { id_etudiant: 3, nom: "Stark", prenom: "Sansa", presence: "none" },
-        { id_etudiant: 4, nom: "Stark", prenom: "Bran", presence: "none" },
-        { id_etudiant: 5, nom: "Lannister", prenom: "Tyrion", presence: "none" },
-        { id_etudiant: 6, nom: "Targaryen", prenom: "Daenerys", presence: "none" },
-      ];
-
-      try {
-        const data = await getAllEtudiants();
-        if (data && data.length > 0) {
-          // Ajouter la clé 'presence' à chaque étudiant
-          const etudiantsWithPresence = data.map((e) => ({
-            ...e,
-            id_etudiant: e.id,
-            presence: "none",
-          }));
-          setEtudiants(etudiantsWithPresence);
-        } else {
-          setEtudiants(defaultData);
-        }
-        setError(null);
-      } catch (err) {
-        console.error("Erreur lors du chargement des étudiants:", err);
-        // Utiliser les données fictives en cas d'erreur
-        setEtudiants(defaultData);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadEtudiants();
-  }, [id]);
+    setEtudiants([
+      { id_etudiant: 1, nom: "Snow", prenom: "Jon", presence: "none" },
+      { id_etudiant: 2, nom: "Stark", prenom: "Arya", presence: "none" },
+      { id_etudiant: 3, nom: "Stark", prenom: "Sansa", presence: "none" },
+      { id_etudiant: 4, nom: "Stark", prenom: "Bran", presence: "none" },
+      { id_etudiant: 5, nom: "Lannister", prenom: "Tyrion", presence: "none" },
+      { id_etudiant: 6, nom: "Targaryen", prenom: "Daenerys", presence: "none" },
+    ]);
+    setLoading(false);
+  }, []);
 
   const filtered = etudiants.filter((e) =>
     (e.nom + e.prenom).toLowerCase().includes(recherche.toLowerCase())
@@ -68,8 +41,6 @@ function AppelEnseignant() {
   }
 
   if (loading) return <p className="p-10">Chargement des étudiants...</p>;
-
-  if (error) return <p className="p-10 text-red-600">{error}</p>;
 
   return (
     <div className="max-w-4xl mx-auto mt-10 px-4">
@@ -104,7 +75,7 @@ function AppelEnseignant() {
         ✔ Tout le monde présent
       </button>
 
-      {/* Liste des étudiants modernisée */}
+      {/* Liste des étudiants */}
       <div className="space-y-4">
         {filtered.map((e) => (
           <div
@@ -121,7 +92,7 @@ function AppelEnseignant() {
               </span>
             </div>
 
-            {/* Boutons P / R / A modernisés */}
+            {/* Boutons P / R / A */}
             <div className="flex gap-2">
 
               {/* PRESENT */}
@@ -148,7 +119,7 @@ function AppelEnseignant() {
                 R
               </button>
 
-              {/* ABSENT (rouge normal) */}
+              {/* ABSENT */}
               <button
                 onClick={() => setPresence(e.id_etudiant, "absent")}
                 className={`px-4 py-2 rounded-lg font-bold transition ${
@@ -165,24 +136,7 @@ function AppelEnseignant() {
         ))}
       </div>
 
-      {/* Navigation cours */}
-      <div className="flex justify-between mt-10 text-blue-700 font-semibold">
-        <button
-          onClick={() => navigate(`/enseignant/appel/${Number(id) - 1}`)}
-          className="hover:underline"
-        >
-          ← Cours précédent
-        </button>
-
-        <button
-          onClick={() => navigate(`/enseignant/appel/${Number(id) + 1}`)}
-          className="hover:underline"
-        >
-          Cours suivant →
-        </button>
-      </div>
-
-      {/* Bouton sauvegarde modernisé */}
+      {/* Bouton sauvegarde */}
       <button
         className="mt-10 w-full py-3 bg-black text-white text-lg rounded-xl shadow hover:bg-gray-900 transition"
       >
