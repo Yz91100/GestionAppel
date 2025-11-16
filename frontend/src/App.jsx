@@ -25,15 +25,38 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
 
+  // Fonction pour vérifier l'expiration de la session (1 heure)
+  const isSessionExpired = () => {
+    const loginTime = localStorage.getItem('loginTime');
+    if (!loginTime) return true;
+    
+    const currentTime = Date.now();
+    const oneHourInMs = 60 * 60 * 1000; // 1 heure
+    
+    return currentTime - parseInt(loginTime) > oneHourInMs;
+  };
+
   // Fonction pour mettre à jour le user depuis localStorage
   const updateUserFromStorage = () => {
     const storedUser = localStorage.getItem("user");
+    
+    // Vérifier si la session a expiré
+    if (storedUser && isSessionExpired()) {
+      console.log('Session expirée');
+      localStorage.removeItem("user");
+      localStorage.removeItem("loginTime");
+      localStorage.removeItem("token");
+      setUser(null);
+      return;
+    }
+    
     if (storedUser) {
       try {
         setUser(JSON.parse(storedUser));
       } catch (error) {
         console.error("Erreur parsing user:", error);
         localStorage.removeItem("user");
+        localStorage.removeItem("loginTime");
         setUser(null);
       }
     } else {

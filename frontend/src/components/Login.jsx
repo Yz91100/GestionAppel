@@ -27,9 +27,10 @@ function Login() {
     try {
       const response = await login(formData.login, formData.password);
       
-      // Sauvegarder le token et l'utilisateur
+      // Sauvegarder le token, l'utilisateur et l'heure du login
       localStorage.setItem('token', response.token);
       localStorage.setItem('user', JSON.stringify(response.user));
+      localStorage.setItem('loginTime', Date.now().toString());
       
       // Déclencher un événement custom pour notifier App.jsx
       window.dispatchEvent(new Event('user-changed'));
