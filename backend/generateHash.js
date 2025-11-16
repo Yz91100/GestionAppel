@@ -1,7 +1,7 @@
 const bcrypt = require('bcrypt');
 
 // Remplacez 'password123' par votre mot de passe souhaité
-const password = 'password123';
+const password = '5678';
 
 bcrypt.hash(password, 10, (err, hash) => {
   if (err) {

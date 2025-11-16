@@ -116,7 +116,7 @@ async function resetPassword(req, res) {
   }
 }
 
-// Fonction pour changer le mot de passe d'un utilisateur authentifié
+/*// Fonction pour changer le mot de passe d'un utilisateur authentifié
 async function changePasswordController(req, res) {
   try {
     const { userId, currentPassword, newPassword } = req.body;
@@ -156,11 +156,11 @@ async function changePasswordController(req, res) {
     console.error('❌ Erreur changePassword:', error.message);
     res.status(500).json({ message: 'Erreur serveur', error: error.message });
   }
-}
+}*/
 
 module.exports = {
   handleLogin: handleLogin,
   requestPasswordReset: requestPasswordReset,
   resetPassword: resetPassword,
-  changePassword: changePasswordController
+  //changePassword: changePasswordController
 };
