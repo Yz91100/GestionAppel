@@ -9,6 +9,7 @@ function Header({ user }) {
     // Supprimer le token du localStorage
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    localStorage.removeItem('loginTime');
     
     // Redirection vers login
     navigate('/login', { replace: true });
@@ -20,16 +21,33 @@ function Header({ user }) {
     };
   };
 
+  const handleGoHome = () => {
+    // Redirection vers l'accueil selon le rôle
+    if (user?.role === 'enseignant') {
+      navigate('/enseignant', { replace: true });
+    } else if (user?.role === 'scolarite') {
+      navigate('/scolarite', { replace: true });
+    } else {
+      navigate('/', { replace: true });
+    }
+  };
+
   return (
     <header className="bg-white border-b border-gray-300">
       <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-4">
         
-        {/* Logo */}
-        <img 
-          src="/logo.png" 
-          alt="Logo Telecom"
-          className="h-12"
-        />
+        {/* Logo cliquable pour retour accueil */}
+        <button
+          onClick={handleGoHome}
+          className="hover:opacity-80 transition-opacity cursor-pointer"
+          title="Retour à l'accueil"
+        >
+          <img 
+            src="/logo.png" 
+            alt="Logo Telecom"
+            className="h-12"
+          />
+        </button>
 
         {/* Section Profil et Déconnexion */}
         <div className="relative">
