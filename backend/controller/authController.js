@@ -58,20 +58,15 @@ async function requestPasswordReset(req, res) {
       return res.status(400).json({ message: 'Email requis' });
     }
 
-    console.log(`🔍 Demande de réinitialisation pour: ${email}`);
-    
     // Vérifier que l'utilisateur existe
     const user = await getUtilisateurByEmail(email);
     if (!user) {
-      console.warn(`⚠️ Aucun utilisateur trouvé avec l'email: ${email}`);
       return res.status(404).json({ message: 'Aucun utilisateur trouvé avec cet email' });
     }
 
     // Générer un token de réinitialisation
     const resetToken = crypto.randomBytes(32).toString('hex');
     const resetTokenExpiry = new Date(Date.now() + 3600000); // 1 heure
-
-    console.log(`📝 Token généré pour ${email}`);
 
     // Sauvegarder le token dans la base de données
     await updateResetToken(email, resetToken, resetTokenExpiry);
@@ -95,8 +90,6 @@ async function resetPassword(req, res) {
       return res.status(400).json({ message: 'Token et nouveau mot de passe requis' });
     }
 
-    console.log(`🔐 Tentative de réinitialisation avec token: ${token.substring(0, 10)}...`);
-
     // Hasher le nouveau mot de passe
     const hashedPassword = await bcrypt.hash(newPassword, 10);
 
@@ -104,11 +97,9 @@ async function resetPassword(req, res) {
     const success = await updatePassword(token, hashedPassword);
 
     if (!success) {
-      console.warn('⚠️ Token invalide ou expiré');
       return res.status(400).json({ message: 'Token invalide ou expiré' });
     }
 
-    console.log('✅ Mot de passe réinitialisé avec succès');
     res.status(200).json({ message: 'Mot de passe réinitialisé avec succès' });
   } catch (error) {
     console.error('❌ Erreur resetPassword:', error.message);
@@ -125,10 +116,8 @@ async function changePasswordController(req, res) {
       return res.status(400).json({ message: 'userId, currentPassword et newPassword requis' });
     }
 
-    console.log(`🔐 Demande de changement de mot de passe pour l'utilisateur: ${userId}`);
-
     // Récupérer l'utilisateur
-    const user = await getUtilisateurByLogin(userId); // Ou on peut passer l'ID directement
+    const user = await getUtilisateurByLogin(userId);
     if (!user) {
       return res.status(404).json({ message: 'Utilisateur non trouvé' });
     }
@@ -136,7 +125,6 @@ async function changePasswordController(req, res) {
     // Vérifier le mot de passe actuel
     const isValid = await bcrypt.compare(currentPassword, user.mot_de_passe);
     if (!isValid) {
-      console.warn(`⚠️ Mot de passe actuel incorrect pour l'utilisateur: ${userId}`);
       return res.status(401).json({ message: 'Mot de passe actuel incorrect' });
     }
 
@@ -150,7 +138,6 @@ async function changePasswordController(req, res) {
       return res.status(500).json({ message: 'Erreur lors de la mise à jour du mot de passe' });
     }
 
-    console.log(`✅ Mot de passe changé avec succès pour l'utilisateur: ${userId}`);
     res.status(200).json({ message: 'Mot de passe changé avec succès' });
   } catch (error) {
     console.error('❌ Erreur changePassword:', error.message);

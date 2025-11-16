@@ -1,0 +1,121 @@
+@startuml Diagramme de Cas d'Usage - Système de Gestion de Présence
+
+!define RECTANGLE class
+
+title Diagramme de Cas d'Usage - Système de Gestion de Présence
+
+left to right direction
+
+actor "Enseignant" as Enseignant
+actor "Scolarité" as Scolarite
+
+rectangle "Système de Gestion de Présence" {
+  
+  package "Authentification" {
+    usecase "Se connecter" as UC1
+    usecase "Demander réinitialisation mot de passe" as UC2
+    usecase "Réinitialiser mot de passe" as UC3
+    usecase "Changer mot de passe" as UC4
+    usecase "Demander modification mot de passe à la scolarité" as UC24
+  }
+  
+  package "Gestion des Appels" {
+    usecase "Voir mes cours" as UC5
+    usecase "Sélectionner mode d'appel" as UC6
+    usecase "Faire l'appel (mode liste)" as UC7
+    usecase "Faire l'appel (mode profil)" as UC8
+    usecase "Enregistrer les présences/absences" as UC9
+  }
+  
+  package "Gestion des Absences" {
+    usecase "Voir liste des absents d'un cours" as UC10
+    usecase "Voir récapitulatif semaine" as UC11
+    usecase "Voir historique étudiant" as UC12
+    usecase "Rechercher un étudiant" as UC13
+    usecase "Filtrer les absences" as UC14
+    usecase "Voir détails d'un appel" as UC15
+    usecase "Corriger un appel" as UC16
+  }
+  
+  package "Gestion des Utilisateurs" {
+    usecase "Voir tous les utilisateurs" as UC17
+    usecase "Créer un utilisateur" as UC18
+    usecase "Supprimer un utilisateur" as UC19
+    usecase "Modifier mot de passe utilisateur" as UC20
+  }
+  
+  package "Consultation" {
+    usecase "Voir liste des étudiants" as UC21
+    usecase "Voir détails d'un étudiant" as UC22
+  }
+}
+
+' Relations Enseignant
+Enseignant --> UC1 : <<include>>
+Enseignant --> UC2
+Enseignant --> UC3
+Enseignant --> UC4
+Enseignant --> UC24
+Enseignant --> UC5
+Enseignant --> UC6
+Enseignant --> UC7
+Enseignant --> UC8
+Enseignant --> UC9
+
+' Relations Scolarité
+Scolarite --> UC1 : <<include>>
+Scolarite --> UC2
+Scolarite --> UC3
+Scolarite --> UC4
+Scolarite --> UC10
+Scolarite --> UC11
+Scolarite --> UC12
+Scolarite --> UC13
+Scolarite --> UC14
+Scolarite --> UC15
+Scolarite --> UC16
+Scolarite --> UC17
+Scolarite --> UC18
+Scolarite --> UC19
+Scolarite --> UC20
+Scolarite --> UC21
+Scolarite --> UC22
+
+' Relations d'inclusion
+UC6 --> UC7 : <<extend>>
+UC6 --> UC8 : <<extend>>
+UC7 --> UC9 : <<include>>
+UC8 --> UC9 : <<include>>
+UC15 --> UC16 : <<extend>>
+UC24 ..> UC20 : <<include>>
+
+note right of UC1
+  Authentification requise
+  Seuls Enseignant et Scolarité
+  peuvent se connecter
+end note
+
+note right of UC17
+  Accès réservé à la scolarité
+end note
+
+note right of UC16
+  Permet de corriger les erreurs
+  dans les appels déjà effectués
+  (ex: retard inattendu alors que
+  le prof a validé l'absence)
+end note
+
+note right of UC24
+  L'enseignant peut demander
+  à la scolarité de modifier
+  son mot de passe en cas d'oubli
+end note
+
+note right of UC2
+  Disponible pour Enseignant
+  et Scolarité
+end note
+
+@enduml
+

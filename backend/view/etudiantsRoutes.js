@@ -3,7 +3,22 @@ const { query } = require('../middleware/connexion_db');
 
 const router = express.Router();
 
-// GET /etudiants - Récupérer tous les étudiants
+/**
+ * @swagger
+ * /api/etudiants:
+ *   get:
+ *     summary: Récupérer tous les étudiants
+ *     tags: [Étudiants]
+ *     responses:
+ *       200:
+ *         description: Liste des étudiants
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Utilisateur'
+ */
 router.get('/', async (req, res, next) => {
   try {
     const { rows } = await query(
@@ -18,7 +33,29 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-// GET /etudiants/:id - Récupérer un étudiant par ID
+/**
+ * @swagger
+ * /api/etudiants/{id}:
+ *   get:
+ *     summary: Récupérer un étudiant par ID
+ *     tags: [Étudiants]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID de l'étudiant
+ *     responses:
+ *       200:
+ *         description: Informations de l'étudiant
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Utilisateur'
+ *       404:
+ *         description: Étudiant non trouvé
+ */
 router.get('/:id', async (req, res, next) => {
   try {
     const { id } = req.params;
