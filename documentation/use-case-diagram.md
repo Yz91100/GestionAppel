@@ -26,6 +26,7 @@ graph TB
         UC2[Demander réinitialisation mot de passe]
         UC3[Réinitialiser mot de passe]
         UC4[Changer mot de passe]
+        UC24[Demander modification mot de passe à la scolarité]
     end
     
     subgraph "Gestion des Appels"
@@ -59,7 +60,10 @@ graph TB
     end
     
     E --> UC1
+    E --> UC2
+    E --> UC3
     E --> UC4
+    E --> UC24
     E --> UC5
     E --> UC6
     E --> UC7
@@ -67,6 +71,8 @@ graph TB
     E --> UC9
     
     S --> UC1
+    S --> UC2
+    S --> UC3
     S --> UC4
     S --> UC10
     S --> UC11
@@ -87,6 +93,7 @@ graph TB
     UC7 --> UC9
     UC8 --> UC9
     UC15 --> UC16
+    UC24 --> UC20
 ```
 
 ## Description des Cas d'Usage
@@ -94,9 +101,10 @@ graph TB
 ### Authentification
 
 - **Se connecter** : Seuls les Enseignants et la Scolarité peuvent se connecter au système
-- **Demander réinitialisation mot de passe** : Permet de demander un email de réinitialisation
-- **Réinitialiser mot de passe** : Réinitialisation via token reçu par email
+- **Demander réinitialisation mot de passe** : Permet de demander un email de réinitialisation (disponible pour Enseignant et Scolarité)
+- **Réinitialiser mot de passe** : Réinitialisation via token reçu par email (disponible pour Enseignant et Scolarité)
 - **Changer mot de passe** : Changement de mot de passe pour utilisateur authentifié
+- **Demander modification mot de passe à la scolarité** : L'enseignant peut demander à la scolarité de modifier son mot de passe en cas d'oubli
 
 ### Gestion des Appels (Enseignant)
 
@@ -132,17 +140,27 @@ graph TB
 
 ### Enseignant
 - Authentification (connexion au système)
+- **Gestion du mot de passe** :
+  - Demander réinitialisation de mot de passe (via email)
+  - Réinitialiser son mot de passe (via token reçu par email)
+  - Changer son mot de passe (quand connecté)
+  - Demander à la scolarité de modifier son mot de passe (en cas d'oubli)
 - Voir ses cours assignés
 - Faire l'appel de présence pour ses cours (enregistrer les absences des étudiants)
 - Choisir entre mode liste ou mode profil/trombinoscope pour l'appel
 - Enregistrer les présences, absences et retards
-- Modifier son propre mot de passe
 
 ### Scolarité (Administration de l'école)
 - Authentification (connexion au système)
+- **Gestion du mot de passe** :
+  - Demander réinitialisation de mot de passe (via email)
+  - Réinitialiser son mot de passe (via token reçu par email)
+  - Changer son mot de passe (quand connecté)
 - **Vérification des absences** : Consulter et analyser les absences selon différents filtres (groupe, enseignant, dates, cours, etc.)
 - **Correction des appels** : Corriger les erreurs dans les appels déjà effectués par les enseignants (ex: cas où un retard inattendu survient alors que le professeur a validé l'absence)
-- Gestion complète des utilisateurs (création, suppression, modification)
+- **Gestion des utilisateurs** :
+  - Gestion complète des utilisateurs (création, suppression, modification)
+  - Modifier le mot de passe d'un utilisateur (notamment pour répondre aux demandes des enseignants en cas d'oubli)
 - Consultation de tous les appels et statistiques
 - Accès à toutes les fonctionnalités de consultation et de rapport
 

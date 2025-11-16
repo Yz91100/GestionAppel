@@ -17,9 +17,6 @@ if (!usedEnvPath) {
   console.error(`Fichier .env introuvable. Chemins testés: ${backendEnvPath} et ${rootEnvPath}`);
 } else {
   dotenv.config({ path: usedEnvPath });
-  if (process.env.NODE_ENV !== 'test') {
-    console.log(`.env chargé depuis: ${usedEnvPath}`);
-  }
 }
 
 const requiredEnv = ['DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASSWORD', 'DB_NAME'];

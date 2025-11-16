@@ -8,10 +8,6 @@ const initializeMailer = () => {
     const emailUser = process.env.EMAIL_FROM;
     const emailPassword = process.env.EMAIL_PASSWORD;
     
-    console.log('🔍 Tentative d\'initialisation de Nodemailer...');
-    console.log('📝 Email défini?', !!emailUser);
-    console.log('📝 Mot de passe défini?', !!emailPassword);
-    
     if (!emailUser || !emailPassword) {
       console.error('❌ EMAIL_FROM ou EMAIL_PASSWORD non défini dans .env');
       throw new Error('Configuration email incomplète');
@@ -22,10 +18,9 @@ const initializeMailer = () => {
         service: 'gmail',
         auth: {
           user: emailUser,
-          pass: emailPassword, // Utiliser un mot de passe d'application Gmail
+          pass: emailPassword,
         },
       });
-      console.log('✅ Nodemailer initialisé avec succès pour Gmail');
     } catch (error) {
       console.error('❌ Erreur lors de l\'initialisation de Nodemailer:', error.message);
       throw error;
@@ -36,17 +31,7 @@ const initializeMailer = () => {
 
 exports.sendResetEmail = async (email, resetToken) => {
   try {
-    console.log('📧 === DÉBUT ENVOI EMAIL ===');
-    console.log('🔍 Email destinataire:', email);
-    console.log('🔍 Token:', resetToken.substring(0, 10) + '...');
-    
-    // Initialiser le mailer si pas déjà fait
     const mailer = initializeMailer();
-    
-    console.log('✅ Mailer initialisé');
-    console.log('🌐 EMAIL_FROM:', process.env.EMAIL_FROM);
-    console.log('🌐 FRONTEND_URL:', process.env.FRONTEND_URL);
-    
     const resetUrl = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`;
     
     const mailOptions = {
@@ -88,18 +73,10 @@ exports.sendResetEmail = async (email, resetToken) => {
       text: `Réinitialisation de mot de passe DOTIONER\n\nCliquez sur ce lien pour réinitialiser votre mot de passe : ${resetUrl}\n\nCe lien expirera dans 1 heure.`
     };
 
-    console.log(`📧 Envoi d'email à: ${email}`);
-    console.log(`🔗 Lien de reset: ${resetUrl}`);
-    
-    const info = await mailer.sendMail(mailOptions);
-    console.log(`✅ Email envoyé avec succès à: ${email}`);
-    console.log(`📨 ID de message: ${info.messageId}`);
-    
+    await mailer.sendMail(mailOptions);
     return true;
   } catch (error) {
-    console.error('❌ ERREUR EMAIL COMPLÈTE:', error);
-    console.error('Message:', error.message);
-    console.error('Stack:', error.stack);
+    console.error('❌ Erreur lors de l\'envoi de l\'email:', error.message);
     throw error;
   }
 };

@@ -19,7 +19,6 @@ if (fs.existsSync(backendEnvPath)) {
 }
 if (usedEnvPath) {
   dotenv.config({ path: usedEnvPath });
-  console.log(`.env chargé depuis: ${usedEnvPath}`);
 } else {
   console.error(`Fichier .env introuvable. Chemins testés: ${backendEnvPath} et ${rootEnvPath}`);
 }

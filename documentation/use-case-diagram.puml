@@ -16,6 +16,7 @@ rectangle "Système de Gestion de Présence" {
     usecase "Demander réinitialisation mot de passe" as UC2
     usecase "Réinitialiser mot de passe" as UC3
     usecase "Changer mot de passe" as UC4
+    usecase "Demander modification mot de passe à la scolarité" as UC24
   }
   
   package "Gestion des Appels" {
@@ -51,7 +52,10 @@ rectangle "Système de Gestion de Présence" {
 
 ' Relations Enseignant
 Enseignant --> UC1 : <<include>>
+Enseignant --> UC2
+Enseignant --> UC3
 Enseignant --> UC4
+Enseignant --> UC24
 Enseignant --> UC5
 Enseignant --> UC6
 Enseignant --> UC7
@@ -60,6 +64,8 @@ Enseignant --> UC9
 
 ' Relations Scolarité
 Scolarite --> UC1 : <<include>>
+Scolarite --> UC2
+Scolarite --> UC3
 Scolarite --> UC4
 Scolarite --> UC10
 Scolarite --> UC11
@@ -81,6 +87,7 @@ UC6 --> UC8 : <<extend>>
 UC7 --> UC9 : <<include>>
 UC8 --> UC9 : <<include>>
 UC15 --> UC16 : <<extend>>
+UC24 ..> UC20 : <<include>>
 
 note right of UC1
   Authentification requise
@@ -97,6 +104,17 @@ note right of UC16
   dans les appels déjà effectués
   (ex: retard inattendu alors que
   le prof a validé l'absence)
+end note
+
+note right of UC24
+  L'enseignant peut demander
+  à la scolarité de modifier
+  son mot de passe en cas d'oubli
+end note
+
+note right of UC2
+  Disponible pour Enseignant
+  et Scolarité
 end note
 
 @enduml
