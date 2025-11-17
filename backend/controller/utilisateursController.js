@@ -84,12 +84,14 @@ async function modifierMotDePasse(req, res, next) {
     }
 
     // Vérifier l'ancien mot de passe (seulement pour les enseignants modifiant leur propre mot de passe)
-    if (userRole === 'enseignant') {
-      const match = await bcrypt.compare(ancien_mdp, utilisateur.mot_de_passe);
-      if (!match) {
-        return res.status(401).json({ error: 'Ancien mot de passe incorrect.' });
-      }
+   
+    if (parseInt(id) === userId) {
+       const match = await bcrypt.compare(ancien_mdp, utilisateur.mot_de_passe);
+    if (!match) {
+      return res.status(401).json({ error: 'Ancien mot de passe incorrect.' });
     }
+}
+
 
     // Hasher le nouveau mot de passe
     const hashed = await bcrypt.hash(nouveau_mdp, SALT_ROUNDS);

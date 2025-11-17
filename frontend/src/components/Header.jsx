@@ -1,20 +1,14 @@
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { logout } from '../services/authService';
 
 function Header({ user }) {
   const navigate = useNavigate();
   const [showMenu, setShowMenu] = useState(false);
 
   const handleLogout = () => {
-    // Supprimer le token du localStorage
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('loginTime');
-    
-    // Redirection vers login
+    logout();
     navigate('/login', { replace: true });
-    
-    // Empêcher le retour en arrière
     window.history.pushState(null, null, window.location.href);
     window.onpopstate = () => {
       navigate('/login', { replace: true });
@@ -75,6 +69,14 @@ function Header({ user }) {
                 <p className="text-xs text-gray-500">{user?.login}</p>
               </div>
               
+              <button
+                onClick={() => navigate('/changer-mot-de-passe')}
+                className="w-full text-left px-4 py-3 text-blue-600 hover:bg-blue-50 transition font-medium text-sm"
+              >
+                Changer mon mot de passe
+              </button>
+
+
               <button
                 onClick={handleLogout}
                 className="w-full text-left px-4 py-3 text-red-600 hover:bg-red-50 transition font-medium text-sm"

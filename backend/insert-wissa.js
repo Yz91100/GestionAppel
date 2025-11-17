@@ -18,18 +18,18 @@ const client = new Client({
 async function insertWissa() {
   try {
     await client.connect();
-    console.log('✅ Connecté à la base de données');
+    console.info('✅ Connecté à la base de données');
 
     // Générer le hash du mot de passe
     const hash = await bcrypt.hash('deya20', 10);
-    console.log('✅ Hash généré');
+    console.info('✅ Hash généré');
 
     // Vérifier si wissa existe déjà
     const check = await client.query('SELECT * FROM utilisateurs WHERE login = $1', ['wissa']);
     if (check.rows.length > 0) {
-      console.log('⚠️  L\'utilisateur wissa existe déjà');
-      console.log('   ID:', check.rows[0].id_utilisateur);
-      console.log('   Rôle:', check.rows[0].role);
+      console.info('⚠️  L\'utilisateur wissa existe déjà');
+      console.info('   ID:', check.rows[0].id_utilisateur);
+      console.info('   Rôle:', check.rows[0].role);
       await client.end();
       return;
     }
@@ -40,11 +40,11 @@ async function insertWissa() {
       ['wissa', hash, 'enseignant', 'Wissa', 'Test', 'wissa@test.com']
     );
 
-    console.log('✅ Utilisateur wissa créé avec succès !');
-    console.log('   ID:', result.rows[0].id_utilisateur);
-    console.log('   Login:', result.rows[0].login);
-    console.log('   Rôle:', result.rows[0].role);
-    console.log('   Email:', result.rows[0].email);
+    console.info('✅ Utilisateur wissa créé avec succès !');
+    console.info('   ID:', result.rows[0].id_utilisateur);
+    console.info('   Login:', result.rows[0].login);
+    console.info('   Rôle:', result.rows[0].role);
+    console.info('   Email:', result.rows[0].email);
 
     await client.end();
   } catch (error) {

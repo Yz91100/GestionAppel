@@ -1,20 +1,26 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+
+const notifyAuthChange = () => {
+  window.dispatchEvent(new Event('user-changed'));
+};
 
 export const login = async (login, password) => {
   try {
     const response = await axios.post(`${API_URL}/login`, {
-      login: login,
+      login,
       mdp: password
     });
     
     if (response.data.ok && response.data.token) {
-      // Stocker le token et les infos utilisateur
       localStorage.setItem('token', response.data.token);
       localStorage.setItem('user', JSON.stringify(response.data.user));
+      localStorage.setItem('loginTime', Date.now().toString());
+      notifyAuthChange();
       return response.data;
     }
+    throw new Error('Réponse invalide du serveur');
   } catch (error) {
     if (error.response) {
       throw new Error(error.response.data.error || 'Erreur de connexion');
@@ -40,8 +46,8 @@ export const requestPasswordReset = async (email) => {
 export const resetPassword = async (token, newPassword) => {
   try {
     const response = await axios.post(`${API_URL}/reset-password`, {
-      token: token,
-      newPassword: newPassword
+      token,
+      newPassword
     });
     return response.data;
   } catch (error) {
@@ -55,6 +61,8 @@ export const resetPassword = async (token, newPassword) => {
 export const logout = () => {
   localStorage.removeItem('token');
   localStorage.removeItem('user');
+  localStorage.removeItem('loginTime');
+  notifyAuthChange();
 };
 
 export const getCurrentUser = () => {

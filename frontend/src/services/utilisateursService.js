@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_URL = import.meta.env.VITE_API_URL;
 
 const getAuthHeader = () => {
   const token = localStorage.getItem('token');
@@ -40,5 +40,36 @@ export const deleteUtilisateur = async (id) => {
     return data;
   } catch (error) {
     throw new Error(error.response?.data?.error || 'Erreur lors de la suppression de l\'utilisateur');
+  }
+};
+
+
+
+
+// Changer de mot de passe
+
+export const changePassword = async (currentPassword, newPassword) => {
+  try {
+    const token = localStorage.getItem("token");
+    const user = JSON.parse(localStorage.getItem("user"));
+    
+    const response = await axios.post(
+      `${API_URL}/change-password`,
+      {
+        userId: user.id_utilisateur,    
+        currentPassword,                
+        newPassword                     
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    return response.data;
+
+  } catch (error) {
+    throw new Error(error.response?.data?.message || "Erreur lors du changement du mot de passe");
   }
 };
