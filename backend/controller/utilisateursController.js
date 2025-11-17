@@ -11,9 +11,12 @@ const SALT_ROUNDS = parseInt(process.env.BCRYPT_SALT_ROUNDS || '10', 10);
 
 async function afficherUtilisateurs(req, res, next) {
   try {
+    console.log('✅ afficherUtilisateurs appelé');
     const utilisateurs = await getAllUtilisateurs();
-    res.json(utilisateurs);
+    console.log('✅ Retour utilisateurs:', utilisateurs.length, 'utilisateurs');
+    res.json({ data: utilisateurs });
   } catch (error) {
+    console.error('❌ Erreur afficherUtilisateurs:', error.message);
     next(error);
   }
 }
@@ -64,38 +67,36 @@ async function supprimerUtilisateur(req, res, next) {
 
 async function modifierMotDePasse(req, res, next) {
   try {
-    const { id } = req.params;
-    const { ancien_mdp, nouveau_mdp } = req.body;
-    const userId = req.user.sub; // ID de l'utilisateur connecté depuis le token
-    const userRole = req.user.role; // Rôle de l'utilisateur connecté
+    const { ancien_mdp, nouveau_mdp, currentPassword, newPassword } = req.body;
+    // Récupérer l'ID utilisateur du JWT token (stocké dans 'sub')
+    const id = req.user?.sub;
+    
+    if (!id) {
+      console.error('❌ Pas d\'ID dans le JWT. req.user:', req.user);
+      return res.status(401).json({ error: 'Utilisateur non authentifié.' });
+    }
 
-    if (!ancien_mdp || !nouveau_mdp) {
+    const oldPassword = ancien_mdp || currentPassword;
+    const newPwd = nouveau_mdp || newPassword;
+
+    if (!oldPassword || !newPwd) {
       return res.status(400).json({ error: 'ancien_mdp et nouveau_mdp sont requis.' });
     }
 
-    // Vérifier que les enseignants ne peuvent modifier que leur propre mot de passe
-    if (userRole === 'enseignant' && parseInt(id) !== userId) {
-      return res.status(403).json({ error: 'Vous ne pouvez modifier que votre propre mot de passe.' });
-    }
-
+    console.log(`🔄 Changement mot de passe pour utilisateur ID: ${id}`);
     const utilisateur = await getUtilisateurById(id);
     if (!utilisateur) {
       return res.status(404).json({ error: 'Utilisateur introuvable.' });
     }
 
-    // Vérifier l'ancien mot de passe (seulement pour les enseignants modifiant leur propre mot de passe)
-   
-    if (parseInt(id) === userId) {
-       const match = await bcrypt.compare(ancien_mdp, utilisateur.mot_de_passe);
+    // Vérifier l'ancien mot de passe
+    const match = await bcrypt.compare(oldPassword, utilisateur.mot_de_passe);
     if (!match) {
       return res.status(401).json({ error: 'Ancien mot de passe incorrect.' });
     }
-}
-
 
     // Hasher le nouveau mot de passe
-    const hashed = await bcrypt.hash(nouveau_mdp, SALT_ROUNDS);
-
+    const hashed = await bcrypt.hash(newPwd, SALT_ROUNDS);
     await updateMotDePasse(id, hashed);
 
     res.json({ message: 'Mot de passe modifié avec succès.' });

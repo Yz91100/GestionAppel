@@ -8,15 +8,23 @@ async function handleLogin(req, res, next) {
   try {
     const { email, login, mdp } = req.body || {};
     const identifier = login || email;
+    console.log(`🔐 LOGIN ATTEMPT - identifier: ${identifier}`);
+    
     if (!identifier || !mdp) {
       return res.status(400).json({ error: 'login (ou email) et mdp sont requis' });
     }
+    
     const utilisateur = await getUtilisateurByLogin(identifier);
+    console.log(`🔍 User found: ${utilisateur ? 'YES' : 'NO'}`);
+    
     if (!utilisateur) {
       return res.status(401).json({ error: 'Identifiants invalides' });
     }
+    
     // Comparer contre la colonne mot_de_passe (hash bcrypt attendu)
     const isValid = await bcrypt.compare(mdp, utilisateur.mot_de_passe);
+    console.log(`✅ Password valid: ${isValid}`);
+    
     if (!isValid) {
       return res.status(401).json({ error: 'Identifiants invalides' });
     }

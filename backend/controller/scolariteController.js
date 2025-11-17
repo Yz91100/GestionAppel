@@ -112,8 +112,46 @@ async function handleGetEnseignants(req, res, next) {
 
 async function handleGetCours(req, res, next) {
   try {
+    console.log(`📚 GET /api/scolarite/cours appelé`);
     const cours = await scolariteModel.getAllCours();
+    console.log(`✅ ${cours.length} cours retournés`);
     res.json({ success: true, data: cours });
+  } catch (error) {
+    console.error(`❌ Erreur GET /api/scolarite/cours:`, error.message);
+    next(error);
+  }
+}
+
+// US1 & US2 - Créer un nouvel appel
+async function handleCreateAppel(req, res, next) {
+  try {
+    const { idCours } = req.params;
+    const { presences } = req.body;
+    
+    if (!idCours || !presences || !Array.isArray(presences)) {
+      return res.status(400).json({ error: 'Données invalides' });
+    }
+    
+    // Vérifier que les presences ont les bons champs
+    const invalid = presences.some(p => !p.id_etudiant || !p.presence);
+    if (invalid) {
+      return res.status(400).json({ error: 'Format de presence invalide' });
+    }
+    
+    const result = await scolariteModel.createAppel(idCours, presences);
+    console.log(`📝 Appel créé: Cours=${idCours}, ID appel=${result.id_appel}`);
+    res.status(201).json({ success: true, data: result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Récupérer les étudiants d'un cours
+async function handleGetEtudiantsByCours(req, res, next) {
+  try {
+    const { idCours } = req.params;
+    const etudiants = await scolariteModel.getEtudiantsByCours(idCours);
+    res.json({ success: true, data: etudiants });
   } catch (error) {
     next(error);
   }
@@ -130,4 +168,6 @@ module.exports = {
   handleGetGroupes,
   handleGetEnseignants,
   handleGetCours,
+  handleCreateAppel,
+  handleGetEtudiantsByCours,
 };

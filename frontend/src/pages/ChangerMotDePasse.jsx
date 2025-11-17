@@ -30,8 +30,8 @@ export default function ChangerMotDePasse() {
     }
 
     try {
-      await axios.put(
-        `${API_URL}/utilisateurs/${user.id_utilisateur}/modifier-mdp`,
+      await axios.post(
+        `${API_URL}/change-password`,
         {
           ancien_mdp: ancien,
           nouveau_mdp: nouveau,

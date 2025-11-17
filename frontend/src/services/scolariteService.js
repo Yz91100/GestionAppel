@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const getAuthHeader = () => {
   const token = localStorage.getItem('token');
@@ -118,8 +118,15 @@ export const getEnseignants = async () => {
 };
 
 export const getCours = async () => {
-  const { data } = await axios.get(`${API_URL}/scolarite/cours`, {
-    headers: getAuthHeader()
-  });
-  return data.data;
+  try {
+    console.log('📚 Appel API GET /scolarite/cours...');
+    const { data } = await axios.get(`${API_URL}/scolarite/cours`, {
+      headers: getAuthHeader()
+    });
+    console.log('✅ Réponse getCours:', data.data);
+    return data.data;
+  } catch (error) {
+    console.error('❌ Erreur getCours:', error.message);
+    throw error;
+  }
 };

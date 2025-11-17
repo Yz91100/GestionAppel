@@ -68,9 +68,27 @@ function TeacherHome() {
     try {
       setLoading(true);
       const data = await getCours();
-      setCours(data && data.length > 0 ? data : getDefaultCours());
+      console.log('🔍 getCours retourné:', data);
+      
+      // Si on reçoit des données du backend, les utiliser TOUJOURS
+      if (data && Array.isArray(data) && data.length > 0) {
+        console.log('✅ Utilisation des vrais cours:', data);
+        // Formater les données du backend
+        const coursFormatted = data.map(c => ({
+          ...c,
+          heure: c.heure || c.creneau || '09:00 - 11:00',
+          salle: c.salle || 'Salle TBD',
+          groupe_nom: c.groupe_nom || 'Groupe TBD'
+        }));
+        setCours(coursFormatted);
+      } else {
+        console.log('⚠️ Pas de cours de l\'API, utilisation des defaults');
+        // Sinon utiliser les données d'exemple
+        setCours(getDefaultCours());
+      }
     } catch (err) {
-      console.error('Erreur chargement cours:', err);
+      console.error('❌ Erreur chargement cours:', err);
+      console.log('💬 Utilisation des cours par défaut en cas d\'erreur');
       setCours(getDefaultCours());
     } finally {
       setLoading(false);
