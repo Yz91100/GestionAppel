@@ -10,6 +10,10 @@ function AppelProfil() {
   const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(true);
 
+  // --- Popup retard ---
+  const [retardSelection, setRetardSelection] = useState(null);
+  // { id_etudiant: 3, selected: 10 }
+
   useEffect(() => {
     const load = async () => {
       const fallback = [
@@ -24,7 +28,8 @@ function AppelProfil() {
         const formatted = data.map((e) => ({
           ...e,
           id_etudiant: e.id,
-          presence: "none"
+          presence: "none",
+          retardMinutes: 0
         }));
         setEtudiants(formatted.length ? formatted : fallback);
       } catch {
@@ -42,10 +47,34 @@ function AppelProfil() {
 
   const current = etudiants[index];
 
+  // === Changer présence normale ===
   function setPresence(status) {
+    if (status === "retard") {
+      setRetardSelection({ id_etudiant: current.id_etudiant, selected: 5 });
+      return;
+    }
+
     setEtudiants((prev) =>
-      prev.map((e, i) => (i === index ? { ...e, presence: status } : e))
+      prev.map((e, i) =>
+        i === index ? { ...e, presence: status, retardMinutes: 0 } : e
+      )
     );
+  }
+
+  // === Valider retard ===
+  function applyRetard() {
+    setEtudiants((prev) =>
+      prev.map((e) =>
+        e.id_etudiant === retardSelection.id_etudiant
+          ? {
+              ...e,
+              presence: "retard",
+              retardMinutes: retardSelection.selected
+            }
+          : e
+      )
+    );
+    setRetardSelection(null);
   }
 
   return (
@@ -103,9 +132,15 @@ function AppelProfil() {
       </div>
 
       {/* NOM */}
-      <p className="text-2xl font-semibold text-center mb-6">
+      <p className="text-2xl font-semibold text-center mb-2">
         {current.prenom} {current.nom}
       </p>
+
+      {current.presence === "retard" && (
+        <p className="text-center text-blue-600 mb-4">
+          Retard : {current.retardMinutes} min
+        </p>
+      )}
 
       {/* BOUTONS PRESENCE */}
       <div className="flex justify-center gap-4 mb-10">
@@ -148,8 +183,57 @@ function AppelProfil() {
         Enregistrer l'appel
       </button>
 
+      {/* ===================== POPUP RETARD ===================== */}
+      {retardSelection && (
+        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+          <div className="bg-white p-6 rounded-xl shadow-lg text-center w-80">
+
+            <h3 className="text-xl font-semibold mb-4">Temps de retard</h3>
+
+            <select
+              className="w-full p-2 border rounded mb-4"
+              value={retardSelection.selected}
+              onChange={(e) =>
+                setRetardSelection(prev => ({
+                  ...prev,
+                  selected: Number(e.target.value)
+                }))
+              }
+            >
+              {[...Array(13)].map((_, i) => {
+                const min = i * 5;
+                if (min === 0) return null;
+                return (
+                  <option key={min} value={min}>
+                    {min} min
+                  </option>
+                );
+              })}
+            </select>
+
+            <div className="flex justify-between mt-4">
+              <button
+                onClick={() => setRetardSelection(null)}
+                className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300"
+              >
+                Annuler
+              </button>
+
+              <button
+                onClick={applyRetard}
+                className="px-4 py-2 rounded bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                Valider
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
 
 export default AppelProfil;
+
