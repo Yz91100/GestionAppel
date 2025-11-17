@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const getAuthHeader = () => {
   const token = localStorage.getItem('token');
@@ -41,7 +41,7 @@ export const getAbsencesFiltered = async (filters) => {
   return data.data;
 };
 
-// US34 filtrage période
+// US34 — filtrage par période
 export const getAbsencesFilteredByPeriod = async (period) => {
   const now = new Date();
   let dateDebut, dateFin;
@@ -127,9 +127,11 @@ export const getCours = async () => {
       headers: getAuthHeader()
     });
 
+    // Si API vide → activer cours fictifs dans le frontend
     return data?.data || null;
+
   } catch (error) {
     console.error("Erreur API /scolarite/cours :", error);
-    return null;   // Permet d'activer les cours fictifs
+    return null;  // Permet l'utilisation des cours fictifs dans TeacherHome
   }
 };

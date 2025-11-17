@@ -10,7 +10,10 @@ const {
   handleGetGroupes,
   handleGetEnseignants,
   handleGetCours,
+  handleCreateAppel,
+  handleGetEtudiantsByCours,
 } = require('../controller/scolariteController');
+const { verifierToken, verifierRoleEnseignant } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -255,5 +258,62 @@ router.get('/scolarite/enseignants', handleGetEnseignants);
  *         description: Liste des cours
  */
 router.get('/scolarite/cours', handleGetCours);
+
+/**
+ * @swagger
+ * /api/appel/cours/{idCours}/etudiants:
+ *   get:
+ *     summary: US1 & US2 - Récupérer les étudiants d'un cours
+ *     tags: [Appel]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: idCours
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Liste des étudiants du cours
+ */
+router.get('/appel/cours/:idCours/etudiants', verifierToken, verifierRoleEnseignant, handleGetEtudiantsByCours);
+
+/**
+ * @swagger
+ * /api/appel/cours/{idCours}/create:
+ *   post:
+ *     summary: US1 & US2 - Créer un nouvel appel avec présences/absences
+ *     tags: [Appel]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: idCours
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               presences:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     id_etudiant:
+ *                       type: integer
+ *                     presence:
+ *                       type: string
+ *                       enum: ['present', 'absent']
+ *     responses:
+ *       201:
+ *         description: Appel créé avec succès
+ */
+router.post('/appel/cours/:idCours/create', verifierToken, verifierRoleEnseignant, handleCreateAppel);
 
 module.exports = router;

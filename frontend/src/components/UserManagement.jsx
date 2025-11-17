@@ -31,11 +31,12 @@ function UserManagement() {
     setLoading(true);
     try {
       const data = await getAllUtilisateurs();
+      console.log('📥 Données reçues:', data, 'Type:', Array.isArray(data) ? 'Array' : typeof data);
       setUtilisateurs(data);
       setError('');
     } catch (err) {
       setError('Erreur lors du chargement des utilisateurs');
-      console.error(err);
+      console.error('❌ Erreur:', err);
     } finally {
       setLoading(false);
     }

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { getAllEtudiants } from "../services/etudiantsService";
 
 function AppelProfil() {
   const { id } = useParams();
@@ -9,33 +8,22 @@ function AppelProfil() {
   const [etudiants, setEtudiants] = useState([]);
   const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(true);
-
-  // --- Popup retard ---
   const [retardSelection, setRetardSelection] = useState(null);
-  // { id_etudiant: 3, selected: 10 }
 
   useEffect(() => {
     const load = async () => {
       const fallback = [
-        { id_etudiant: 1, nom: "Snow", prenom: "Jon", presence: "none" },
-        { id_etudiant: 2, nom: "Stark", prenom: "Arya", presence: "none" },
-        { id_etudiant: 3, nom: "Stark", prenom: "Sansa", presence: "none" },
-        { id_etudiant: 4, nom: "Lannister", prenom: "Tyrion", presence: "none" }
-      ];
+        { id_etudiant: 1, nom: "Snow", prenom: "Jon", photo: null },
+        { id_etudiant: 2, nom: "Stark", prenom: "Arya", photo: null },
+        { id_etudiant: 3, nom: "Stark", prenom: "Sansa", photo: null },
+        { id_etudiant: 4, nom: "Lannister", prenom: "Tyrion", photo: null }
+      ].map((e) => ({
+        ...e,
+        presence: "none",
+        retardMinutes: 0
+      }));
 
-      try {
-        const data = await getAllEtudiants();
-        const formatted = data.map((e) => ({
-          ...e,
-          id_etudiant: e.id,
-          presence: "none",
-          retardMinutes: 0
-        }));
-        setEtudiants(formatted.length ? formatted : fallback);
-      } catch {
-        setEtudiants(fallback);
-      }
-
+      setEtudiants(fallback);
       setLoading(false);
     };
 
@@ -47,7 +35,12 @@ function AppelProfil() {
 
   const current = etudiants[index];
 
-  // === Changer présence normale ===
+  // === Compteurs ===
+  const countPresent = etudiants.filter((e) => e.presence === "present").length;
+  const countRetard = etudiants.filter((e) => e.presence === "retard").length;
+  const countAbsent = etudiants.filter((e) => e.presence === "absent").length;
+
+  // === Changer présence ===
   function setPresence(status) {
     if (status === "retard") {
       setRetardSelection({ id_etudiant: current.id_etudiant, selected: 5 });
@@ -61,7 +54,7 @@ function AppelProfil() {
     );
   }
 
-  // === Valider retard ===
+  // === Appliquer retard ===
   function applyRetard() {
     setEtudiants((prev) =>
       prev.map((e) =>
@@ -77,10 +70,18 @@ function AppelProfil() {
     setRetardSelection(null);
   }
 
+  // === Navigation ===
+  function previous() {
+    if (index > 0) setIndex(index - 1);
+  }
+  function next() {
+    if (index < etudiants.length - 1) setIndex(index + 1);
+  }
+
   return (
     <div className="max-w-xl mx-auto mt-12 px-4">
 
-      {/* RETOUR à gauche */}
+      {/* RETOUR */}
       <button
         onClick={() => navigate(`/enseignant/appel/${id}/mode`)}
         className="mb-4 px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition"
@@ -89,16 +90,32 @@ function AppelProfil() {
       </button>
 
       {/* TITRE */}
-      <h1 className="text-3xl font-bold mb-6 text-center">
+      <h1 className="text-3xl font-bold mb-2 text-center">
         Appel — Étudiant {index + 1}/{etudiants.length}
       </h1>
 
-      {/* BLOC PHOTO + FLECHES */}
+      {/* === COMPTEUR PRESENCE — version plus légère === */}
+      <div className="flex justify-center gap-4 mt-2 mb-6">
+
+        <div className="px-3 py-1 rounded-full bg-green-50 border border-green-200 text-green-700 text-sm shadow-sm">
+          Présents : <span className="font-semibold">{countPresent}</span>
+        </div>
+
+        <div className="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-sm shadow-sm">
+          Retards : <span className="font-semibold">{countRetard}</span>
+        </div>
+
+        <div className="px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-sm shadow-sm">
+          Absents : <span className="font-semibold">{countAbsent}</span>
+        </div>
+
+      </div>
+
+      {/* PHOTO + FLECHES */}
       <div className="relative flex items-center justify-center mb-6">
 
-        {/* FLECHE GAUCHE */}
         <button
-          onClick={() => setIndex(index - 1)}
+          onClick={previous}
           disabled={index === 0}
           className={`absolute left-0 p-3 rounded-full shadow bg-white hover:bg-gray-100 transition
             ${index === 0 ? "opacity-30 cursor-not-allowed" : ""}`}
@@ -106,7 +123,6 @@ function AppelProfil() {
           ←
         </button>
 
-        {/* CADRE PHOTO */}
         <div className="w-56 h-72 bg-gray-200 rounded-xl shadow-inner flex items-center justify-center overflow-hidden">
           {current.photo ? (
             <img
@@ -119,16 +135,14 @@ function AppelProfil() {
           )}
         </div>
 
-        {/* FLECHE DROITE */}
         <button
-          onClick={() => setIndex(index + 1)}
+          onClick={next}
           disabled={index === etudiants.length - 1}
           className={`absolute right-0 p-3 rounded-full shadow bg-white hover:bg-gray-100 transition
             ${index === etudiants.length - 1 ? "opacity-30 cursor-not-allowed" : ""}`}
         >
           →
         </button>
-
       </div>
 
       {/* NOM */}
@@ -136,6 +150,7 @@ function AppelProfil() {
         {current.prenom} {current.nom}
       </p>
 
+      {/* RETARD */}
       {current.presence === "retard" && (
         <p className="text-center text-blue-600 mb-4">
           Retard : {current.retardMinutes} min
@@ -178,23 +193,22 @@ function AppelProfil() {
         </button>
       </div>
 
-      {/* BOUTON SAUVEGARDE */}
+      {/* ENREGISTRER */}
       <button className="w-full py-3 bg-black text-white rounded-xl hover:bg-gray-900 transition">
         Enregistrer l'appel
       </button>
 
-      {/* ===================== POPUP RETARD ===================== */}
+      {/* POPUP RETARD */}
       {retardSelection && (
         <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
           <div className="bg-white p-6 rounded-xl shadow-lg text-center w-80">
-
             <h3 className="text-xl font-semibold mb-4">Temps de retard</h3>
 
             <select
               className="w-full p-2 border rounded mb-4"
               value={retardSelection.selected}
               onChange={(e) =>
-                setRetardSelection(prev => ({
+                setRetardSelection((prev) => ({
                   ...prev,
                   selected: Number(e.target.value)
                 }))
@@ -226,7 +240,6 @@ function AppelProfil() {
                 Valider
               </button>
             </div>
-
           </div>
         </div>
       )}
@@ -236,4 +249,3 @@ function AppelProfil() {
 }
 
 export default AppelProfil;
-

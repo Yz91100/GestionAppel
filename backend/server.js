@@ -4,10 +4,18 @@ const fs = require('fs');
 const dotenv = require('dotenv');
 const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('../documentation/swagger');
+
+console.log('STARTING SERVER INITIALIZATION...');
+
 const utilisateursRoutes = require('./view/utilisateursRoutes');
+console.log('🟢 loaded utilisateursRoutes');
+
 const authRoutes = require('./view/authRoutes');
+console.log('✅ loaded authRoutes');
 const scolariteRoutes = require('./view/scolariteRoutes');
+console.log('✅ loaded scolariteRoutes');
 const etudiantsRoutes = require('./view/etudiantsRoutes');
+console.log('✅ loaded etudiantsRoutes');
 
 const backendEnvPath = path.resolve(__dirname, '.env');
 const rootEnvPath = path.resolve(__dirname, '..', '.env');
@@ -28,7 +36,11 @@ const PORT = process.env.PORT || 5000;
 
 // CORS pour permettre les requêtes depuis le frontend
 app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', 'http://localhost:5173');
+  const allowedOrigins = ['http://localhost:5173', 'http://localhost:5174'];
+  const origin = req.headers.origin;
+  if (allowedOrigins.includes(origin)) {
+    res.header('Access-Control-Allow-Origin', origin);
+  }
   res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   
@@ -37,6 +49,12 @@ app.use((req, res, next) => {
     return res.sendStatus(200);
   }
   
+  next();
+});
+
+// Middleware pour logger toutes les requêtes
+app.use((req, res, next) => {
+  console.log(`📨 ${req.method} ${req.path}`);
   next();
 });
 
@@ -55,9 +73,13 @@ app.get('/', (req, res) => {
 });
 
 app.use('/api', utilisateursRoutes);
+console.log('✅ Routes utilisateurs montées sur /api');
 app.use('/api', authRoutes);
+console.log('✅ Routes auth montées sur /api');
 app.use('/api', scolariteRoutes);
+console.log('✅ Routes scolarite montées sur /api');
 app.use('/api/etudiants', etudiantsRoutes);
+console.log('✅ Routes etudiants montées sur /api/etudiants');
 
 
 // Gestion d'erreurs simple
