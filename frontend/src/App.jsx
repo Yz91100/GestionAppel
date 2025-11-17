@@ -2,24 +2,19 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-d
 import { useState, useEffect } from "react";
 import Login from "./components/Login";
 import Header from "./components/Header";
-
-/* Pages Enseignant */
 import TeacherHome from "./pages/TeacherHome";
 import AppelEnseignant from "./pages/AppelEnseignant.jsx";
 import AppelModeSelection from "./pages/AppelModeSelection.jsx";
 import AppelProfil from "./pages/AppelProfil.jsx";
-
-/* Pages Scolarité */
 import ScolariteHome from "./pages/ScolariteHome";
 import EtudiantDetails from "./pages/EtudiantDetails";
 import AppelEdit from "./pages/AppelEdit";
 import AbsencesFilter from "./components/AbsencesFilter";
 import UserManagement from "./components/UserManagement";
-
-/* Auth */
 import ForgotPassword from "./components/ForgotPassword";
 import ResetPassword from "./components/ResetPassword";
 import ChangerMotDePasse from "./pages/ChangerMotDePasse.jsx";
+import { logout as clearAuthSession } from "./services/authService";
 
 
 function App() {
@@ -27,27 +22,21 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
 
-  // Fonction pour vérifier l'expiration de la session (1 heure)
   const isSessionExpired = () => {
     const loginTime = localStorage.getItem('loginTime');
     if (!loginTime) return true;
     
     const currentTime = Date.now();
-    const oneHourInMs = 60 * 60 * 1000; // 1 heure
+    const oneHourInMs = 60 * 60 * 1000;
     
     return currentTime - parseInt(loginTime) > oneHourInMs;
   };
 
-  // Fonction pour mettre à jour le user depuis localStorage
   const updateUserFromStorage = () => {
     const storedUser = localStorage.getItem("user");
     
-    // Vérifier si la session a expiré
     if (storedUser && isSessionExpired()) {
-      console.log('Session expirée');
-      localStorage.removeItem("user");
-      localStorage.removeItem("loginTime");
-      localStorage.removeItem("token");
+      clearAuthSession();
       setUser(null);
       return;
     }
@@ -97,7 +86,6 @@ function App() {
     );
   }
 
-  // Layout avec le header
   const ProtectedLayout = ({ component: Component }) => (
     <>
       <Header user={user} />

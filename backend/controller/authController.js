@@ -107,47 +107,8 @@ async function resetPassword(req, res) {
   }
 }
 
-/*// Fonction pour changer le mot de passe d'un utilisateur authentifié
-async function changePasswordController(req, res) {
-  try {
-    const { userId, currentPassword, newPassword } = req.body;
-
-    if (!userId || !currentPassword || !newPassword) {
-      return res.status(400).json({ message: 'userId, currentPassword et newPassword requis' });
-    }
-
-    // Récupérer l'utilisateur
-    const user = await getUtilisateurByLogin(userId);
-    if (!user) {
-      return res.status(404).json({ message: 'Utilisateur non trouvé' });
-    }
-
-    // Vérifier le mot de passe actuel
-    const isValid = await bcrypt.compare(currentPassword, user.mot_de_passe);
-    if (!isValid) {
-      return res.status(401).json({ message: 'Mot de passe actuel incorrect' });
-    }
-
-    // Hasher le nouveau mot de passe
-    const hashedPassword = await bcrypt.hash(newPassword, 10);
-
-    // Mettre à jour le mot de passe
-    const success = await changePassword(user.id_utilisateur, hashedPassword);
-
-    if (!success) {
-      return res.status(500).json({ message: 'Erreur lors de la mise à jour du mot de passe' });
-    }
-
-    res.status(200).json({ message: 'Mot de passe changé avec succès' });
-  } catch (error) {
-    console.error('❌ Erreur changePassword:', error.message);
-    res.status(500).json({ message: 'Erreur serveur', error: error.message });
-  }
-}*/
-
 module.exports = {
   handleLogin: handleLogin,
   requestPasswordReset: requestPasswordReset,
   resetPassword: resetPassword,
-  //changePassword: changePasswordController
 };

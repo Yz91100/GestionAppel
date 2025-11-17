@@ -38,7 +38,7 @@ const pool = new Pool({
 
 pool.on('connect', () => {
   if (process.env.NODE_ENV !== 'test') {
-    console.log('Connexion PostgreSQL établie avec succès.');
+    console.info('Connexion PostgreSQL établie avec succès.');
   }
 });
 

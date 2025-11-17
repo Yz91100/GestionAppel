@@ -8,6 +8,6 @@ bcrypt.hash(password, 10, (err, hash) => {
     console.error('Erreur:', err);
     process.exit(1);
   }
-  console.log('Hash bcrypt du mot de passe:', hash);
-  console.log('\nUtilisez ce hash dans votre INSERT SQL');
+  console.info('Hash bcrypt du mot de passe:', hash);
+  console.info('\nUtilisez ce hash dans votre INSERT SQL');
 });
