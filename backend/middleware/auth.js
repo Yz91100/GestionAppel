@@ -4,6 +4,7 @@ function verifierToken(req, res, next) {
   const authHeader = req.headers.authorization;
 
   if (!authHeader) {
+    console.log('❌ Token manquant dans Authorization header');
     return res.status(401).json({ error: 'Token manquant.' });
   }
 
@@ -11,9 +12,11 @@ function verifierToken(req, res, next) {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    console.log(`✅ Token vérifié pour utilisateur: ${decoded.login}`);
     req.user = decoded; // contient sub (id_utilisateur), login, role
     next();
   } catch (error) {
+    console.log(`❌ Erreur JWT: ${error.message}`);
     res.status(401).json({ error: 'Token invalide.' });
   }
 }
