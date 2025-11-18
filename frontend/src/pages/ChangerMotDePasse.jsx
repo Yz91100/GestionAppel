@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 export default function ChangerMotDePasse() {
   const [ancien, setAncien] = useState("");
@@ -13,8 +13,39 @@ export default function ChangerMotDePasse() {
 
   const [success, setSuccess] = useState(false);
 
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = JSON.parse(localStorage.getItem("user") || "null");
   const token = localStorage.getItem("token");
+
+  const tryPostWithFallback = async (payload, token) => {
+    // Première tentative : /auth/change-password
+    try {
+      return await axios.post(
+        `${API_BASE}/auth/change-password`,
+        payload,
+        {
+          headers: {
+            Authorization: token ? `Bearer ${token}` : "",
+            "Content-Type": "application/json",
+          },
+        }
+      );
+    } catch (err) {
+      // si 404, tenter /change-password (possible montage différent côté serveur)
+      if (err.response && err.response.status === 404) {
+        return await axios.post(
+          `${API_BASE}/change-password`,
+          payload,
+          {
+            headers: {
+              Authorization: token ? `Bearer ${token}` : "",
+              "Content-Type": "application/json",
+            },
+          }
+        );
+      }
+      throw err;
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -29,26 +60,29 @@ export default function ChangerMotDePasse() {
       return setError("Le nouveau mot de passe ne correspond pas à la confirmation");
     }
 
+    if (!token) {
+      return setError("Utilisateur non authentifié.");
+    }
+
     try {
-      await axios.post(
-        `${API_URL}/change-password`,
-        {
-          ancien_mdp: ancien,
-          nouveau_mdp: nouveau,
-        },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
+      const res = await tryPostWithFallback(
+        { ancien_mdp: ancien, nouveau_mdp: nouveau },
+        token
       );
 
-      setMessage("Mot de passe modifié avec succès !");
+      setMessage(res.data?.message || "Mot de passe modifié avec succès !");
       setAncien("");
       setNouveau("");
       setConfirmation("");
       setSuccess(true);
     } catch (err) {
+      console.error("ChangerMotDePasse error:", err?.response || err);
       if (err.response?.data?.error) {
         setError(err.response.data.error);
+      } else if (err.response?.data?.message) {
+        setError(err.response.data.message);
+      } else if (err.response?.status === 404) {
+        setError("Route non trouvée sur le serveur (404). Vérifiez le backend.");
       } else {
         setError("Erreur lors de la modification");
       }

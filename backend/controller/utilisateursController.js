@@ -67,40 +67,31 @@ async function supprimerUtilisateur(req, res, next) {
 
 async function modifierMotDePasse(req, res, next) {
   try {
-    const { ancien_mdp, nouveau_mdp, currentPassword, newPassword } = req.body;
-    // Récupérer l'ID utilisateur du JWT token (stocké dans 'sub')
-    const id = req.user?.sub;
-    
-    if (!id) {
-      console.error('❌ Pas d\'ID dans le JWT. req.user:', req.user);
-      return res.status(401).json({ error: 'Utilisateur non authentifié.' });
-    }
+    const { ancien_mdp, nouveau_mdp } = req.body;
+    const utilisateurId = req.user.sub; // Assurez-vous que l'ID utilisateur est bien récupéré
 
-    const oldPassword = ancien_mdp || currentPassword;
-    const newPwd = nouveau_mdp || newPassword;
+    console.log(`✅ Changement de mot de passe pour l'utilisateur ID: ${utilisateurId}`);
 
-    if (!oldPassword || !newPwd) {
-      return res.status(400).json({ error: 'ancien_mdp et nouveau_mdp sont requis.' });
-    }
-
-    console.log(`🔄 Changement mot de passe pour utilisateur ID: ${id}`);
-    const utilisateur = await getUtilisateurById(id);
+    // Récupérer l'utilisateur par ID
+    const utilisateur = await getUtilisateurById(utilisateurId);
     if (!utilisateur) {
-      return res.status(404).json({ error: 'Utilisateur introuvable.' });
+      return res.status(404).json({ error: 'Utilisateur non trouvé.' });
     }
 
     // Vérifier l'ancien mot de passe
-    const match = await bcrypt.compare(oldPassword, utilisateur.mot_de_passe);
+    const match = await bcrypt.compare(ancien_mdp, utilisateur.mot_de_passe);
     if (!match) {
       return res.status(401).json({ error: 'Ancien mot de passe incorrect.' });
     }
 
-    // Hasher le nouveau mot de passe
-    const hashed = await bcrypt.hash(newPwd, SALT_ROUNDS);
-    await updateMotDePasse(id, hashed);
+    // Hash le nouveau mot de passe
+    const hashedPassword = await bcrypt.hash(nouveau_mdp, SALT_ROUNDS);
+    await updateMotDePasse(utilisateurId, hashedPassword);
 
+    console.log(`✅ Mot de passe mis à jour pour l'utilisateur ID: ${utilisateurId}`);
     res.json({ message: 'Mot de passe modifié avec succès.' });
   } catch (error) {
+    console.error('❌ Erreur lors de la modification du mot de passe:', error.message);
     next(error);
   }
 }
