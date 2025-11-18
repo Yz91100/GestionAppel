@@ -7,6 +7,9 @@ const {
 
 const router = express.Router();
 
+
+
+
 router.get('/utilisateurs', afficherUtilisateurs);
 router.post('/utilisateurs', ajouterUtilisateur);
 router.delete('/utilisateurs/:id', supprimerUtilisateur);

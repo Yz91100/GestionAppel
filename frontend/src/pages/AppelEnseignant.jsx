@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
+
 function AppelEnseignant() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -9,18 +10,41 @@ function AppelEnseignant() {
   const [recherche, setRecherche] = useState("");
   const [loading, setLoading] = useState(true);
 
+  const [message, setMessage] = useState("");
+
+  const [idAppel, setIdAppel] = useState(null);
+  //const { id_cours } = useParams();
+
   // Charger étudiants fictifs (ANCIEN COMPORTEMENT)
   useEffect(() => {
-    setEtudiants([
-      { id_etudiant: 1, nom: "Snow", prenom: "Jon", presence: "none" },
-      { id_etudiant: 2, nom: "Stark", prenom: "Arya", presence: "none" },
-      { id_etudiant: 3, nom: "Stark", prenom: "Sansa", presence: "none" },
-      { id_etudiant: 4, nom: "Stark", prenom: "Bran", presence: "none" },
-      { id_etudiant: 5, nom: "Lannister", prenom: "Tyrion", presence: "none" },
-      { id_etudiant: 6, nom: "Targaryen", prenom: "Daenerys", presence: "none" },
-    ]);
+  async function loadData() {
+    setLoading(true);
+
+    const token = localStorage.getItem("token");
+
+    // 🔹 1) Récupérer idAppel depuis idCours
+    const idAppelRes = await fetch(`http://localhost:3000/api/appel/byCours/${id}`, {
+      headers: { Authorization: "Bearer " + token }
+    });
+
+    const idAppelData = await idAppelRes.json();
+    setIdAppel(idAppelData.id_appel);
+
+    // 🔹 2) Récupérer les présences enregistrées
+    const appelRes = await fetch(`http://localhost:3000/api/appel/${idAppelData.id_appel}`, {
+      headers: { Authorization: "Bearer " + token }
+    });
+
+    const appelData = await appelRes.json();
+
+    // 🔹 3) On récupère les étudiants avec leur présence existante
+    setEtudiants(appelData.data.etudiants);
+
     setLoading(false);
-  }, []);
+  }
+
+  loadData();
+}, [id]);
 
   const filtered = etudiants.filter((e) =>
     (e.nom + e.prenom).toLowerCase().includes(recherche.toLowerCase())
@@ -31,6 +55,47 @@ function AppelEnseignant() {
       prev.map((e) => ({ ...e, presence: "present" }))
     );
   }
+
+
+
+  async function handleSave() {
+  try {
+    const token = localStorage.getItem("token");
+
+    const res = await fetch(`http://localhost:3000/api/appel/${idAppel}/enregistrer`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        presences: etudiants.map((e) => ({
+          id_etudiant: e.id_etudiant,
+          presence: e.presence,
+        })),
+      }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      setMessage("❌ " + (data.error || "Erreur lors de l’enregistrement"));
+      setTimeout(() => setMessage(""), 3000); // <-- disparaît automatiquement
+      return;
+    }
+
+    setMessage("✔ Appel enregistré avec succès !");
+    setTimeout(() => setMessage(""), 3000);
+
+  } catch (err) {
+    setMessage("❌ Erreur serveur.");
+    setTimeout(() => setMessage(""), 3000);
+  }
+}
+
+
+
+
 
   function setPresence(idEtudiant, statut) {
     setEtudiants((prev) =>
@@ -52,6 +117,15 @@ function AppelEnseignant() {
       >
         ← Retour à l'accueil
       </button>
+
+
+    
+      {/* Message success */}
+      {message && (
+        <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-lg shadow">
+          {message}
+        </div>
+      )}
 
       {/* Titre */}
       <h1 className="text-4xl font-bold mb-6 tracking-tight text-gray-800">
@@ -138,10 +212,25 @@ function AppelEnseignant() {
 
       {/* Bouton sauvegarde */}
       <button
-        className="mt-10 w-full py-3 bg-black text-white text-lg rounded-xl shadow hover:bg-gray-900 transition"
+  onClick={handleSave}
+  className="mt-10 w-full py-3 bg-black text-white text-lg rounded-xl shadow hover:bg-gray-900 transition"
+>
+  Enregistrer l'appel
+</button>
+
+
+      
+      {/*Bouton validation */}
+      <button 
+      onClick={() => navigate(`/enseignant/appel/${idAppel}/recap`, { state: { etudiants } })}
+      
+      className="mt-4 w-full py-3 bg-blue-600 text-white text-lg rounded-xl shadow hover:bg-blue-700 transition"
       >
-        Enregistrer l'appel
+        Valider l'appel
       </button>
+
+
+
     </div>
   );
 }

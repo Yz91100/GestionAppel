@@ -8,6 +8,8 @@ function TeacherHome() {
   const [loading, setLoading] = useState(true);
   const [filterView, setFilterView] = useState('today');
   const [today] = useState(new Date().toISOString().split('T')[0]);
+  const user = JSON.parse(localStorage.getItem("user"));
+  const idEnseignant = user?.id_utilisateur;
 
   // Helper pour obtenir une date avec offset (jours)
   const getDateOffset = (daysOffset) => {
@@ -65,17 +67,28 @@ function TeacherHome() {
   }, []);
 
   const loadCours = async () => {
-    try {
-      setLoading(true);
-      const data = await getCours();
-      setCours(data && data.length > 0 ? data : getDefaultCours());
-    } catch (err) {
-      console.error('Erreur chargement cours:', err);
-      setCours(getDefaultCours());
-    } finally {
-      setLoading(false);
-    }
-  };
+  try {
+    setLoading(true);
+
+    let data = await getCours(idEnseignant);
+
+    // normalisation des dates renvoyées par PostgreSQL
+    data = data.map(c => ({
+      ...c,
+      date_cours: c.date_cours?.split("T")[0]
+    }));
+
+    setCours(data && data.length > 0 ? data : getDefaultCours());
+    
+  } catch (err) {
+    console.error('Erreur chargement cours:', err);
+    setCours(getDefaultCours());
+  } finally {
+    setLoading(false);
+  }
+};
+
+
 
   // Filtrer les cours
   const getFilteredCours = () => {
@@ -91,6 +104,11 @@ function TeacherHome() {
   };
 
   const filteredCours = getFilteredCours();
+
+
+
+  
+
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -123,7 +141,7 @@ function TeacherHome() {
                       <div>
                         <h3 className="text-lg font-bold text-gray-800">{course.nom_cours}</h3>
                         <p className="text-sm text-gray-600 mt-1">
-                          👥 <span className="font-semibold">{course.groupe_nom}</span>
+                          👥 <span className="font-semibold">{course.nom_groupe}</span>
                         </p>
                       </div>
 
@@ -197,7 +215,7 @@ function TeacherHome() {
                     <div>
                       <h3 className="text-lg font-bold text-gray-800">{course.nom_cours}</h3>
                       <p className="text-sm text-gray-600 mt-2">
-                        👥 <span className="font-semibold">{course.groupe_nom}</span>
+                        👥 <span className="font-semibold">{course.nom_groupe}</span>
                       </p>
                     </div>
 

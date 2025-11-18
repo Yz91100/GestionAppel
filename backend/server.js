@@ -8,6 +8,9 @@ const utilisateursRoutes = require('./view/utilisateursRoutes');
 const authRoutes = require('./view/authRoutes');
 const scolariteRoutes = require('./view/scolariteRoutes');
 const etudiantsRoutes = require('./view/etudiantsRoutes');
+const appelRoutes = require('./view/appelRoutes');
+const enseignantRoutes = require("./view/enseignantRoutes");
+
 
 const backendEnvPath = path.resolve(__dirname, '.env');
 const rootEnvPath = path.resolve(__dirname, '..', '.env');
@@ -57,7 +60,9 @@ app.get('/', (req, res) => {
 app.use('/api', utilisateursRoutes);
 app.use('/api', authRoutes);
 app.use('/api', scolariteRoutes);
+app.use('/api/appel', appelRoutes);
 app.use('/api/etudiants', etudiantsRoutes);
+app.use("/api/enseignants", enseignantRoutes);
 
 
 // Gestion d'erreurs simple
@@ -69,3 +74,8 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   console.info(`Serveur démarré sur http://localhost:${PORT}`);
 });
+
+
+
+
+

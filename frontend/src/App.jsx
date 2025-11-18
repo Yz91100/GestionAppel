@@ -15,6 +15,7 @@ import ForgotPassword from "./components/ForgotPassword";
 import ResetPassword from "./components/ResetPassword";
 import ChangerMotDePasse from "./pages/ChangerMotDePasse.jsx";
 import { logout as clearAuthSession } from "./services/authService";
+import RecapAppel from "./pages/RecapAppel";
 
 
 function App() {
@@ -174,6 +175,17 @@ function App() {
           }
         />
 
+
+        <Route path="/enseignant/appel/:id_cours/recap" element={<RecapAppel />} />
+
+       
+    
+
+      
+
+
+
+
         {/* ========================== */}
         {/*         SCOLARITE          */}
         {/* ========================== */}
@@ -233,6 +245,8 @@ function App() {
           }
         />
 
+
+        
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/login" />} />
       </Routes>

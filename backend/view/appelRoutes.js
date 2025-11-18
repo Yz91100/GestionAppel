@@ -1,19 +1,55 @@
-// backend/view/appelRoutes.js
-/*const express = require('express');
-const { verifierToken } = require('../middleware/auth');
-const {
-  scolariteGetAppel,
-  scolariteUpdateAppel,
-} = require('../controller/appelController');
-
+const express = require("express");
 const router = express.Router();
+const { getIdAppelByCours } = require("../models/appelModel");
 
-// 📌 SCOLARITÉ – voir un appel (validé ou non)
-router.get('/scolarite/appel/:idAppel', verifierToken, handleGetAppelDetails);
+const {
+  handleRecapAppel,
+  handleEnregistrerAppel,
+  handleValiderAppel
+} = require("../controller/appelController");
 
-// 📌 SCOLARITÉ – modifier un appel
-router.put('/scolarite/appel/:idAppel', verifierToken, handleUpdateAppel);
+const {
+  verifierToken,
+  verifierRoleEnseignant
+} = require("../middleware/auth");
 
-console.log("appelRoutes (SCOLARITE) LOADED");
+// =============================================================
+// 👇 Toutes les routes d'appel sont sécurisées par :
+//    - Token obligatoire
+//    - Rôle enseignant uniquement
+// =============================================================
+router.use(verifierToken);
+router.use(verifierRoleEnseignant);
 
-module.exports = router;*/
+// =============================================================
+// 📌 1) Récupérer les détails d’un appel (pour l’enseignant)
+//     Accessible seulement si statut = "non_effectue" ou "enregistre"
+// =============================================================
+router.get("/:idAppel", handleRecapAppel);
+
+// =============================================================
+// 📌 2) Enregistrer un appel SANS le valider
+//     → statut devient "enregistre"
+// =============================================================
+router.post("/:idAppel/enregistrer", handleEnregistrerAppel);
+
+// =============================================================
+// 📌 3) Page de récap (avant validation)
+//     → liste des absents, retardataires, présents
+// =============================================================
+router.get("/:idAppel/recap", handleRecapAppel);
+
+// =============================================================
+// 📌 4) Valider définitivement l’appel
+//     → statut devient "valide"
+//     → plus de retour en arrière
+// =============================================================
+router.post("/:idAppel/valider", handleValiderAppel);
+
+
+router.get("/byCours/:idCours", async (req, res) => {
+  const id = await getIdAppelByCours(req.params.idCours);
+  res.json({ id_appel: id });
+});
+
+module.exports = router;
