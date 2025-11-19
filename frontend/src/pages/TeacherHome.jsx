@@ -1,238 +1,177 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { getCoursWithAppel } from '../services/enseignantService';
+import { useEffect, useState } from "react";
+import { getCoursByEnseignant } from "../services/enseignantService";
+import { useNavigate } from "react-router-dom";
 
 function TeacherHome() {
-  const navigate = useNavigate();
   const [cours, setCours] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filterView, setFilterView] = useState('today');
-  const [today] = useState(new Date().toISOString().split('T')[0]);
+
+  const navigate = useNavigate();
+  
   const user = JSON.parse(localStorage.getItem("user"));
   const idEnseignant = user?.id_utilisateur;
 
-  // Helper pour obtenir une date avec offset (jours)
-  const getDateOffset = (daysOffset) => {
-    const date = new Date(today);
-    date.setDate(date.getDate() + daysOffset);
-    return date.toISOString().split('T')[0];
+  const today = new Date().toISOString().split("T")[0];
+
+  const getDateOffset = (days) => {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return d.toISOString().split("T")[0];
   };
 
-  // Données d'exemple
-  const getDefaultCours = () => [
-    {
-      id_cours: 1,
-      nom_cours: 'Probabilités et Statistiques',
-      salle: 'A110',
-      groupe_nom: 'FISE 1A',
-      heure: '09:00 - 11:00',
-      date_cours: today
-    },
-    {
-      id_cours: 2,
-      nom_cours: 'Estimation',
-      salle: 'J210',
-      groupe_nom: 'FISE 2B',
-      heure: '14:00 - 16:00',
-      date_cours: today
-    },
-    {
-      id_cours: 3,
-      nom_cours: 'Analyse Numérique',
-      salle: 'B305',
-      groupe_nom: 'FISE 1B',
-      heure: '10:30 - 12:30',
-      date_cours: getDateOffset(1)
-    },
-    {
-      id_cours: 4,
-      nom_cours: 'Algorithmes Avancés',
-      salle: 'C410',
-      groupe_nom: 'FISE 2A',
-      heure: '15:00 - 17:00',
-      date_cours: getDateOffset(2)
-    },
-    {
-      id_cours: 5,
-      nom_cours: 'Bases de Données',
-      salle: 'D520',
-      groupe_nom: 'FISE 1A',
-      heure: '08:00 - 10:00',
-      date_cours: getDateOffset(3)
-    }
-  ];
+  const tomorrow = getDateOffset(1);
 
+  // Charger les cours
   useEffect(() => {
-    loadCours();
-  }, []);
-
-  const loadCours = async () => {
-  try {
-    setLoading(true);
-
-    // Récupérer tous les cours de l'enseignant avec id_appel et statut (bulk)
-    const data = await getCoursWithAppel(idEnseignant || user?.id_utilisateur);
-
-    // normalisation des dates renvoyées par PostgreSQL
-    // Normaliser et renommer champs pour compatibilité UI
-    const normalized = (data || []).map(c => ({
-      ...c,
-      id_cours: c.id_cours,
-      nom_cours: c.nom_cours || c.nom_matiere || 'Cours',
-      nom_groupe: c.nom_groupe || c.groupe_nom || '',
-      salle: c.salle || c.id_salle || 'Salle TBD',
-      heure: c.heure || c.heure_debut ? `${c.heure_debut || ''} - ${c.heure_fin || ''}` : c.heure,
-      date_cours: (c.date_cours || '').split('T')[0],
-      id_appel: c.id_appel || null,
-      appel_statut: c.appel_statut || null
-    }));
-
-    const base = normalized.length > 0 ? normalized : getDefaultCours();
-
-    // Pour chaque cours, vérifier s'il existe déjà un appel (sans le créer)
-    const token = localStorage.getItem('token');
-    const enriched = await Promise.all(base.map(async (c) => {
+    const load = async () => {
       try {
-        const res = await fetch(`http://localhost:5000/api/appel/exist/${c.id_cours}`, { headers: { Authorization: 'Bearer ' + token } });
-        if (!res.ok) return { ...c, id_appel: null, appel_statut: null };
-        const json = await res.json();
-        if (json.id_appel) {
-          // récupérer le statut
-          const d = await fetch(`http://localhost:5000/api/appel/${json.id_appel}`, { headers: { Authorization: 'Bearer ' + token } });
-          if (!d.ok) return { ...c, id_appel: json.id_appel, appel_statut: null };
-          const dd = await d.json();
-          return { ...c, id_appel: json.id_appel, appel_statut: dd?.data?.statut || null };
-        }
-        return { ...c, id_appel: null, appel_statut: null };
-      } catch (err) {
-        return { ...c, id_appel: null, appel_statut: null };
+        setLoading(true);
+        let data = await getCoursByEnseignant(idEnseignant);
+
+        // normalisation date PostgreSQL
+        data = data.map((c) => ({
+          ...c,
+          date_cours: c.date_cours?.split("T")[0],
+        }));
+
+        // tri par date
+        data.sort((a, b) => new Date(a.date_cours) - new Date(b.date_cours));
+
+        setCours(data);
+      } catch (e) {
+        console.error("Erreur chargement cours", e);
+        setCours([]);
+      } finally {
+        setLoading(false);
       }
-    }));
-
-    setCours(enriched);
-    
-  } catch (err) {
-    console.error('Erreur chargement cours:', err);
-    setCours(getDefaultCours());
-  } finally {
-    setLoading(false);
-  }
-};
-
-
-
-  // Filtrer et regrouper les cours par statut d'appel
-  const getGroupedCours = () => {
-    let filtered = [];
-    if (filterView === 'today') {
-      filtered = cours.filter(c => c.date_cours === today);
-    } else {
-      const endOfWeek = new Date(today);
-      endOfWeek.setDate(endOfWeek.getDate() + 7);
-      const endOfWeekStr = endOfWeek.toISOString().split('T')[0];
-      filtered = cours.filter(c => c.date_cours >= today && c.date_cours <= endOfWeekStr);
-    }
-    // Regroupement
-    return {
-      valide: filtered.filter(c => c.appel_statut === 'valide'),
-      enCours: filtered.filter(c => c.appel_statut === 'en_cours'),
-      pasAppel: filtered.filter(c => !c.appel_statut)
     };
-  };
+    load();
+  }, [idEnseignant]);
 
-  const groupedCours = getGroupedCours();
+  // COURSES DU JOUR
+  const coursToday = cours.filter((c) => c.date_cours === today);
 
+  // COURSES DEMAIN
+  const coursTomorrow = cours.filter((c) => c.date_cours === tomorrow);
 
+  // COURSES FUTURS (semaine)
+  const upcomingWeek = cours.filter((c) => {
+  const cDate = new Date(c.date_cours);
+  const today = new Date();
+
+  // normaliser
+  cDate.setHours(0, 0, 0, 0);
+  today.setHours(0, 0, 0, 0);
+
+  // calculer début de semaine (lundi)
+  const startOfWeek = new Date(today);
+  startOfWeek.setDate(today.getDate() - today.getDay() + 1);
+
+  // calculer fin de semaine (dimanche)
+  const endOfWeek = new Date(startOfWeek);
+  endOfWeek.setDate(startOfWeek.getDate() + 6);
+
+  return cDate >= startOfWeek && cDate <= endOfWeek;
+});
 
   
+  // Carte d’un cours
+  const renderCoursCard = (course) => (
+    <div
+      key={course.id_cours}
+      className="p-4 bg-white rounded-xl shadow border flex justify-between items-center"
+    >
+      <div>
+        <h3 className="text-lg font-bold text-gray-800">{course.nom_cours}</h3>
 
+        <p className="text-gray-600 mt-1">
+          ⏰ {course.heure_debut} → {course.heure_fin}
+        </p>
+
+        <p className="text-gray-600">
+          📅 {course.date_cours}
+        </p>
+
+        <p className="text-gray-600">
+          👥 Groupe : {course.nom_groupe}
+        </p>
+
+        <p className="text-gray-600">
+          🏫 Salle : {course.id_salle ?? "Non spécifiée"}
+        </p>
+      </div>
+
+      {/* 👉 BOUTON FAIRE L’APPEL SEULEMENT SI LE COURS EST AUJOURD'HUI */}
+    {course.date_cours === today && (
+      <button
+        onClick={() => navigate(`/enseignant/appel/${course.id_cours}/mode`)}
+        className="ml-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+      >
+        Faire l'appel
+      </button>
+    )}
+    </div>
+  );
+
+  if (loading)
+    return <p className="text-center p-10">Chargement…</p>;
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
+      <div className="max-w-4xl mx-auto px-4 py-6 space-y-10">
 
-        {/* Section regroupée par statut d'appel */}
-        <div className="bg-white p-6 rounded-lg shadow">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6">📅 Cours ({filterView === 'today' ? "aujourd'hui" : "cette semaine"})</h2>
-          {loading ? (
-            <div className="text-center py-12">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-              <p className="mt-4 text-gray-600">Chargement de vos cours...</p>
-            </div>
+        {/* TITRE */}
+        <h1 className="text-3xl font-bold text-gray-800">
+          Bonjour {user?.prenom} 👋
+        </h1>
+
+        {/* ================= */}
+        {/* SECTION COURS DU JOUR */}
+        {/* ================= */}
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-3">
+            📘 Cours aujourd’hui
+          </h2>
+
+          {coursToday.length === 0 ? (
+            <p className="text-gray-600">Aucun cours aujourd’hui.</p>
           ) : (
-            <>
-              {/* Appel validé */}
-              <h3 className="text-lg font-semibold text-green-700 mb-2 mt-4">Appel validé</h3>
-              {groupedCours.valide.length === 0 ? (
-                <div className="text-gray-500 mb-4">Aucun cours avec appel validé</div>
-              ) : (
-                <div className="flex gap-4 mb-6 flex-wrap">
-                  {groupedCours.valide.map(course => (
-                    <div key={course.id_cours} className="border rounded-lg p-5 w-80 bg-green-50 border-green-200">
-                      <div className="space-y-3">
-                        <h3 className="text-lg font-bold text-gray-800">{course.nom_cours}</h3>
-                        <p className="text-sm text-gray-600">👥 <span className="font-semibold">{course.nom_groupe}</span></p>
-                        <p className="text-sm text-gray-700">📍 <span className="font-semibold">{course.salle}</span></p>
-                        {course.heure && <p className="text-sm text-gray-700">🕐 <span className="font-semibold">{course.heure}</span></p>}
-                        <span className="px-2 py-1 rounded text-xs font-semibold bg-green-100 text-green-800">validé</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Appel en cours */}
-              <h3 className="text-lg font-semibold text-yellow-700 mb-2 mt-4">Appel en cours</h3>
-              {groupedCours.enCours.length === 0 ? (
-                <div className="text-gray-500 mb-4">Aucun cours avec appel en cours</div>
-              ) : (
-                <div className="flex gap-4 mb-6 flex-wrap">
-                  {groupedCours.enCours.map(course => (
-                    <div key={course.id_cours} className="border rounded-lg p-5 w-80 bg-yellow-50 border-yellow-200">
-                      <div className="space-y-3">
-                        <h3 className="text-lg font-bold text-gray-800">{course.nom_cours}</h3>
-                        <p className="text-sm text-gray-600">👥 <span className="font-semibold">{course.nom_groupe}</span></p>
-                        <p className="text-sm text-gray-700">📍 <span className="font-semibold">{course.salle}</span></p>
-                        {course.heure && <p className="text-sm text-gray-700">🕐 <span className="font-semibold">{course.heure}</span></p>}
-                        <span className="px-2 py-1 rounded text-xs font-semibold bg-yellow-100 text-yellow-800">en cours</span>
-                        <button
-                          onClick={() => navigate(`/enseignant/appel/${course.id_cours}/mode`)}
-                          className="mt-2 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-2 px-4 rounded-lg"
-                        >Faire l'appel</button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Pas d'appel */}
-              <h3 className="text-lg font-semibold text-gray-700 mb-2 mt-4">Pas d'appel effectué</h3>
-              {groupedCours.pasAppel.length === 0 ? (
-                <div className="text-gray-500 mb-4">Tous les cours ont un appel</div>
-              ) : (
-                <div className="flex gap-4 mb-6 flex-wrap">
-                  {groupedCours.pasAppel.map(course => (
-                    <div key={course.id_cours} className="border rounded-lg p-5 w-80 bg-blue-50 border-blue-200">
-                      <div className="space-y-3">
-                        <h3 className="text-lg font-bold text-gray-800">{course.nom_cours}</h3>
-                        <p className="text-sm text-gray-600">👥 <span className="font-semibold">{course.nom_groupe}</span></p>
-                        <p className="text-sm text-gray-700">📍 <span className="font-semibold">{course.salle}</span></p>
-                        {course.heure && <p className="text-sm text-gray-700">🕐 <span className="font-semibold">{course.heure}</span></p>}
-                        <span className="px-2 py-1 rounded text-xs font-semibold bg-gray-100 text-gray-800">pas d'appel</span>
-                        <button
-                          onClick={() => navigate(`/enseignant/appel/${course.id_cours}/mode`)}
-                          className="mt-2 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-2 px-4 rounded-lg"
-                        >Faire l'appel</button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </>
+            <div className="space-y-3">{coursToday.map(renderCoursCard)}</div>
           )}
         </div>
 
-        {/* Section Vos cours supprimée car doublon avec la section regroupée par statut d'appel */}
+        {/* ================= */}
+        {/* SECTION DEMAIN */}
+        {/* ================= */}
+        <div>
+          <h2 className="text-xl font-bold text-gray-900 mb-3">
+            📅 Cours demain
+          </h2>
+
+          {coursTomorrow.length === 0 ? (
+            <p className="text-gray-600">Aucun cours demain.</p>
+          ) : (
+            <div className="space-y-3">{coursTomorrow.map(renderCoursCard)}</div>
+          )}
+        </div>
+
+        {/* ================= */}
+        {/* SECTION SEMAINE */}
+        {/* ================= */}
+        <div>
+          <h2 className="text-xl font-bold text-gray-900 mb-3">
+            📆 Cours de la semaine
+          </h2>
+
+          {upcomingWeek.length === 0 ? (
+            <p className="text-gray-600">Aucun cours dans la semaine.</p>
+          ) : (
+            <div className="space-y-3">{upcomingWeek.map(renderCoursCard)}</div>
+          )}
+        </div>
+
+
+
       </div>
     </div>
   );

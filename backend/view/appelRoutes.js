@@ -21,30 +21,6 @@ const {
 router.use(verifierToken);
 router.use(verifierRoleEnseignant);
 
-// =============================================================
-// 📌 1) Récupérer les détails d’un appel (pour l’enseignant)
-//     Accessible seulement si statut = "non_effectue" ou "enregistre"
-// =============================================================
-router.get("/:idAppel", handleRecapAppel);
-
-// =============================================================
-// 📌 2) Enregistrer un appel SANS le valider
-//     → statut devient "enregistre"
-// =============================================================
-router.post("/:idAppel/enregistrer", handleEnregistrerAppel);
-
-// =============================================================
-// 📌 3) Page de récap (avant validation)
-//     → liste des absents, retardataires, présents
-// =============================================================
-router.get("/:idAppel/recap", handleRecapAppel);
-
-// =============================================================
-// 📌 4) Valider définitivement l’appel
-//     → statut devient "valide"
-//     → plus de retour en arrière
-// =============================================================
-router.post("/:idAppel/valider", handleValiderAppel);
 
 
 router.get("/byCours/:idCours", async (req, res) => {
@@ -77,5 +53,33 @@ router.get('/exist/:idCours', verifierToken, verifierRoleEnseignant, async (req,
     res.status(500).json({ error: 'Erreur serveur' });
   }
 });
+
+
+
+// =============================================================
+// 📌 1) Récupérer les détails d’un appel (pour l’enseignant)
+//     Accessible seulement si statut = "non_effectue" ou "enregistre"
+// =============================================================
+router.get("/:idAppel", handleRecapAppel);
+
+// =============================================================
+// 📌 2) Enregistrer un appel SANS le valider
+//     → statut devient "enregistre"
+// =============================================================
+router.post("/:idAppel/enregistrer", handleEnregistrerAppel);
+
+// =============================================================
+// 📌 3) Page de récap (avant validation)
+//     → liste des absents, retardataires, présents
+// =============================================================
+router.get("/:idAppel/recap", handleRecapAppel);
+
+// =============================================================
+// 📌 4) Valider définitivement l’appel
+//     → statut devient "valide"
+//     → plus de retour en arrière
+// =============================================================
+router.post("/:idAppel/valider", handleValiderAppel);
+
 
 module.exports = router;

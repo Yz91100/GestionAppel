@@ -15,7 +15,7 @@ async function getAbsentsByCours(idCours) {
       c.creneau,
       u.nom as enseignant_nom,
       u.prenom as enseignant_prenom
-    FROM e_appel ea
+    FROM eappel ea
     JOIN etudiants e ON ea.id_etudiant = e.id_etudiant
     JOIN appel a ON ea.id_appel = a.id_appel
     JOIN cours c ON a.id_cours = c.id_cours
@@ -38,7 +38,7 @@ async function getAbsencesWeek(dateDebut, dateFin, idGroupe = null, idEtudiant =
       e.prenom,
       COUNT(*) as nb_absences,
       g.nom_groupe
-    FROM e_appel ea
+    FROM eappel ea
     JOIN etudiants e ON ea.id_etudiant = e.id_etudiant
     JOIN appel a ON ea.id_appel = a.id_appel
     JOIN cours c ON a.id_cours = c.id_cours
@@ -80,7 +80,7 @@ async function getHistoriqueEtudiant(idEtudiant) {
       u.nom as enseignant_nom,
       u.prenom as enseignant_prenom,
       a.date_appel
-    FROM e_appel ea
+    FROM eappel ea
     JOIN appel a ON ea.id_appel = a.id_appel
     JOIN cours c ON a.id_cours = c.id_cours
     LEFT JOIN utilisateurs u ON c.id_enseignant = u.id_utilisateur
@@ -112,7 +112,7 @@ async function getAbsencesFiltered(filters = {}) {
       u.nom as enseignant_nom,
       u.prenom as enseignant_prenom,
       a.id_appel
-    FROM e_appel ea
+    FROM eappel ea
     JOIN etudiants e ON ea.id_etudiant = e.id_etudiant
     JOIN appel a ON ea.id_appel = a.id_appel
     JOIN cours c ON a.id_cours = c.id_cours
@@ -197,7 +197,7 @@ async function searchEtudiants(searchTerm) {
     FROM etudiants e
     LEFT JOIN e_groupe eg ON e.id_etudiant = eg.id_etudiant
     LEFT JOIN groupe g ON eg.id_groupe = g.id_groupe
-    LEFT JOIN e_appel ea ON e.id_etudiant = ea.id_etudiant
+    LEFT JOIN eappel ea ON e.id_etudiant = ea.id_etudiant
     WHERE LOWER(e.nom) LIKE LOWER($1) OR LOWER(e.prenom) LIKE LOWER($1)
     GROUP BY e.id_etudiant, e.nom, e.prenom, e.photo, g.nom_groupe
     ORDER BY e.nom, e.prenom
@@ -230,7 +230,7 @@ async function getAppelDetails(idAppel) {
       ) as etudiants
     FROM appel a
     JOIN cours c ON a.id_cours = c.id_cours
-    LEFT JOIN e_appel ea ON a.id_appel = ea.id_appel
+    LEFT JOIN eappel ea ON a.id_appel = ea.id_appel
     LEFT JOIN etudiants e ON ea.id_etudiant = e.id_etudiant
     WHERE a.id_appel = $1
     GROUP BY a.id_appel, c.id_cours, c.nom_cours, c.date_cours, c.creneau
@@ -250,12 +250,12 @@ async function updateAppel(idAppel, presences) {
     await client.query('BEGIN');
     
     // Supprimer les anciennes présences
-    await client.query('DELETE FROM e_appel WHERE id_appel = $1', [idAppel]);
+    await client.query('DELETE FROM eappel WHERE id_appel = $1', [idAppel]);
     
     // Réinsérer les nouvelles présences
     for (const p of presences) {
       await client.query(
-        'INSERT INTO e_appel (id_appel, id_etudiant, presence) VALUES ($1, $2, $3)',
+        'INSERT INTO eappel (id_appel, id_etudiant, presence) VALUES ($1, $2, $3)',
         [idAppel, p.id_etudiant, p.presence]
       );
     }
@@ -385,7 +385,7 @@ async function createAppel(idCours, presences) {
       const presenceValue = mapPresence(p.presence);
       console.log(`  - Etudiant ${p.id_etudiant}: ${p.presence} → ${presenceValue}`);
       await client.query(
-        `INSERT INTO e_appel (id_appel, id_etudiant, presence) 
+        `INSERT INTO eappel (id_appel, id_etudiant, presence) 
          VALUES ($1, $2, $3)`,
         [idAppel, p.id_etudiant, presenceValue]
       );

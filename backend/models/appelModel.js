@@ -45,7 +45,7 @@ LEFT JOIN matiere m ON c.id_matiere = m.id_matiere
 JOIN groupe g ON c.id_groupe = g.id_groupe
 JOIN e_groupe eg ON g.id_groupe = eg.id_groupe
 JOIN etudiants et ON eg.id_etudiant = et.id_etudiant
-LEFT JOIN e_appel ea ON a.id_appel = ea.id_appel AND et.id_etudiant = ea.id_etudiant
+LEFT JOIN eappel ea ON a.id_appel = ea.id_appel AND et.id_etudiant = ea.id_etudiant
 WHERE a.id_appel = $1
 GROUP BY a.id_appel, c.id_cours, m.nom_cours, c.date_cours, c.heure_debut, c.heure_fin
 `;
@@ -62,7 +62,7 @@ const client = await getClient();
 try {
 await client.query("BEGIN");
 
-await client.query("DELETE FROM e_appel WHERE id_appel = $1", [idAppel]);
+await client.query("DELETE FROM eappel WHERE id_appel = $1", [idAppel]);
 
 // Map frontend presence codes to DB values
 const mapPresence = (value) => {
@@ -77,7 +77,7 @@ const mapPresence = (value) => {
 for (const p of presences) {
   const presenceValue = mapPresence(p.presence);
   await client.query(
-    `INSERT INTO e_appel (id_appel, id_etudiant, presence)
+    `INSERT INTO eappel (id_appel, id_etudiant, presence)
      VALUES ($1, $2, $3)`,
     [idAppel, p.id_etudiant, presenceValue]
   );

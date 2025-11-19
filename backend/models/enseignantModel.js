@@ -1,4 +1,4 @@
-const pool = require("../middleware/connexion_db");
+/*const pool = require("../middleware/connexion_db");
 
 exports.findCoursByEnseignant = async (id) => {
   console.log(">>> REQUETE SQL lancé avec id =", id);
@@ -91,4 +91,78 @@ exports.findEtudiantsByGroupe = async (idGroupe) => {
   }
 };
 
+*/
 
+
+const pool = require("../middleware/connexion_db");
+
+// 🔹 Cours simples pour TeacherHome
+exports.findCoursByEnseignant = async (id) => {
+  const query = `
+    SELECT 
+      c.id_cours,
+      m.nom_cours,
+      g.nom_groupe,
+      TO_CHAR(c.date_cours, 'YYYY-MM-DD') AS date_cours,
+      c.heure_debut,
+      c.heure_fin,
+      c.id_salle
+    FROM cours c
+    JOIN matiere m ON c.id_matiere = m.id_matiere
+    JOIN groupe g ON c.id_groupe = g.id_groupe
+    WHERE c.id_enseignant = $1
+    ORDER BY c.date_cours, c.heure_debut;
+  `;
+
+  const result = await pool.query(query, [id]);
+  return result.rows;
+};
+
+// 🔹 Cours + statut d’appel
+exports.findCoursWithAppelByEnseignant = async (id) => {
+  const query = `
+    SELECT 
+      c.id_cours,
+      m.nom_cours,
+      g.nom_groupe,
+      TO_CHAR(c.date_cours, 'YYYY-MM-DD') AS date_cours,
+      c.heure_debut,
+      c.heure_fin,
+      c.id_salle,
+      a.id_appel,
+      a.statut AS appel_statut
+    FROM cours c
+    JOIN matiere m ON c.id_matiere = m.id_matiere
+    JOIN groupe g ON c.id_groupe = g.id_groupe
+    LEFT JOIN appel a ON a.id_cours = c.id_cours
+    WHERE c.id_enseignant = $1
+    ORDER BY c.date_cours, c.heure_debut;
+  `;
+
+  const result = await pool.query(query, [id]);
+  return result.rows;
+};
+
+exports.findGroupesByEnseignant = async (id) => {
+  const query = `
+    SELECT DISTINCT g.id_groupe, g.nom_groupe
+    FROM cours c
+    JOIN groupe g ON c.id_groupe = g.id_groupe
+    WHERE c.id_enseignant = $1
+    ORDER BY g.nom_groupe;
+  `;
+  const result = await pool.query(query, [id]);
+  return result.rows;
+};
+
+exports.findEtudiantsByGroupe = async (idGroupe) => {
+  const query = `
+    SELECT e.id_etudiant, e.nom, e.prenom, e.photo
+    FROM etudiants e
+    JOIN e_groupe eg ON e.id_etudiant = eg.id_etudiant
+    WHERE eg.id_groupe = $1
+    ORDER BY e.nom, e.prenom;
+  `;
+  const result = await pool.query(query, [idGroupe]);
+  return result.rows;
+};

@@ -20,6 +20,14 @@ function AppelEnseignant() {
   const [appelStatut, setAppelStatut] = useState(null);
   //const { id_cours } = useParams();
 
+const normalizePresence = (p) => {
+  if (!p) return "A";        // null → A (absent par défaut)
+  if (p === "present") return "P";
+  if (p === "retard") return "R";
+  if (p === "absent") return "A";
+  return p; // déjà en P / R / A
+};
+
   // Charger étudiants fictifs (ANCIEN COMPORTEMENT)
   useEffect(() => {
   async function loadData() {
@@ -28,7 +36,7 @@ function AppelEnseignant() {
     const token = localStorage.getItem("token");
 
     // 🔹 1) Récupérer idAppel depuis idCours
-    const idAppelRes = await fetch(`http://localhost:5000/api/appel/byCours/${id}`, {
+    const idAppelRes = await fetch(`http://localhost:3000/api/appel/byCours/${id}`, {
       headers: { Authorization: "Bearer " + token }
     });
 
@@ -37,11 +45,16 @@ function AppelEnseignant() {
 
     // If /byCours returned details, use them (avoids a second request)
     if (idAppelData.data) {
-      setEtudiants(idAppelData.data.etudiants || []);
+     setEtudiants(
+      (idAppelData.data.etudiants || []).map(e => ({
+      ...e,
+      presence: normalizePresence(e.presence)
+      }))
+    );
       setAppelStatut(idAppelData.data.statut || null);
     } else {
       // 🔹 2) Récupérer les présences enregistrées
-      const appelRes = await fetch(`http://localhost:5000/api/appel/${idAppelData.id_appel}`, {
+      const appelRes = await fetch(`http://localhost:3000/api/appel/${idAppelData.id_appel}`, {
         headers: { Authorization: "Bearer " + token }
       });
 
@@ -82,7 +95,7 @@ function AppelEnseignant() {
     }
     const token = localStorage.getItem("token");
 
-    const res = await fetch(`http://localhost:5000/api/appel/${idAppel}/enregistrer`, {
+    const res = await fetch(`http://localhost:3000/api/appel/${idAppel}/enregistrer`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -305,13 +318,31 @@ function AppelEnseignant() {
 
       
       {/*Bouton validation */}
-      <button 
-      onClick={() => navigate(`/enseignant/appel/${idAppel}/recap`, { state: { etudiants } })}
-      
-      className="mt-4 w-full py-3 bg-blue-600 text-white text-lg rounded-xl shadow hover:bg-blue-700 transition"
-      >
-        Valider l'appel
-      </button>
+      <button
+  onClick={() => {
+    if (!idAppel) {
+      console.error("❌ idAppel non chargé !");
+      return;
+    }
+
+    const etudiantsNormalises = etudiants.map(e => ({
+      ...e,
+      presence:
+        e.presence === "P" ? "present" :
+        e.presence === "R" ? "retard" :
+        e.presence === "A" ? "absent" :
+        e.presence
+    }));
+
+    navigate(`/enseignant/appel/${idAppel}/recap`, {
+      state: { etudiants: etudiantsNormalises }
+    });
+  }}
+  disabled={!idAppel}
+  className="mt-4 w-full py-3 bg-blue-600 text-white text-lg rounded-xl shadow hover:bg-blue-700 transition disabled:opacity-50"
+>
+  Valider l'appel
+</button>
 
 
 
