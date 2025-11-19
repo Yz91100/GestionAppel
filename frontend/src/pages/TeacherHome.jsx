@@ -16,7 +16,7 @@ function TeacherHome() {
     return date.toISOString().split('T')[0];
   };
 
-  // Données fictives
+  // Données d'exemple
   const getDefaultCours = () => [
     {
       id_cours: 1,
@@ -64,7 +64,6 @@ function TeacherHome() {
     loadCours();
   }, []);
 
-  // ⚠️ Backend désactivé → uniquement cours fictifs
   const loadCours = async () => {
     try {
       setLoading(true);
@@ -101,6 +100,7 @@ function TeacherHome() {
     if (filterView === 'today') {
       return cours.filter(c => c.date_cours === today);
     } else {
+      // Semaine actuelle (7 jours)
       const endOfWeek = new Date(today);
       endOfWeek.setDate(endOfWeek.getDate() + 7);
       const endOfWeekStr = endOfWeek.toISOString().split('T')[0];
@@ -114,7 +114,7 @@ function TeacherHome() {
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
-        {/* Section Cours du jour */}
+        {/* Section Cours d'aujourd'hui */}
         <div className="bg-white p-6 rounded-lg shadow">
           <h2 className="text-2xl font-bold text-gray-800 mb-6">
             📅 Cours d'aujourd'hui
@@ -150,6 +150,7 @@ function TeacherHome() {
                         {course.heure && <p>🕐 <span className="font-semibold">{course.heure}</span></p>}
                       </div>
 
+                      {/* BOUTON MODIFIÉ */}
                       <button
                         onClick={() => navigate(`/enseignant/appel/${course.id_cours}/mode`)}
                         className="w-full mt-4 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-all shadow-md hover:shadow-lg"
@@ -222,14 +223,13 @@ function TeacherHome() {
                       <p>📍 <span className="font-semibold">{course.salle}</span></p>
                       {course.heure && <p>🕐 <span className="font-semibold">{course.heure}</span></p>}
                       {course.date_cours && (
-                        <p>
-                          📅 <span className="font-semibold">
+                        <p>📅 <span className="font-semibold">
                           {new Date(course.date_cours).toLocaleDateString('fr-FR')}
-                          </span>
-                        </p>
+                        </span></p>
                       )}
                     </div>
 
+                    {/* BOUTON MODIFIÉ */}
                     <button
                       onClick={() => navigate(`/enseignant/appel/${course.id_cours}/mode`)}
                       className="w-full mt-4 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-all shadow-md hover:shadow-lg"
@@ -242,11 +242,9 @@ function TeacherHome() {
             </div>
           )}
         </div>
-
       </div>
     </div>
   );
 }
 
 export default TeacherHome;
-

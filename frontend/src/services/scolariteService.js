@@ -41,46 +41,42 @@ export const getAbsencesFiltered = async (filters) => {
   return data.data;
 };
 
-// US34 — filtrage par période
-export const getAbsencesFilteredByPeriod = async (period) => {
+// US34 - Absences filtrées par période et justification
+export const getAbsencesFilteredByPeriod = async (period, justified = null) => {
   const now = new Date();
   let dateDebut, dateFin;
-
-  switch (period) {
-    case "day":
+  
+  switch(period) {
+    case 'day':
       dateDebut = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      dateFin = new Date(dateDebut.getTime() + 86400000);
+      dateFin = new Date(dateDebut.getTime() + 24 * 60 * 60 * 1000);
       break;
-
-    case "week":
-      const day = now.getDay();
-      dateDebut = new Date(now.getTime() - day * 86400000);
-      dateFin = new Date(dateDebut.getTime() + 7 * 86400000);
+    case 'week':
+      const dayOfWeek = now.getDay();
+      dateDebut = new Date(now.getTime() - dayOfWeek * 24 * 60 * 60 * 1000);
+      dateFin = new Date(dateDebut.getTime() + 7 * 24 * 60 * 60 * 1000);
       break;
-
-    case "month":
+    case 'month':
       dateDebut = new Date(now.getFullYear(), now.getMonth(), 1);
       dateFin = new Date(now.getFullYear(), now.getMonth() + 1, 1);
       break;
-
-    case "year":
+    case 'year':
       dateDebut = new Date(now.getFullYear(), 0, 1);
       dateFin = new Date(now.getFullYear() + 1, 0, 1);
       break;
-
     default:
       return [];
   }
-
+  
   const filters = {
-    dateDebut: dateDebut.toISOString().split("T")[0],
-    dateFin: dateFin.toISOString().split("T")[0],
+    dateDebut: dateDebut.toISOString().split('T')[0],
+    dateFin: dateFin.toISOString().split('T')[0]
   };
-
+  
   return getAbsencesFiltered(filters);
 };
 
-// Recherche étudiants
+// US33
 export const searchEtudiants = async (searchTerm) => {
   const { data } = await axios.get(`${API_URL}/scolarite/etudiants/search`, {
     params: { q: searchTerm },
@@ -89,7 +85,7 @@ export const searchEtudiants = async (searchTerm) => {
   return data.data;
 };
 
-// Appel
+// US35
 export const getAppelDetails = async (idAppel) => {
   const { data } = await axios.get(`${API_URL}/scolarite/appel/${idAppel}`, {
     headers: getAuthHeader()
@@ -97,15 +93,16 @@ export const getAppelDetails = async (idAppel) => {
   return data.data;
 };
 
+// US35
 export const updateAppel = async (idAppel, presences) => {
-  const { data } = await axios.put(`${API_URL}/scolarite/appel/${idAppel}`,
+  const { data } = await axios.put(`${API_URL}/scolarite/appel/${idAppel}`, 
     { presences },
     { headers: getAuthHeader() }
   );
   return data;
 };
 
-// Groupes / enseignants
+// Listes pour filtres
 export const getGroupes = async () => {
   const { data } = await axios.get(`${API_URL}/scolarite/groupes`, {
     headers: getAuthHeader()
@@ -120,18 +117,16 @@ export const getEnseignants = async () => {
   return data.data;
 };
 
-// US29
 export const getCours = async () => {
   try {
+    console.log('📚 Appel API GET /scolarite/cours...');
     const { data } = await axios.get(`${API_URL}/scolarite/cours`, {
       headers: getAuthHeader()
     });
-
-    // Si API vide → activer cours fictifs dans le frontend
-    return data?.data || null;
-
+    console.log('✅ Réponse getCours:', data.data);
+    return data.data;
   } catch (error) {
-    console.error("Erreur API /scolarite/cours :", error);
-    return null;  // Permet l'utilisation des cours fictifs dans TeacherHome
+    console.error('❌ Erreur getCours:', error.message);
+    throw error;
   }
 };

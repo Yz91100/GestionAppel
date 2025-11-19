@@ -366,6 +366,15 @@ async function createAppel(idCours, presences) {
       return value; // fallback
     };
     
+    // Valider les valeurs autorisées avant insertion pour éviter les erreurs de contrainte
+    const allowedValues = new Set(['present', 'absent', 'retard']);
+    for (const p of presences) {
+      const mapped = mapPresence(p.presence);
+      if (!allowedValues.has(mapped)) {
+        throw new Error(`Valeur de presence invalide pour l\'étudiant ${p.id_etudiant} : ${p.presence} -> ${mapped}`);
+      }
+    }
+    
     for (const p of presences) {
       const presenceValue = mapPresence(p.presence);
       console.log(`  - Etudiant ${p.id_etudiant}: ${p.presence} → ${presenceValue}`);
@@ -393,6 +402,10 @@ async function createAppel(idCours, presences) {
     await client.query('ROLLBACK');
     console.error('❌ Erreur création appel:', error.message);
     console.error('❌ Stack trace:', error.stack);
+    // Si la contrainte de vérification de la colonne presence échoue, renvoyer une erreur plus lisible
+    if (error && error.code === '23514') {
+      throw new Error('Valeur de presence non autorisée par la base de données. Détails: ' + (error.detail || error.message));
+    }
     throw error;
   } finally {
     client.release();
