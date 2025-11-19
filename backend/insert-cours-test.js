@@ -13,16 +13,16 @@ async function insertTestCours() {
   try {
     // Vérifier si l'enseignant wissa existe
     const enseignantResult = await client.query(
-      "SELECT id_utilisateur FROM utilisateurs WHERE login = 'wissa' AND role = 'enseignant'"
+      "SELECT id_utilisateur FROM utilisateurs WHERE login = 'test1234' AND role = 'enseignant'"
     );
     
     if (enseignantResult.rows.length === 0) {
-      console.log('❌ Enseignant wissa non trouvé');
+      console.log('❌ Enseignant test1234 non trouvé');
       return;
     }
     
     const idEnseignant = enseignantResult.rows[0].id_utilisateur;
-    console.log(`✅ Enseignant wissa trouvé: ${idEnseignant}`);
+    console.log(`✅ Enseignant test1234 trouvé: ${idEnseignant}`);
 
     // Insérer des cours de test
     const cours = [

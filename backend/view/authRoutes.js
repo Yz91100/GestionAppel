@@ -10,7 +10,7 @@ router.post('/login', authController.handleLogin);
 router.post('/register-public', ajouterUtilisateur);
 router.post('/forgot-password', authController.requestPasswordReset);
 router.post('/reset-password', authController.resetPassword);
-router.post('/change-password', verifierToken, modifierMotDePasse);
+router.post('/change-password', verifierToken, modifierMotDePasse); // Vérification du token ici
 router.post('/test-email', async (req, res) => {
   try {
     const { email } = req.body;

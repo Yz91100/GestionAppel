@@ -13,16 +13,16 @@ async function insertAllCours() {
   try {
     // Vérifier si l'enseignant wissa existe
     const enseignantResult = await client.query(
-      "SELECT id_utilisateur FROM utilisateurs WHERE login = 'adeya' AND role = 'enseignant'"
+      "SELECT id_utilisateur FROM utilisateurs WHERE login = 'test1234' AND role = 'enseignant'"
     );
     
     if (enseignantResult.rows.length === 0) {
-      console.log('❌ Enseignant adeya non trouvé');
+      console.log('❌ Enseignant test1234 non trouvé');
       return;
     }
     
     const idEnseignant = enseignantResult.rows[0].id_utilisateur;
-    console.log(`✅ Enseignant adeya trouvé: ${idEnseignant}`);
+    console.log(`✅ Enseignant test1234 trouvé: ${idEnseignant}`);
 
     // Supprimer les anciens cours pour réinsérer proprement
     await client.query('DELETE FROM appel WHERE id_cours > 0');
