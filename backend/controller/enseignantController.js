@@ -11,4 +11,37 @@ exports.getCoursByEnseignant = async (req, res) => {
   }
 };
 
+exports.getCoursWithAppelByEnseignant = async (req, res) => {
+  try {
+    const id = req.params.id;
+    const cours = await require('../models/enseignantModel').findCoursWithAppelByEnseignant(id);
+    res.json({ success: true, data: cours });
+  } catch (error) {
+    console.error('Erreur getCoursWithAppelByEnseignant :', error);
+    res.status(500).json({ error: 'Erreur serveur' });
+  }
+};
+
+exports.getGroupesByEnseignant = async (req, res) => {
+  try {
+    const id = req.params.id;
+    const groupes = await require('../models/enseignantModel').findGroupesByEnseignant(id);
+    res.json({ success: true, data: groupes });
+  } catch (error) {
+    console.error('Erreur getGroupesByEnseignant :', error);
+    res.status(500).json({ error: 'Erreur serveur' });
+  }
+};
+
+exports.getEtudiantsByGroupe = async (req, res) => {
+  try {
+    const idGroupe = req.params.id;
+    const etudiants = await require('../models/enseignantModel').findEtudiantsByGroupe(idGroupe);
+    res.json({ success: true, data: etudiants });
+  } catch (error) {
+    console.error('Erreur getEtudiantsByGroupe :', error);
+    res.status(500).json({ error: 'Erreur serveur' });
+  }
+};
+
 

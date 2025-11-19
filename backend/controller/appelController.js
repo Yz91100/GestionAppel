@@ -5,7 +5,11 @@ const appelModel = require("../models/appelModel");
 // =========================
 async function handleEnregistrerAppel(req, res, next) {
   try {
-    const { idAppel } = req.params;
+    const { idAppel: idAppelParam } = req.params;
+    const idAppel = Number(idAppelParam);
+    if (!Number.isInteger(idAppel) || idAppel <= 0) {
+      return res.status(400).json({ error: 'idAppel invalide' });
+    }
     const { presences } = req.body;
 
     const appel = await appelModel.getAppelWithCours(idAppel);
@@ -27,8 +31,8 @@ async function handleEnregistrerAppel(req, res, next) {
       return res.status(404).json({ error: "Appel introuvable" });
     }
 
-    // ➤ ENSEIGNANT PEUT enregistrer si statut = non_effectue ou enregistre
-    if (simple.statut !== "non_effectue" && simple.statut !== "enregistre") {
+    // ➤ Autoriser l'enregistrement tant que l'appel n'a pas le statut 'valide'
+    if (simple.statut === "valide") {
       return res.status(403).json({
         error: "Impossible d'enregistrer : cet appel est déjà validé",
       });
@@ -36,8 +40,8 @@ async function handleEnregistrerAppel(req, res, next) {
 
     await appelModel.updateAppel(idAppel, presences);
 
-    // Mettre statut = "enregistre"
-    await appelModel.setStatut(idAppel, "enregistre");
+    // Mettre statut = "en_cours" (valeur autorisée par la BDD)
+    await appelModel.setStatut(idAppel, "en_cours");
 
     res.json({
       success: true,
@@ -53,7 +57,11 @@ async function handleEnregistrerAppel(req, res, next) {
 // =========================
 async function handleRecapAppel(req, res, next) {
   try {
-    const { idAppel } = req.params;
+    const { idAppel: idAppelParam } = req.params;
+    const idAppel = Number(idAppelParam);
+    if (!Number.isInteger(idAppel) || idAppel <= 0) {
+      return res.status(400).json({ error: 'idAppel invalide' });
+    }
     
     // 🔒 Vérification : seul l'enseignant du cours peut voir ce récap
     
@@ -86,7 +94,11 @@ async function handleRecapAppel(req, res, next) {
 // =========================
 async function handleValiderAppel(req, res, next) {
   try {
-    const { idAppel } = req.params;
+    const { idAppel: idAppelParam } = req.params;
+    const idAppel = Number(idAppelParam);
+    if (!Number.isInteger(idAppel) || idAppel <= 0) {
+      return res.status(400).json({ error: 'idAppel invalide' });
+    }
     const { presences } = req.body;
 
     const appel = await appelModel.getAppelWithCours(idAppel);

@@ -19,28 +19,35 @@ return rows[0];
 async function getAppelDetails(idAppel) {
 const sql = `
 SELECT
-a.id_appel,
-a.id_cours,
-a.date_appel,
-a.statut,
-c.nom_cours,
-c.date_cours,
-c.creneau,
-json_agg(
-json_build_object(
-'id_etudiant', e.id_etudiant,
-'nom', e.nom,
-'prenom', e.prenom,
-'photo', e.photo,
-'presence', ea.presence
-) ORDER BY e.nom, e.prenom
-) as etudiants
+  a.id_appel,
+  a.id_cours,
+  a.date_appel,
+  a.statut,
+  m.nom_cours,
+  c.date_cours,
+  TO_CHAR(c.heure_debut, 'HH24:MI') AS heure_debut,
+  TO_CHAR(c.heure_fin, 'HH24:MI') AS heure_fin,
+  json_agg(
+    json_build_object(
+      'id_etudiant', et.id_etudiant,
+      'nom', et.nom,
+      'prenom', et.prenom,
+      'photo', et.photo,
+      'presence', ea.presence
+    ) ORDER BY et.nom, et.prenom
+  ) as etudiants,
+  COUNT(CASE WHEN ea.presence = 'present' THEN 1 END) AS nb_presents,
+  COUNT(CASE WHEN ea.presence = 'absent' THEN 1 END) AS nb_absents,
+  COUNT(CASE WHEN ea.presence = 'retard' THEN 1 END) AS nb_retards
 FROM appel a
 JOIN cours c ON a.id_cours = c.id_cours
-LEFT JOIN e_appel ea ON a.id_appel = ea.id_appel
-LEFT JOIN etudiants e ON ea.id_etudiant = e.id_etudiant
+LEFT JOIN matiere m ON c.id_matiere = m.id_matiere
+JOIN groupe g ON c.id_groupe = g.id_groupe
+JOIN e_groupe eg ON g.id_groupe = eg.id_groupe
+JOIN etudiants et ON eg.id_etudiant = et.id_etudiant
+LEFT JOIN e_appel ea ON a.id_appel = ea.id_appel AND et.id_etudiant = ea.id_etudiant
 WHERE a.id_appel = $1
-GROUP BY a.id_appel, c.id_cours, c.nom_cours, c.date_cours, c.creneau
+GROUP BY a.id_appel, c.id_cours, m.nom_cours, c.date_cours, c.heure_debut, c.heure_fin
 `;
 const { rows } = await query(sql, [idAppel]);
 return rows[0];
@@ -57,12 +64,23 @@ await client.query("BEGIN");
 
 await client.query("DELETE FROM e_appel WHERE id_appel = $1", [idAppel]);
 
+// Map frontend presence codes to DB values
+const mapPresence = (value) => {
+  if (value === 'P') return 'present';
+  if (value === 'A') return 'absent';
+  if (value === 'R') return 'retard';
+  if (value === 'present' || value === 'absent' || value === 'retard') return value;
+  // fallback: coerce to string
+  return String(value);
+};
+
 for (const p of presences) {
-await client.query(
-`INSERT INTO e_appel (id_appel, id_etudiant, presence)
-VALUES ($1, $2, $3)`,
-[idAppel, p.id_etudiant, p.presence]
-);
+  const presenceValue = mapPresence(p.presence);
+  await client.query(
+    `INSERT INTO e_appel (id_appel, id_etudiant, presence)
+     VALUES ($1, $2, $3)`,
+    [idAppel, p.id_etudiant, presenceValue]
+  );
 }
 
 await client.query(
@@ -123,14 +141,27 @@ const { rows } = await pool.query(sql, [idCours]);
 return rows.length ? rows[0].id_appel : null;
 }
 
+// Retourne l'id_appel existant pour un cours, ou crée un nouvel appel si aucun n'existe
+async function getOrCreateIdAppelByCours(idCours) {
+  // Vérifier si un appel existe
+  const existing = await getIdAppelByCours(idCours);
+  if (existing) return existing;
+
+  // Créer un nouvel appel avec statut 'en_cours' (valeurs autorisées dans la BDD)
+  const insertSql = `INSERT INTO appel (id_cours, date_appel, statut) VALUES ($1, NOW(), 'en_cours') RETURNING id_appel`;
+  const { rows } = await pool.query(insertSql, [idCours]);
+  return rows[0].id_appel;
+}
+
 // ===================================================================
 // EXPORT
 // ===================================================================
 module.exports = {
-getAppelSimple,
-getAppelDetails,
-updateAppel,
-setStatut,
-getAppelWithCours,
-getIdAppelByCours
+	getAppelSimple,
+	getAppelDetails,
+	updateAppel,
+	setStatut,
+	getAppelWithCours,
+	getIdAppelByCours,
+	getOrCreateIdAppelByCours
 };

@@ -93,6 +93,7 @@ async function getHistoriqueEtudiant(idEtudiant) {
 
 /**
  * US34 - Filtres dynamiques (SANS DOUBLONS - Filtrage côté backend)
+ * Seuls les appels validés sont pris en compte pour la scolarité
  */
 async function getAbsencesFiltered(filters = {}) {
   const { idGroupe, idEnseignant, idCours, dateDebut, dateFin } = filters;
@@ -118,7 +119,7 @@ async function getAbsencesFiltered(filters = {}) {
     LEFT JOIN e_groupe eg ON e.id_etudiant = eg.id_etudiant
     LEFT JOIN groupe g ON eg.id_groupe = g.id_groupe
     LEFT JOIN utilisateurs u ON c.id_enseignant = u.id_utilisateur
-    WHERE ea.presence = 'absent'
+    WHERE ea.presence = 'absent' AND a.statut = 'valide'
   `;
   
   const params = [];
@@ -297,22 +298,26 @@ async function getAllEnseignants() {
 async function getAllCours() {
   const sql = `
     SELECT 
-      c.id_cours, 
-      c.nom_cours, 
+      c.id_cours,
+      m.nom_cours,
       TO_CHAR(c.date_cours, 'YYYY-MM-DD') as date_cours,
-      COALESCE(c.creneau, '09:00 - 11:00') as heure
+      TO_CHAR(c.heure_debut, 'HH24:MI') as heure_debut,
+      TO_CHAR(c.heure_fin, 'HH24:MI') as heure_fin,
+      g.nom_groupe,
+      c.id_groupe
     FROM cours c
-    ORDER BY c.date_cours DESC, c.nom_cours
+    JOIN matiere m ON c.id_matiere = m.id_matiere
+    JOIN groupe g ON c.id_groupe = g.id_groupe
+    ORDER BY c.date_cours DESC, m.nom_cours
   `;
   const { rows } = await query(sql);
-  // Ajouter les champs qui n'existent pas en BD
   const coursWithDefaults = rows.map(c => ({
     ...c,
+    heure: `${c.heure_debut} - ${c.heure_fin}`,
     salle: 'Salle TBD',
-    groupe_nom: 'Groupe TBD'
+    groupe_nom: c.nom_groupe || 'Groupe TBD'
   }));
   console.log(`📚 Cours récupérés: ${coursWithDefaults.length} cours`);
-  console.log(`📝 Dates des cours:`, coursWithDefaults.map(c => ({ id: c.id_cours, date: c.date_cours })));
   return coursWithDefaults;
 }
 
@@ -417,23 +422,35 @@ async function createAppel(idCours, presences) {
  * Récupérer les étudiants d'un cours/groupe pour la prise d'appel
  */
 async function getEtudiantsByCours(idCours) {
-  // TODO: Vérifier la structure de la DB pour les relations e_groupe/groupe/cours
-  // Pour maintenant, retourner TOUS les étudiants pour tester
-  const sql = `
-    SELECT DISTINCT
-      e.id_etudiant,
-      e.nom,
-      e.prenom,
-      e.photo
-    FROM etudiants e
-    ORDER BY e.nom, e.prenom
-  `;
-  const { rows } = await query(sql);
-  console.log(`📚 Étudiants récupérés pour cours ${idCours}: ${rows.length} étudiants (tous les étudiants)⚠️`);
-  if (rows.length === 0) {
-    console.log(`⚠️  Aucun étudiant trouvé dans la table etudiants`);
+  // Récupérer l'id_groupe du cours puis les étudiants liés à ce groupe
+  try {
+    const resCours = await query('SELECT id_groupe FROM cours WHERE id_cours = $1', [idCours]);
+    if (resCours.rows.length === 0) {
+      // Si le cours n'existe pas, renvoyer tableau vide
+      console.log(`⚠️ Cours ${idCours} introuvable`);
+      return [];
+    }
+    const idGroupe = resCours.rows[0].id_groupe;
+    if (!idGroupe) {
+      // Si aucun groupe associé, retourner tous les étudiants (fallback)
+      const all = await query(`SELECT id_etudiant, nom, prenom, photo FROM etudiants ORDER BY nom, prenom`);
+      return all.rows;
+    }
+
+    const sql = `
+      SELECT e.id_etudiant, e.nom, e.prenom, e.photo
+      FROM etudiants e
+      JOIN e_groupe eg ON e.id_etudiant = eg.id_etudiant
+      WHERE eg.id_groupe = $1
+      ORDER BY e.nom, e.prenom
+    `;
+    const { rows } = await query(sql, [idGroupe]);
+    console.log(`📚 Étudiants récupérés pour cours ${idCours} (groupe ${idGroupe}): ${rows.length} étudiants`);
+    return rows;
+  } catch (error) {
+    console.error('Erreur getEtudiantsByCours :', error.message);
+    throw error;
   }
-  return rows;
 }
 
 module.exports = {

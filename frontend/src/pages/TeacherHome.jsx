@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getCours } from '../services/scolariteService';
+import { getCoursWithAppel } from '../services/enseignantService';
 
 function TeacherHome() {
   const navigate = useNavigate();
@@ -70,15 +70,46 @@ function TeacherHome() {
   try {
     setLoading(true);
 
-    let data = await getCours(idEnseignant);
+    // Récupérer tous les cours de l'enseignant avec id_appel et statut (bulk)
+    const data = await getCoursWithAppel(idEnseignant || user?.id_utilisateur);
 
     // normalisation des dates renvoyées par PostgreSQL
-    data = data.map(c => ({
+    // Normaliser et renommer champs pour compatibilité UI
+    const normalized = (data || []).map(c => ({
       ...c,
-      date_cours: c.date_cours?.split("T")[0]
+      id_cours: c.id_cours,
+      nom_cours: c.nom_cours || c.nom_matiere || 'Cours',
+      nom_groupe: c.nom_groupe || c.groupe_nom || '',
+      salle: c.salle || c.id_salle || 'Salle TBD',
+      heure: c.heure || c.heure_debut ? `${c.heure_debut || ''} - ${c.heure_fin || ''}` : c.heure,
+      date_cours: (c.date_cours || '').split('T')[0],
+      id_appel: c.id_appel || null,
+      appel_statut: c.appel_statut || null
     }));
 
-    setCours(data && data.length > 0 ? data : getDefaultCours());
+    const base = normalized.length > 0 ? normalized : getDefaultCours();
+
+    // Pour chaque cours, vérifier s'il existe déjà un appel (sans le créer)
+    const token = localStorage.getItem('token');
+    const enriched = await Promise.all(base.map(async (c) => {
+      try {
+        const res = await fetch(`http://localhost:5000/api/appel/exist/${c.id_cours}`, { headers: { Authorization: 'Bearer ' + token } });
+        if (!res.ok) return { ...c, id_appel: null, appel_statut: null };
+        const json = await res.json();
+        if (json.id_appel) {
+          // récupérer le statut
+          const d = await fetch(`http://localhost:5000/api/appel/${json.id_appel}`, { headers: { Authorization: 'Bearer ' + token } });
+          if (!d.ok) return { ...c, id_appel: json.id_appel, appel_statut: null };
+          const dd = await d.json();
+          return { ...c, id_appel: json.id_appel, appel_statut: dd?.data?.statut || null };
+        }
+        return { ...c, id_appel: null, appel_statut: null };
+      } catch (err) {
+        return { ...c, id_appel: null, appel_statut: null };
+      }
+    }));
+
+    setCours(enriched);
     
   } catch (err) {
     console.error('Erreur chargement cours:', err);
@@ -90,20 +121,26 @@ function TeacherHome() {
 
 
 
-  // Filtrer les cours
-  const getFilteredCours = () => {
+  // Filtrer et regrouper les cours par statut d'appel
+  const getGroupedCours = () => {
+    let filtered = [];
     if (filterView === 'today') {
-      return cours.filter(c => c.date_cours === today);
+      filtered = cours.filter(c => c.date_cours === today);
     } else {
-      // Semaine actuelle (7 jours)
       const endOfWeek = new Date(today);
       endOfWeek.setDate(endOfWeek.getDate() + 7);
       const endOfWeekStr = endOfWeek.toISOString().split('T')[0];
-      return cours.filter(c => c.date_cours >= today && c.date_cours <= endOfWeekStr);
+      filtered = cours.filter(c => c.date_cours >= today && c.date_cours <= endOfWeekStr);
     }
+    // Regroupement
+    return {
+      valide: filtered.filter(c => c.appel_statut === 'valide'),
+      enCours: filtered.filter(c => c.appel_statut === 'en_cours'),
+      pasAppel: filtered.filter(c => !c.appel_statut)
+    };
   };
 
-  const filteredCours = getFilteredCours();
+  const groupedCours = getGroupedCours();
 
 
 
@@ -114,134 +151,88 @@ function TeacherHome() {
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
-        {/* Section Cours d'aujourd'hui */}
+        {/* Section regroupée par statut d'appel */}
         <div className="bg-white p-6 rounded-lg shadow">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6">
-            📅 Cours d'aujourd'hui
-          </h2>
-
+          <h2 className="text-2xl font-bold text-gray-800 mb-6">📅 Cours ({filterView === 'today' ? "aujourd'hui" : "cette semaine"})</h2>
           {loading ? (
             <div className="text-center py-12">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
               <p className="mt-4 text-gray-600">Chargement de vos cours...</p>
             </div>
-          ) : cours.filter(c => c.date_cours === today).length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-gray-500 text-lg">Aucun cours aujourd'hui</p>
-            </div>
           ) : (
-            <div className="overflow-x-auto pb-4">
-              <div className="flex gap-4 min-w-min">
-                {cours.filter(c => c.date_cours === today).map((course) => (
-                  <div
-                    key={course.id_cours}
-                    className="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-lg hover:shadow-lg transition-all p-5 flex-shrink-0 w-80"
-                  >
-                    <div className="space-y-3">
-                      <div>
+            <>
+              {/* Appel validé */}
+              <h3 className="text-lg font-semibold text-green-700 mb-2 mt-4">Appel validé</h3>
+              {groupedCours.valide.length === 0 ? (
+                <div className="text-gray-500 mb-4">Aucun cours avec appel validé</div>
+              ) : (
+                <div className="flex gap-4 mb-6 flex-wrap">
+                  {groupedCours.valide.map(course => (
+                    <div key={course.id_cours} className="border rounded-lg p-5 w-80 bg-green-50 border-green-200">
+                      <div className="space-y-3">
                         <h3 className="text-lg font-bold text-gray-800">{course.nom_cours}</h3>
-                        <p className="text-sm text-gray-600 mt-1">
-                          👥 <span className="font-semibold">{course.nom_groupe}</span>
-                        </p>
+                        <p className="text-sm text-gray-600">👥 <span className="font-semibold">{course.nom_groupe}</span></p>
+                        <p className="text-sm text-gray-700">📍 <span className="font-semibold">{course.salle}</span></p>
+                        {course.heure && <p className="text-sm text-gray-700">🕐 <span className="font-semibold">{course.heure}</span></p>}
+                        <span className="px-2 py-1 rounded text-xs font-semibold bg-green-100 text-green-800">validé</span>
                       </div>
-
-                      <div className="space-y-2 text-sm text-gray-700">
-                        <p>📍 <span className="font-semibold">{course.salle}</span></p>
-                        {course.heure && <p>🕐 <span className="font-semibold">{course.heure}</span></p>}
-                      </div>
-
-                      {/* BOUTON MODIFIÉ */}
-                      <button
-                        onClick={() => navigate(`/enseignant/appel/${course.id_cours}/mode`)}
-                        className="w-full mt-4 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-all shadow-md hover:shadow-lg"
-                      >
-                        Faire l'appel
-                      </button>
                     </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Section Vos cours */}
-        <div className="bg-white p-6 rounded-lg shadow">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6">📚 Vos cours</h2>
-
-          <div className="flex gap-3 mb-6">
-            <button
-              onClick={() => setFilterView('today')}
-              className={`px-6 py-2 rounded-lg font-semibold transition-all ${
-                filterView === 'today'
-                  ? 'bg-blue-600 text-white shadow-md'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              Aujourd'hui
-            </button>
-
-            <button
-              onClick={() => setFilterView('week')}
-              className={`px-6 py-2 rounded-lg font-semibold transition-all ${
-                filterView === 'week'
-                  ? 'bg-blue-600 text-white shadow-md'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              Cette semaine
-            </button>
-          </div>
-
-          {loading ? (
-            <div className="text-center py-12">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-              <p className="mt-4 text-gray-600">Chargement...</p>
-            </div>
-          ) : filteredCours.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-gray-500 text-lg">
-                {filterView === 'today' ? 'Aucun cours aujourd\'hui' : 'Aucun cours cette semaine'}
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredCours.map((course) => (
-                <div
-                  key={course.id_cours}
-                  className="bg-gradient-to-br from-gray-50 to-gray-100 border border-gray-200 rounded-lg hover:shadow-lg transition-all p-6 cursor-pointer hover:border-blue-300"
-                >
-                  <div className="space-y-4">
-                    <div>
-                      <h3 className="text-lg font-bold text-gray-800">{course.nom_cours}</h3>
-                      <p className="text-sm text-gray-600 mt-2">
-                        👥 <span className="font-semibold">{course.nom_groupe}</span>
-                      </p>
-                    </div>
-
-                    <div className="space-y-2 text-sm text-gray-700">
-                      <p>📍 <span className="font-semibold">{course.salle}</span></p>
-                      {course.heure && <p>🕐 <span className="font-semibold">{course.heure}</span></p>}
-                      {course.date_cours && (
-                        <p>📅 <span className="font-semibold">
-                          {new Date(course.date_cours).toLocaleDateString('fr-FR')}
-                        </span></p>
-                      )}
-                    </div>
-
-                    {/* BOUTON MODIFIÉ */}
-                    <button
-                      onClick={() => navigate(`/enseignant/appel/${course.id_cours}/mode`)}
-                      className="w-full mt-4 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-all shadow-md hover:shadow-lg"
-                    >
-                      Faire l'appel
-                    </button>
-                  </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              )}
+
+              {/* Appel en cours */}
+              <h3 className="text-lg font-semibold text-yellow-700 mb-2 mt-4">Appel en cours</h3>
+              {groupedCours.enCours.length === 0 ? (
+                <div className="text-gray-500 mb-4">Aucun cours avec appel en cours</div>
+              ) : (
+                <div className="flex gap-4 mb-6 flex-wrap">
+                  {groupedCours.enCours.map(course => (
+                    <div key={course.id_cours} className="border rounded-lg p-5 w-80 bg-yellow-50 border-yellow-200">
+                      <div className="space-y-3">
+                        <h3 className="text-lg font-bold text-gray-800">{course.nom_cours}</h3>
+                        <p className="text-sm text-gray-600">👥 <span className="font-semibold">{course.nom_groupe}</span></p>
+                        <p className="text-sm text-gray-700">📍 <span className="font-semibold">{course.salle}</span></p>
+                        {course.heure && <p className="text-sm text-gray-700">🕐 <span className="font-semibold">{course.heure}</span></p>}
+                        <span className="px-2 py-1 rounded text-xs font-semibold bg-yellow-100 text-yellow-800">en cours</span>
+                        <button
+                          onClick={() => navigate(`/enseignant/appel/${course.id_cours}/mode`)}
+                          className="mt-2 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-2 px-4 rounded-lg"
+                        >Faire l'appel</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Pas d'appel */}
+              <h3 className="text-lg font-semibold text-gray-700 mb-2 mt-4">Pas d'appel effectué</h3>
+              {groupedCours.pasAppel.length === 0 ? (
+                <div className="text-gray-500 mb-4">Tous les cours ont un appel</div>
+              ) : (
+                <div className="flex gap-4 mb-6 flex-wrap">
+                  {groupedCours.pasAppel.map(course => (
+                    <div key={course.id_cours} className="border rounded-lg p-5 w-80 bg-blue-50 border-blue-200">
+                      <div className="space-y-3">
+                        <h3 className="text-lg font-bold text-gray-800">{course.nom_cours}</h3>
+                        <p className="text-sm text-gray-600">👥 <span className="font-semibold">{course.nom_groupe}</span></p>
+                        <p className="text-sm text-gray-700">📍 <span className="font-semibold">{course.salle}</span></p>
+                        {course.heure && <p className="text-sm text-gray-700">🕐 <span className="font-semibold">{course.heure}</span></p>}
+                        <span className="px-2 py-1 rounded text-xs font-semibold bg-gray-100 text-gray-800">pas d'appel</span>
+                        <button
+                          onClick={() => navigate(`/enseignant/appel/${course.id_cours}/mode`)}
+                          className="mt-2 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-2 px-4 rounded-lg"
+                        >Faire l'appel</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </div>
+
+        {/* Section Vos cours supprimée car doublon avec la section regroupée par statut d'appel */}
       </div>
     </div>
   );

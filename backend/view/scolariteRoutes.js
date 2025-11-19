@@ -13,7 +13,7 @@ const {
   handleCreateAppel,
   handleGetEtudiantsByCours,
 } = require('../controller/scolariteController');
-const { verifierToken, verifierRoleEnseignant } = require('../middleware/auth');
+const { verifierToken, verifierRoleScolarite, verifierRoleEnseignant } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -45,7 +45,8 @@ const router = express.Router();
  *                   items:
  *                     $ref: '#/components/schemas/Absence'
  */
-router.get('/scolarite/cours/:idCours/absents', handleGetAbsentsByCours);
+// Routes scolarité (protégées)
+router.get('/scolarite/cours/:idCours/absents', verifierToken, verifierRoleScolarite, handleGetAbsentsByCours);
 
 /**
  * @swagger
@@ -80,7 +81,7 @@ router.get('/scolarite/cours/:idCours/absents', handleGetAbsentsByCours);
  *       200:
  *         description: Récapitulatif des absences
  */
-router.get('/scolarite/absences/week', handleGetAbsencesWeek);
+router.get('/scolarite/absences/week', verifierToken, verifierRoleScolarite, handleGetAbsencesWeek);
 
 /**
  * @swagger
@@ -110,7 +111,7 @@ router.get('/scolarite/absences/week', handleGetAbsencesWeek);
  *                   items:
  *                     $ref: '#/components/schemas/HistoriqueEtudiant'
  */
-router.get('/scolarite/etudiant/:idEtudiant/historique', handleGetHistoriqueEtudiant);
+router.get('/scolarite/etudiant/:idEtudiant/historique', verifierToken, verifierRoleScolarite, handleGetHistoriqueEtudiant);
 
 /**
  * @swagger
@@ -145,7 +146,7 @@ router.get('/scolarite/etudiant/:idEtudiant/historique', handleGetHistoriqueEtud
  *       200:
  *         description: Liste des absences filtrées
  */
-router.get('/scolarite/absences', handleGetAbsencesFiltered);
+router.get('/scolarite/absences', verifierToken, verifierRoleScolarite, handleGetAbsencesFiltered);
 
 /**
  * @swagger
@@ -166,7 +167,7 @@ router.get('/scolarite/absences', handleGetAbsencesFiltered);
  *       400:
  *         description: Minimum 2 caractères requis
  */
-router.get('/scolarite/etudiants/search', handleSearchEtudiants);
+router.get('/scolarite/etudiants/search', verifierToken, verifierRoleScolarite, handleSearchEtudiants);
 
 /**
  * @swagger
@@ -194,7 +195,7 @@ router.get('/scolarite/etudiants/search', handleSearchEtudiants);
  *                 data:
  *                   $ref: '#/components/schemas/AppelDetails'
  */
-router.get('/scolarite/appel/:idAppel', handleGetAppelDetails);
+router.get('/scolarite/appel/:idAppel', verifierToken, verifierRoleScolarite, handleGetAppelDetails);
 
 /**
  * @swagger
@@ -221,7 +222,7 @@ router.get('/scolarite/appel/:idAppel', handleGetAppelDetails);
  *       400:
  *         description: Données invalides
  */
-router.put('/scolarite/appel/:idAppel', handleUpdateAppel);
+router.put('/scolarite/appel/:idAppel', verifierToken, verifierRoleScolarite, handleUpdateAppel);
 
 /**
  * @swagger
@@ -233,7 +234,7 @@ router.put('/scolarite/appel/:idAppel', handleUpdateAppel);
  *       200:
  *         description: Liste des groupes
  */
-router.get('/scolarite/groupes', handleGetGroupes);
+router.get('/scolarite/groupes', verifierToken, verifierRoleScolarite, handleGetGroupes);
 
 /**
  * @swagger
@@ -245,7 +246,7 @@ router.get('/scolarite/groupes', handleGetGroupes);
  *       200:
  *         description: Liste des enseignants
  */
-router.get('/scolarite/enseignants', handleGetEnseignants);
+router.get('/scolarite/enseignants', verifierToken, verifierRoleScolarite, handleGetEnseignants);
 
 /**
  * @swagger
@@ -257,7 +258,7 @@ router.get('/scolarite/enseignants', handleGetEnseignants);
  *       200:
  *         description: Liste des cours
  */
-router.get('/scolarite/cours', handleGetCours);
+router.get('/scolarite/cours', verifierToken, verifierRoleScolarite, handleGetCours);
 
 /**
  * @swagger

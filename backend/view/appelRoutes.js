@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const { getIdAppelByCours } = require("../models/appelModel");
+const { getIdAppelByCours, getOrCreateIdAppelByCours, getAppelDetails } = require("../models/appelModel");
 
 const {
   handleRecapAppel,
@@ -48,8 +48,34 @@ router.post("/:idAppel/valider", handleValiderAppel);
 
 
 router.get("/byCours/:idCours", async (req, res) => {
-  const id = await getIdAppelByCours(req.params.idCours);
-  res.json({ id_appel: id });
+  try {
+    const idCours = Number(req.params.idCours);
+    if (!Number.isInteger(idCours) || idCours <= 0) {
+      return res.status(400).json({ error: 'idCours invalide' });
+    }
+    const id = await getOrCreateIdAppelByCours(idCours);
+    // Récupérer également les détails de l'appel pour éviter un second appel côté client
+    const details = await getAppelDetails(id);
+    res.json({ id_appel: id, data: details });
+  } catch (err) {
+    console.error('Erreur /byCours:', err.message || err);
+    res.status(500).json({ error: 'Erreur serveur' });
+  }
+});
+
+// Retourne l'id_appel existant pour un cours sans en créer un nouveau
+router.get('/exist/:idCours', verifierToken, verifierRoleEnseignant, async (req, res) => {
+  try {
+    const idCours = Number(req.params.idCours);
+    if (!Number.isInteger(idCours) || idCours <= 0) {
+      return res.status(400).json({ error: 'idCours invalide' });
+    }
+    const id = await getIdAppelByCours(idCours);
+    res.json({ id_appel: id });
+  } catch (err) {
+    console.error('Erreur /exist:', err.message || err);
+    res.status(500).json({ error: 'Erreur serveur' });
+  }
 });
 
 module.exports = router;
