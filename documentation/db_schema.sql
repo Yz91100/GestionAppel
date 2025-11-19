@@ -61,7 +61,9 @@ CREATE TABLE utilisateurs (
     role VARCHAR(20) NOT NULL CHECK (role IN ('scolarite', 'enseignant')),
     nom VARCHAR(100) NOT NULL,
     prenom VARCHAR(100) NOT NULL,
-    email VARCHAR(100) NOT NULL UNIQUE
+    email VARCHAR(100) NOT NULL UNIQUE,
+    reset_token VARCHAR(255),
+    reset_token_expiry TIMESTAMP
 );
 
 CREATE INDEX idx_utilisateurs_login ON utilisateurs(login);

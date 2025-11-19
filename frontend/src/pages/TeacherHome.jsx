@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getCours } from '../services/scolariteService';
 
 function TeacherHome() {
   const navigate = useNavigate();
