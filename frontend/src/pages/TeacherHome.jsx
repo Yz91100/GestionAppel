@@ -67,7 +67,6 @@ function TeacherHome() {
   }, []);
 
   const loadCours = async () => {
-<<<<<<< HEAD
   try {
     setLoading(true);
 
@@ -90,37 +89,6 @@ function TeacherHome() {
 };
 
 
-=======
-    try {
-      setLoading(true);
-      const data = await getCours();
-      console.log('🔍 getCours retourné:', data);
-      
-      // Si on reçoit des données du backend, les utiliser TOUJOURS
-      if (data && Array.isArray(data) && data.length > 0) {
-        console.log('✅ Utilisation des vrais cours:', data);
-        // Formater les données du backend
-        const coursFormatted = data.map(c => ({
-          ...c,
-          heure: c.heure || c.creneau || '09:00 - 11:00',
-          salle: c.salle || 'Salle TBD',
-          groupe_nom: c.groupe_nom || 'Groupe TBD'
-        }));
-        setCours(coursFormatted);
-      } else {
-        console.log('⚠️ Pas de cours de l\'API, utilisation des defaults');
-        // Sinon utiliser les données d'exemple
-        setCours(getDefaultCours());
-      }
-    } catch (err) {
-      console.error('❌ Erreur chargement cours:', err);
-      console.log('💬 Utilisation des cours par défaut en cas d\'erreur');
-      setCours(getDefaultCours());
-    } finally {
-      setLoading(false);
-    }
-  };
->>>>>>> ebbfd5820236d055214d882303c22aa6892d21a4
 
   // Filtrer les cours
   const getFilteredCours = () => {
