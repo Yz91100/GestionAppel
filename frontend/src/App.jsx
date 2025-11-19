@@ -177,7 +177,7 @@ function App() {
         />
 
 
-        <Route path="/enseignant/appel/:id_cours/recap" element={<RecapAppel />} />
+        <Route path="/enseignant/appel/:idAppel/recap" element={<RecapAppel />} />
 
         <Route path="/enseignant/appel/:id_cours/review" element={<AppelReview />}
 />
