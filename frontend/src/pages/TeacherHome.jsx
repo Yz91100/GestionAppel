@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getCoursByEnseignant } from "../services/enseignantService";
+import { getCoursWithAppelByEnseignant } from "../services/enseignantService";
 import { useNavigate } from "react-router-dom";
 
 function TeacherHome() {
@@ -7,7 +7,7 @@ function TeacherHome() {
   const [loading, setLoading] = useState(true);
 
   const navigate = useNavigate();
-  
+
   const user = JSON.parse(localStorage.getItem("user"));
   const idEnseignant = user?.id_utilisateur;
 
@@ -19,6 +19,9 @@ function TeacherHome() {
     return d.toISOString().split("T")[0];
   };
 
+
+
+
   const tomorrow = getDateOffset(1);
 
   // Charger les cours
@@ -26,7 +29,7 @@ function TeacherHome() {
     const load = async () => {
       try {
         setLoading(true);
-        let data = await getCoursByEnseignant(idEnseignant);
+        let data = await getCoursWithAppelByEnseignant(idEnseignant);
 
         // normalisation date PostgreSQL
         data = data.map((c) => ({
@@ -103,13 +106,55 @@ function TeacherHome() {
 
       {/* 👉 BOUTON FAIRE L’APPEL SEULEMENT SI LE COURS EST AUJOURD'HUI */}
     {course.date_cours === today && (
-      <button
-        onClick={() => navigate(`/enseignant/appel/${course.id_cours}/mode`)}
-        className="ml-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-      >
-        Faire l'appel
-      </button>
-    )}
+  course.appel_statut === "valide" ? (
+
+    /* 👉 BOUTON SI APPEL VALIDÉ */
+    <button
+  onClick={async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const res = await fetch(
+        `http://localhost:3000/api/appel/${course.id_appel}/recap`,
+        {
+          headers: { Authorization: `Bearer ${token}` }
+        }
+      );
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert("Erreur lors du chargement du récapitulatif");
+        return;
+      }
+
+      // 👉 On envoie l'appel COMPLET à AppelReview
+      navigate(`/enseignant/appel/${course.id_appel}/review`, {
+        state: { appel: data.data }
+      });
+    } catch (err) {
+      alert("Erreur serveur : impossible de charger le récapitulatif");
+    }
+  }}
+  className="ml-4 px-4 py-2 bg-blue-200 text-blue-600 rounded-lg cursor-not-allowed"
+>
+  Voir récapitulatif
+</button>
+
+  ) : (
+
+    /* 👉 BOUTON SI APPEL NON VALIDÉ */
+    <button
+      onClick={() =>
+        navigate(`/enseignant/appel/${course.id_cours}/mode`)
+      }
+      className="ml-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+    >
+      Faire l'appel
+    </button>
+
+  )
+)}
     </div>
   );
 

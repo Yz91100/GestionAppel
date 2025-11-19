@@ -319,7 +319,7 @@ const normalizePresence = (p) => {
       
       {/*Bouton validation */}
       <button
-  onClick={() => {
+      onClick={() => {
     if (!idAppel) {
       console.error("❌ idAppel non chargé !");
       return;

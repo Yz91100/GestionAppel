@@ -1,4 +1,6 @@
 const { findCoursByEnseignant } = require("../models/enseignantModel");
+const { findCoursWithAppelByEnseignant } = require("../models/enseignantModel");
+
 
 exports.getCoursByEnseignant = async (req, res) => {
   try {
@@ -14,7 +16,7 @@ exports.getCoursByEnseignant = async (req, res) => {
 exports.getCoursWithAppelByEnseignant = async (req, res) => {
   try {
     const id = req.params.id;
-    const cours = await require('../models/enseignantModel').findCoursWithAppelByEnseignant(id);
+    const cours = await findCoursWithAppelByEnseignant(id); // <-- correcte
     res.json({ success: true, data: cours });
   } catch (error) {
     console.error('Erreur getCoursWithAppelByEnseignant :', error);
