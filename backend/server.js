@@ -4,17 +4,22 @@ const fs = require('fs');
 const dotenv = require('dotenv');
 const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('../documentation/swagger');
+
+console.log('STARTING SERVER INITIALIZATION...');
+
 const utilisateursRoutes = require('./view/utilisateursRoutes');
 const authRoutes = require('./view/authRoutes');
 const scolariteRoutes = require('./view/scolariteRoutes');
 const etudiantsRoutes = require('./view/etudiantsRoutes');
 const appelRoutes = require('./view/appelRoutes');
-const enseignantRoutes = require("./view/enseignantRoutes");
+const enseignantRoutes = require('./view/enseignantRoutes');
 
+console.log('🟢 loaded all route files');
 
 const backendEnvPath = path.resolve(__dirname, '.env');
 const rootEnvPath = path.resolve(__dirname, '..', '.env');
 let usedEnvPath = null;
+
 if (fs.existsSync(backendEnvPath)) {
   usedEnvPath = backendEnvPath;
 } else if (fs.existsSync(rootEnvPath)) {
@@ -23,49 +28,54 @@ if (fs.existsSync(backendEnvPath)) {
 if (usedEnvPath) {
   dotenv.config({ path: usedEnvPath });
 } else {
-  console.error(`Fichier .env introuvable. Chemins testés: ${backendEnvPath} et ${rootEnvPath}`);
+  console.error(`Fichier .env introuvable.`);
 }
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// CORS pour permettre les requêtes depuis le frontend
+// CORS
 app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', 'http://localhost:5173');
+  const allowedOrigins = ['http://localhost:5173', 'http://localhost:5174'];
+  const origin = req.headers.origin;
+  if (allowedOrigins.includes(origin)) {
+    res.header('Access-Control-Allow-Origin', origin);
+  }
   res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   
-  // Gérer les préflight requests
-  if (req.method === 'OPTIONS') {
-    return res.sendStatus(200);
-  }
-  
+  if (req.method === 'OPTIONS') return res.sendStatus(200);
   next();
 });
 
-// Middleware pour lire le JSON envoyé par le frontend
-app.use(express.json());
-
-// Documentation Swagger
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
-  customCss: '.swagger-ui .topbar { display: none }',
-  customSiteTitle: 'API Gestion de Présence - Documentation'
-}));
-
-// Exemple de route GET
-app.get('/', (req, res) => {
-  res.send('Bienvenue sur mon API Express 🚀<br><br><a href="/api-docs">📚 Accéder à la documentation Swagger</a>');
+// Logging
+app.use((req, res, next) => {
+  console.log(`📨 ${req.method} ${req.path}`);
+  next();
 });
 
+// JSON parser
+app.use(express.json());
+
+// Swagger
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
+// Test route
+app.get('/', (req, res) => {
+  res.send('Bienvenue sur mon API Express 🚀');
+});
+
+// =====================
+// MOUNT ROUTES
+// =====================
 app.use('/api', utilisateursRoutes);
 app.use('/api', authRoutes);
 app.use('/api', scolariteRoutes);
 app.use('/api/appel', appelRoutes);
 app.use('/api/etudiants', etudiantsRoutes);
-app.use("/api/enseignants", enseignantRoutes);
+app.use('/api/enseignants', enseignantRoutes);
 
-
-// Gestion d'erreurs simple
+// Error handler
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: 'Erreur interne du serveur' });
@@ -74,8 +84,3 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   console.info(`Serveur démarré sur http://localhost:${PORT}`);
 });
-
-
-
-
-

@@ -296,11 +296,143 @@ async function getAllEnseignants() {
 
 async function getAllCours() {
   const sql = `
-    SELECT DISTINCT c.id_cours, c.nom_cours, c.date_cours
+    SELECT 
+      c.id_cours, 
+      c.nom_cours, 
+      TO_CHAR(c.date_cours, 'YYYY-MM-DD') as date_cours,
+      COALESCE(c.creneau, '09:00 - 11:00') as heure
     FROM cours c
     ORDER BY c.date_cours DESC, c.nom_cours
   `;
   const { rows } = await query(sql);
+  // Ajouter les champs qui n'existent pas en BD
+  const coursWithDefaults = rows.map(c => ({
+    ...c,
+    salle: 'Salle TBD',
+    groupe_nom: 'Groupe TBD'
+  }));
+  console.log(`📚 Cours récupérés: ${coursWithDefaults.length} cours`);
+  console.log(`📝 Dates des cours:`, coursWithDefaults.map(c => ({ id: c.id_cours, date: c.date_cours })));
+  return coursWithDefaults;
+}
+
+/**
+ * wissal- Créer un nouvel appel avec présences/absences
+ */
+async function createAppel(idCours, presences) {
+  const { getClient } = require('../middleware/connexion_db');
+  const client = await getClient();
+  
+  try {
+    console.log(`📝 Début création appel - Cours: ${idCours}, Presences: ${presences.length}`);
+    await client.query('BEGIN');
+    
+    // 1. Récupérer les infos du cours
+    console.log(`🔍 Recherche du cours ${idCours}...`);
+    const coursResult = await client.query(
+      'SELECT id_enseignant, date_cours FROM cours WHERE id_cours = $1',
+      [idCours]
+    );
+    
+    if (coursResult.rows.length === 0) {
+      throw new Error('Cours non trouvé');
+    }
+    
+    const { id_enseignant } = coursResult.rows[0];
+    console.log(`✅ Cours trouvé - Enseignant: ${id_enseignant}`);
+    
+    // 2. Créer une nouvelle entrée appel
+    console.log(`➕ Création appel...`);
+    const appelResult = await client.query(
+      `INSERT INTO appel (id_cours, date_appel) 
+       VALUES ($1, NOW()) 
+       RETURNING id_appel`,
+      [idCours]
+    );
+    
+    const idAppel = appelResult.rows[0].id_appel;
+    console.log(`✅ Appel créé avec ID: ${idAppel}`);
+    
+    // 3. Insérer les présences/absences pour chaque étudiant
+    console.log(`📚 Insertion de ${presences.length} présences...`);
+    let nbPresents = 0;
+    let nbAbsents = 0;
+    let nbRetards = 0;
+    
+    // Mapping des valeurs du frontend vers la BD
+    const mapPresence = (value) => {
+      if (value === 'P') return 'present';
+      if (value === 'A') return 'absent';
+      if (value === 'R') return 'retard';
+      return value; // fallback
+    };
+    
+    // Valider les valeurs autorisées avant insertion pour éviter les erreurs de contrainte
+    const allowedValues = new Set(['present', 'absent', 'retard']);
+    for (const p of presences) {
+      const mapped = mapPresence(p.presence);
+      if (!allowedValues.has(mapped)) {
+        throw new Error(`Valeur de presence invalide pour l\'étudiant ${p.id_etudiant} : ${p.presence} -> ${mapped}`);
+      }
+    }
+    
+    for (const p of presences) {
+      const presenceValue = mapPresence(p.presence);
+      console.log(`  - Etudiant ${p.id_etudiant}: ${p.presence} → ${presenceValue}`);
+      await client.query(
+        `INSERT INTO e_appel (id_appel, id_etudiant, presence) 
+         VALUES ($1, $2, $3)`,
+        [idAppel, p.id_etudiant, presenceValue]
+      );
+      if (p.presence === 'P') nbPresents++;
+      else if (p.presence === 'A') nbAbsents++;
+      else if (p.presence === 'R') nbRetards++;
+    }
+    
+    await client.query('COMMIT');
+    
+    console.log(`✅ Appel créé avec succès: ID=${idAppel}, Cours=${idCours}, Présents=${nbPresents}, Absents=${nbAbsents}, Retards=${nbRetards}`);
+    return { 
+      id_appel: idAppel, 
+      message: 'Appel enregistré avec succès',
+      presents: nbPresents,
+      absents: nbAbsents,
+      retards: nbRetards
+    };
+  } catch (error) {
+    await client.query('ROLLBACK');
+    console.error('❌ Erreur création appel:', error.message);
+    console.error('❌ Stack trace:', error.stack);
+    // Si la contrainte de vérification de la colonne presence échoue, renvoyer une erreur plus lisible
+    if (error && error.code === '23514') {
+      throw new Error('Valeur de presence non autorisée par la base de données. Détails: ' + (error.detail || error.message));
+    }
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/**
+ * Récupérer les étudiants d'un cours/groupe pour la prise d'appel
+ */
+async function getEtudiantsByCours(idCours) {
+  // TODO: Vérifier la structure de la DB pour les relations e_groupe/groupe/cours
+  // Pour maintenant, retourner TOUS les étudiants pour tester
+  const sql = `
+    SELECT DISTINCT
+      e.id_etudiant,
+      e.nom,
+      e.prenom,
+      e.photo
+    FROM etudiants e
+    ORDER BY e.nom, e.prenom
+  `;
+  const { rows } = await query(sql);
+  console.log(`📚 Étudiants récupérés pour cours ${idCours}: ${rows.length} étudiants (tous les étudiants)⚠️`);
+  if (rows.length === 0) {
+    console.log(`⚠️  Aucun étudiant trouvé dans la table etudiants`);
+  }
   return rows;
 }
 
@@ -315,4 +447,6 @@ module.exports = {
   getAllGroupes,
   getAllEnseignants,
   getAllCours,
+  createAppel,
+  getEtudiantsByCours,
 };

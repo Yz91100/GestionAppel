@@ -2,6 +2,7 @@ const express = require('express');
 const authController = require('../controller/authController');
 const { sendResetEmail } = require('../utils/emailService');
 const { ajouterUtilisateur, modifierMotDePasse } = require('../controller/utilisateursController');
+const { verifierToken } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -9,7 +10,7 @@ router.post('/login', authController.handleLogin);
 router.post('/register-public', ajouterUtilisateur);
 router.post('/forgot-password', authController.requestPasswordReset);
 router.post('/reset-password', authController.resetPassword);
-router.post('/change-password/:id', modifierMotDePasse);
+router.post('/change-password', verifierToken, modifierMotDePasse); // Vérification du token ici
 router.post('/test-email', async (req, res) => {
   try {
     const { email } = req.body;

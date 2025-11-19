@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { getEtudiantsByCours, createAppel } from "../services/etudiantsService";
 
 
 function AppelEnseignant() {
@@ -9,6 +10,9 @@ function AppelEnseignant() {
   const [etudiants, setEtudiants] = useState([]);
   const [recherche, setRecherche] = useState("");
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   const [message, setMessage] = useState("");
 
@@ -52,7 +56,7 @@ function AppelEnseignant() {
 
   function toutPresent() {
     setEtudiants((prev) =>
-      prev.map((e) => ({ ...e, presence: "present" }))
+      prev.map((e) => ({ ...e, presence: "P" }))
     );
   }
 
@@ -105,6 +109,45 @@ function AppelEnseignant() {
     );
   }
 
+  async function enregistrerAppel() {
+    try {
+      setSaving(true);
+      setError("");
+      setSuccess("");
+      
+      // Vérifier que tous les étudiants ont un statut
+      const invalid = etudiants.some(e => e.presence === "none");
+      if (invalid) {
+        setError("Tous les étudiants doivent être marqués (P, R ou A)");
+        setSaving(false);
+        return;
+      }
+      
+      // Préparer les données - mapper "present" et "retard" à "P" et "R", sinon "A"
+      const presences = etudiants.map(e => ({
+        id_etudiant: e.id_etudiant,
+        presence: e.presence === "none" ? "A" : e.presence
+      }));
+      
+      // Créer l'appel
+      const result = await createAppel(id, presences);
+      
+      // Afficher le message avec le nombre d'absents et de présents
+      const nbPresents = result.presents || 0;
+      const nbAbsents = result.absents || 0;
+      const nbRetards = result.retards || 0;
+      setSuccess(`✅ Appel enregistré! | ${nbPresents} présent(s) | ${nbRetards} retard(s) | ${nbAbsents} absent(s)`);
+      console.log('📝 Appel sauvegardé:', result);
+      
+      // PAS DE REDIRECTION - Le message reste visible sur la page
+    } catch (err) {
+      setError(err.message || "Erreur lors de l'enregistrement");
+      console.error('❌ Erreur:', err);
+    } finally {
+      setSaving(false);
+    }
+  }
+
   if (loading) return <p className="p-10">Chargement des étudiants...</p>;
 
   return (
@@ -132,6 +175,20 @@ function AppelEnseignant() {
         Prise d'appel — Cours {id}
       </h1>
 
+      {/* Messages d'erreur */}
+      {error && (
+        <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg">
+          {error}
+        </div>
+      )}
+
+      {/* Messages de succès */}
+      {success && (
+        <div className="mb-6 p-4 bg-green-50 border border-green-200 text-green-700 rounded-lg">
+          {success}
+        </div>
+      )}
+
       {/* Barre de recherche modernisée */}
       <input
         type="text"
@@ -144,7 +201,8 @@ function AppelEnseignant() {
       {/* Bouton tout présent modernisé */}
       <button
         onClick={toutPresent}
-        className="mb-6 px-5 py-2 bg-green-600 text-white rounded-lg shadow hover:bg-green-700 transition"
+        disabled={saving}
+        className="mb-6 px-5 py-2 bg-green-600 text-white rounded-lg shadow hover:bg-green-700 transition disabled:opacity-50"
       >
         ✔ Tout le monde présent
       </button>
@@ -171,9 +229,10 @@ function AppelEnseignant() {
 
               {/* PRESENT */}
               <button
-                onClick={() => setPresence(e.id_etudiant, "present")}
-                className={`px-4 py-2 rounded-lg font-bold transition ${
-                  e.presence === "present"
+                onClick={() => setPresence(e.id_etudiant, "P")}
+                disabled={saving}
+                className={`px-4 py-2 rounded-lg font-bold transition disabled:opacity-50 ${
+                  e.presence === "P"
                     ? "bg-green-600 text-white shadow"
                     : "bg-green-100 text-green-800 hover:bg-green-200"
                 }`}
@@ -183,9 +242,10 @@ function AppelEnseignant() {
 
               {/* RETARD */}
               <button
-                onClick={() => setPresence(e.id_etudiant, "retard")}
-                className={`px-4 py-2 rounded-lg font-bold transition ${
-                  e.presence === "retard"
+                onClick={() => setPresence(e.id_etudiant, "R")}
+                disabled={saving}
+                className={`px-4 py-2 rounded-lg font-bold transition disabled:opacity-50 ${
+                  e.presence === "R"
                     ? "bg-blue-600 text-white shadow"
                     : "bg-blue-100 text-blue-800 hover:bg-blue-200"
                 }`}
@@ -195,9 +255,10 @@ function AppelEnseignant() {
 
               {/* ABSENT */}
               <button
-                onClick={() => setPresence(e.id_etudiant, "absent")}
-                className={`px-4 py-2 rounded-lg font-bold transition ${
-                  e.presence === "absent"
+                onClick={() => setPresence(e.id_etudiant, "A")}
+                disabled={saving}
+                className={`px-4 py-2 rounded-lg font-bold transition disabled:opacity-50 ${
+                  e.presence === "A"
                     ? "bg-red-600 text-white shadow"
                     : "bg-red-100 text-red-800 hover:bg-red-200"
                 }`}

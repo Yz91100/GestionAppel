@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { getAllEtudiants } from "../services/etudiantsService";
+import { getEtudiantsByCours, createAppel } from "../services/etudiantsService";
 
 function AppelProfil() {
   const { id } = useParams(); // id = idAppel
@@ -21,22 +21,23 @@ function AppelProfil() {
       ];
 
       try {
-        const data = await getAllEtudiants();
+        const data = await getEtudiantsByCours(id);
         const formatted = data.map((e) => ({
           ...e,
           id_etudiant: e.id,
           presence: "none",
         }));
-        setEtudiants(formatted.length ? formatted : fallback);
-      } catch {
-        setEtudiants(fallback);
+        setEtudiants(formatted);
+      } catch (err) {
+        setError("Erreur lors du chargement des étudiants");
+        console.error(err);
       }
 
       setLoading(false);
     };
 
     load();
-  }, []);
+  }, [id]);
 
   // === ENREGISTRER === //
   async function handleSave() {
@@ -85,6 +86,51 @@ function AppelProfil() {
     setEtudiants((prev) =>
       prev.map((e, i) => (i === index ? { ...e, presence: status } : e))
     );
+  }
+
+  async function enregistrerAppel() {
+    try {
+      setSaving(true);
+      setError("");
+      setSuccess("");
+      
+      // Vérifier que tous les étudiants ont un statut
+      const invalid = etudiants.some(e => e.presence === "none");
+      if (invalid) {
+        setError("Tous les étudiants doivent être marqués");
+        setSaving(false);
+        return;
+      }
+      
+      // Mapper les valeurs frontend vers le format backend
+      const mapPresenceToBackend = (val) => {
+        if (val === "present") return "P";
+        if (val === "absent") return "A";
+        if (val === "retard") return "R";
+        return val;
+      };
+      
+      // Préparer les données
+      const presences = etudiants.map(e => ({
+        id_etudiant: e.id_etudiant,
+        presence: mapPresenceToBackend(e.presence)
+      }));
+      
+      // Créer l'appel
+      const result = await createAppel(id, presences);
+      
+      // Afficher le message avec les décomptes
+      const nbPresents = result.presents || 0;
+      const nbAbsents = result.absents || 0;
+      const nbRetards = result.retards || 0;
+      setSuccess(`✅ Appel enregistré! | ${nbPresents} présent(s) | ${nbRetards} retard(s) | ${nbAbsents} absent(s)`);
+      console.log('📝 Appel sauvegardé:', result);
+    } catch (err) {
+      setError(err.message || "Erreur lors de l'enregistrement");
+      console.error('❌ Erreur:', err);
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -149,35 +195,38 @@ function AppelProfil() {
       <div className="flex justify-center gap-4 mb-10">
         <button
           onClick={() => setPresence("present")}
+          disabled={saving}
           className={`px-6 py-3 rounded-lg font-bold transition ${
             current.presence === "present"
               ? "bg-green-600 text-white shadow"
               : "bg-green-100 text-green-800 hover:bg-green-200"
-          }`}
+          } disabled:opacity-50`}
         >
-          Présent
+          P - Présent
         </button>
 
         <button
           onClick={() => setPresence("retard")}
+          disabled={saving}
           className={`px-6 py-3 rounded-lg font-bold transition ${
             current.presence === "retard"
               ? "bg-blue-600 text-white shadow"
               : "bg-blue-100 text-blue-800 hover:bg-blue-200"
-          }`}
+          } disabled:opacity-50`}
         >
-          Retard
+          R - Retard
         </button>
 
         <button
           onClick={() => setPresence("absent")}
+          disabled={saving}
           className={`px-6 py-3 rounded-lg font-bold transition ${
             current.presence === "absent"
               ? "bg-red-600 text-white shadow"
               : "bg-red-100 text-red-800 hover:bg-red-200"
-          }`}
+          } disabled:opacity-50`}
         >
-          Absent
+          A - Absent
         </button>
       </div>
 
