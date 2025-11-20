@@ -23,7 +23,12 @@ export const getCoursByEnseignant = async (idEnseignant) => {
   return res.data;
 };
 
-
+export const getHistoriqueAppels = async (idEnseignant) => {
+  const { data } = await axios.get(`${API_URL}/enseignants/${idEnseignant}/historique-appels`, {
+    headers: getAuthHeader()
+  });
+  return data.data;
+};
 
 export async function getCoursWithAppelByEnseignant(id) {
   const token = localStorage.getItem("token");
