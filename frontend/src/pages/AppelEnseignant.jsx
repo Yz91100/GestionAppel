@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getEtudiantsByCours, createAppel } from "../services/etudiantsService";
 
+
 function AppelEnseignant() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -13,36 +14,69 @@ function AppelEnseignant() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Charger les étudiants du cours
-  useEffect(() => {
-    const loadEtudiants = async () => {
-      try {
-        setLoading(true);
-        setError("");
-        
-        // Récupérer les étudiants du cours avec status "none" par défaut
-        const data = await getEtudiantsByCours(id);
-        const etudiantsWithPresence = data.map(e => ({
-          ...e,
-          presence: "none"
-        }));
-        setEtudiants(etudiantsWithPresence);
-        
-        console.log(`✅ ${etudiantsWithPresence.length} étudiants chargés pour le cours ${id}`);
-      } catch (err) {
-        setError(err.message || "Erreur lors du chargement des étudiants");
-        console.error('❌ Erreur:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    loadEtudiants();
-  }, [id]);
+  const [message, setMessage] = useState("");
 
-  const filtered = etudiants.filter((e) =>
-    (e.nom + e.prenom).toLowerCase().includes(recherche.toLowerCase())
-  );
+  const [idAppel, setIdAppel] = useState(null);
+  const [appelStatut, setAppelStatut] = useState(null);
+  //const { id_cours } = useParams();
+
+const normalizePresence = (p) => {
+  if (!p) return "P";        // null → A (absent par défaut)
+  if (p === "present") return "P";
+  if (p === "retard") return "R";
+  if (p === "absent") return "A";
+  return p; // déjà en P / R / A
+};
+
+  // Charger étudiants fictifs (ANCIEN COMPORTEMENT)
+  useEffect(() => {
+  async function loadData() {
+    setLoading(true);
+
+    const token = localStorage.getItem("token");
+
+    // 🔹 1) Récupérer idAppel depuis idCours
+    const idAppelRes = await fetch(`http://localhost:3000/api/appel/byCours/${id}`, {
+      headers: { Authorization: "Bearer " + token }
+    });
+
+    const idAppelData = await idAppelRes.json();
+    setIdAppel(idAppelData.id_appel);
+
+    // If /byCours returned details, use them (avoids a second request)
+    if (idAppelData.data) {
+     setEtudiants(
+      (idAppelData.data.etudiants || []).map(e => ({
+      ...e,
+      presence: normalizePresence(e.presence)
+      }))
+    );
+      setAppelStatut(idAppelData.data.statut || null);
+    } else {
+      // 🔹 2) Récupérer les présences enregistrées
+      const appelRes = await fetch(`http://localhost:3000/api/appel/${idAppelData.id_appel}`, {
+        headers: { Authorization: "Bearer " + token }
+      });
+
+      const appelData = await appelRes.json();
+
+      // 🔹 3) On récupère les étudiants avec leur présence existante
+      setEtudiants(appelData?.data?.etudiants || []);
+      setAppelStatut(appelData?.data?.statut || null);
+    }
+
+    setLoading(false);
+  }
+
+  loadData();
+}, [id]);
+
+  const normalizedSearch = recherche.toLowerCase();
+  const filtered = (Array.isArray(etudiants) ? etudiants : []).filter((e) => {
+    const nom = e && e.nom != null ? String(e.nom) : "";
+    const prenom = e && e.prenom != null ? String(e.prenom) : "";
+    return (nom + " " + prenom).toLowerCase().includes(normalizedSearch);
+  });
 
   function toutPresent() {
     setEtudiants((prev) =>
@@ -50,7 +84,54 @@ function AppelEnseignant() {
     );
   }
 
+
+
+  async function handleSave() {
+  try {
+    if (appelStatut === 'valide') {
+      setMessage("❌ Impossible d'enregistrer : appel déjà validé");
+      setTimeout(() => setMessage(""), 3000);
+      return;
+    }
+    const token = localStorage.getItem("token");
+
+    const res = await fetch(`http://localhost:3000/api/appel/${idAppel}/enregistrer`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        presences: etudiants.map((e) => ({
+          id_etudiant: e.id_etudiant,
+          presence: e.presence,
+        })),
+      }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      setMessage("❌ " + (data.error || "Erreur lors de l’enregistrement"));
+      setTimeout(() => setMessage(""), 3000); // <-- disparaît automatiquement
+      return;
+    }
+
+    setMessage("✔ Appel enregistré avec succès !");
+    setTimeout(() => setMessage(""), 3000);
+
+  } catch (err) {
+    setMessage("❌ Erreur serveur.");
+    setTimeout(() => setMessage(""), 3000);
+  }
+}
+
+
+
+
+
   function setPresence(idEtudiant, statut) {
+    if (appelStatut === 'valide') return; // interdit de modifier si validé
     setEtudiants((prev) =>
       prev.map((e) =>
         e.id_etudiant === idEtudiant ? { ...e, presence: statut } : e
@@ -110,6 +191,15 @@ function AppelEnseignant() {
         ← Retour à l'accueil
       </button>
 
+
+    
+      {/* Message success */}
+      {message && (
+        <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-lg shadow">
+          {message}
+        </div>
+      )}
+
       {/* Titre */}
       <h1 className="text-4xl font-bold mb-6 tracking-tight text-gray-800">
         Prise d'appel — Cours {id}
@@ -138,10 +228,15 @@ function AppelEnseignant() {
         className="w-full mb-6 p-3 border rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 outline-none"
       />
 
+      {/* Statut de l'appel */}
+      {appelStatut && (
+        <div className="mb-3 text-sm text-gray-700">Statut de l'appel: <strong>{appelStatut}</strong></div>
+      )}
+
       {/* Bouton tout présent modernisé */}
       <button
         onClick={toutPresent}
-        disabled={saving}
+        disabled={saving || appelStatut === 'valide'}
         className="mb-6 px-5 py-2 bg-green-600 text-white rounded-lg shadow hover:bg-green-700 transition disabled:opacity-50"
       >
         ✔ Tout le monde présent
@@ -157,10 +252,10 @@ function AppelEnseignant() {
             {/* Profil */}
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center font-bold text-gray-700">
-                {e.prenom[0]}{e.nom[0]}
+                {(e.prenom?.[0] ?? "")}{(e.nom?.[0] ?? "")}
               </div>
               <span className="text-lg font-medium text-gray-800">
-                {e.prenom} {e.nom}
+                {e.prenom || ""} {e.nom || ""}
               </span>
             </div>
 
@@ -170,7 +265,7 @@ function AppelEnseignant() {
               {/* PRESENT */}
               <button
                 onClick={() => setPresence(e.id_etudiant, "P")}
-                disabled={saving}
+                disabled={saving || appelStatut === 'valide'}
                 className={`px-4 py-2 rounded-lg font-bold transition disabled:opacity-50 ${
                   e.presence === "P"
                     ? "bg-green-600 text-white shadow"
@@ -183,7 +278,7 @@ function AppelEnseignant() {
               {/* RETARD */}
               <button
                 onClick={() => setPresence(e.id_etudiant, "R")}
-                disabled={saving}
+                disabled={saving || appelStatut === 'valide'}
                 className={`px-4 py-2 rounded-lg font-bold transition disabled:opacity-50 ${
                   e.presence === "R"
                     ? "bg-blue-600 text-white shadow"
@@ -196,7 +291,7 @@ function AppelEnseignant() {
               {/* ABSENT */}
               <button
                 onClick={() => setPresence(e.id_etudiant, "A")}
-                disabled={saving}
+                disabled={saving || appelStatut === 'valide'}
                 className={`px-4 py-2 rounded-lg font-bold transition disabled:opacity-50 ${
                   e.presence === "A"
                     ? "bg-red-600 text-white shadow"
@@ -213,12 +308,44 @@ function AppelEnseignant() {
 
       {/* Bouton sauvegarde */}
       <button
-        onClick={enregistrerAppel}
-        disabled={saving || loading}
-        className="mt-10 w-full py-3 bg-black text-white text-lg rounded-xl shadow hover:bg-gray-900 transition disabled:opacity-50"
-      >
-        {saving ? "⏳ Enregistrement..." : "📝 Enregistrer l'appel"}
-      </button>
+      onClick={handleSave}
+      disabled={appelStatut === 'valide'}
+      className="mt-10 w-full py-3 bg-black text-white text-lg rounded-xl shadow hover:bg-gray-900 transition disabled:opacity-50"
+    >
+      Enregistrer l'appel
+    </button>
+
+
+      
+      {/*Bouton validation */}
+      <button
+      onClick={() => {
+    if (!idAppel) {
+      console.error("❌ idAppel non chargé !");
+      return;
+    }
+
+    const etudiantsNormalises = etudiants.map(e => ({
+      ...e,
+      presence:
+        e.presence === "P" ? "present" :
+        e.presence === "R" ? "retard" :
+        e.presence === "A" ? "absent" :
+        e.presence
+    }));
+
+    navigate(`/enseignant/appel/${idAppel}/recap`, {
+      state: { etudiants: etudiantsNormalises }
+    });
+  }}
+  disabled={!idAppel}
+  className="mt-4 w-full py-3 bg-blue-600 text-white text-lg rounded-xl shadow hover:bg-blue-700 transition disabled:opacity-50"
+>
+  Valider l'appel
+</button>
+
+
+
     </div>
   );
 }

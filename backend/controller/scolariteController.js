@@ -68,6 +68,13 @@ async function handleGetAppelDetails(req, res, next) {
   try {
     const { idAppel } = req.params;
     const appel = await scolariteModel.getAppelDetails(idAppel);
+    // 🚨 Vérification du statut
+    
+    if (!appel || appel.statut !== 'valide') {
+      return res.status(403).json({
+        error: "Accès refusé : l'appel n'est pas validé."
+      });
+    }
     res.json({ success: true, data: appel });
   } catch (error) {
     next(error);
@@ -83,7 +90,14 @@ async function handleUpdateAppel(req, res, next) {
     if (!presences || !Array.isArray(presences)) {
       return res.status(400).json({ error: 'Données invalides' });
     }
-    
+    // 🔎 Vérifier si l'appel est validé avant de le modifier
+    const appel = await scolariteModel.getAppelDetails(idAppel);
+
+    if (!appel || appel.statut !== 'valide') {
+      return res.status(403).json({
+        error: "Modification impossible : l'appel n'est pas validé."
+    });
+  }
     await scolariteModel.updateAppel(idAppel, presences);
     res.json({ success: true, message: 'Appel corrigé avec succès' });
   } catch (error) {

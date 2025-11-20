@@ -8,18 +8,18 @@ const swaggerSpec = require('../documentation/swagger');
 console.log('STARTING SERVER INITIALIZATION...');
 
 const utilisateursRoutes = require('./view/utilisateursRoutes');
-console.log('🟢 loaded utilisateursRoutes');
-
 const authRoutes = require('./view/authRoutes');
-console.log('✅ loaded authRoutes');
 const scolariteRoutes = require('./view/scolariteRoutes');
-console.log('✅ loaded scolariteRoutes');
 const etudiantsRoutes = require('./view/etudiantsRoutes');
-console.log('✅ loaded etudiantsRoutes');
+const appelRoutes = require('./view/appelRoutes');
+const enseignantRoutes = require('./view/enseignantRoutes');
+
+console.log('🟢 loaded all route files');
 
 const backendEnvPath = path.resolve(__dirname, '.env');
 const rootEnvPath = path.resolve(__dirname, '..', '.env');
 let usedEnvPath = null;
+
 if (fs.existsSync(backendEnvPath)) {
   usedEnvPath = backendEnvPath;
 } else if (fs.existsSync(rootEnvPath)) {
@@ -28,13 +28,13 @@ if (fs.existsSync(backendEnvPath)) {
 if (usedEnvPath) {
   dotenv.config({ path: usedEnvPath });
 } else {
-  console.error(`Fichier .env introuvable. Chemins testés: ${backendEnvPath} et ${rootEnvPath}`);
+  console.error(`Fichier .env introuvable.`);
 }
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// CORS pour permettre les requêtes depuis le frontend
+// CORS
 app.use((req, res, next) => {
   const allowedOrigins = ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:5175'];
   const origin = req.headers.origin;
@@ -44,45 +44,38 @@ app.use((req, res, next) => {
   res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   
-  // Gérer les préflight requests
-  if (req.method === 'OPTIONS') {
-    return res.sendStatus(200);
-  }
-  
+  if (req.method === 'OPTIONS') return res.sendStatus(200);
   next();
 });
 
-// Middleware pour logger toutes les requêtes
+// Logging
 app.use((req, res, next) => {
   console.log(`📨 ${req.method} ${req.path}`);
   next();
 });
 
-// Middleware pour lire le JSON envoyé par le frontend
+// JSON parser
 app.use(express.json());
 
-// Documentation Swagger
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
-  customCss: '.swagger-ui .topbar { display: none }',
-  customSiteTitle: 'API Gestion de Présence - Documentation'
-}));
+// Swagger
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-// Exemple de route GET
+// Test route
 app.get('/', (req, res) => {
-  res.send('Bienvenue sur mon API Express 🚀<br><br><a href="/api-docs">📚 Accéder à la documentation Swagger</a>');
+  res.send('Bienvenue sur mon API Express 🚀');
 });
 
+// =====================
+// MOUNT ROUTES
+// =====================
 app.use('/api', utilisateursRoutes);
-console.log('✅ Routes utilisateurs montées sur /api');
 app.use('/api', authRoutes);
-console.log('✅ Routes auth montées sur /api');
 app.use('/api', scolariteRoutes);
-console.log('✅ Routes scolarite montées sur /api');
+app.use('/api/appel', appelRoutes);
 app.use('/api/etudiants', etudiantsRoutes);
-console.log('✅ Routes etudiants montées sur /api/etudiants');
+app.use('/api/enseignants', enseignantRoutes);
 
-
-// Gestion d'erreurs simple
+// Error handler
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: 'Erreur interne du serveur' });
@@ -91,3 +84,28 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   console.info(`Serveur démarré sur http://localhost:${PORT}`);
 });
+
+
+
+
+const { query } = require('./middleware/connexion_db');
+
+async function autoValiderAppels() {
+  try {
+    await query(`
+      UPDATE appel
+      SET statut = 'valide'
+      WHERE statut = 'en_cours'
+      AND id_cours IN (
+        SELECT id_cours
+        FROM cours
+        WHERE date_cours < NOW()::date
+      )
+    `);
+    console.log("✔ Appels expirés automatiquement validés");
+  } catch (err) {
+    console.error("❌ Erreur auto-validation appels:", err.message);
+  }
+}
+
+autoValiderAppels();
