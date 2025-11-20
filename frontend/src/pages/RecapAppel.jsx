@@ -1,8 +1,11 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useNavigationHistory } from "../hooks/useNavigationHistory";
+import BackButton from "../components/BackButton";
 
 export default function RecapAppel() {
   const location = useLocation();
   const navigate = useNavigate();
+  useNavigationHistory();
   const { idAppel } = useParams();
 
   // Étudiants envoyés depuis AppelEnseignant
@@ -31,7 +34,7 @@ export default function RecapAppel() {
         presence: e.presence
       }));
 
-      const res = await fetch(`http://localhost:3000/api/appel/${idAppel}/valider`, {
+      const res = await fetch(`http://localhost:5000/api/appel/${idAppel}/valider`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -58,6 +61,9 @@ export default function RecapAppel() {
 
   return (
     <div className="max-w-7xl mx-auto p-6">
+      <div className="mb-6">
+        <BackButton />
+      </div>
       <h1 className="text-3xl font-bold text-center mb-10">
         Récapitulatif de l'appel
       </h1>

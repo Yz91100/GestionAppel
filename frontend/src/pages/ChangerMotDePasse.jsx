@@ -1,9 +1,14 @@
 import React, { useState } from "react";
+import { useNavigate } from 'react-router-dom';
 import axios from "axios";
+import { useNavigationHistory } from '../hooks/useNavigationHistory';
+import BackButton from '../components/BackButton';
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 export default function ChangerMotDePasse() {
+  const navigate = useNavigate();
+  useNavigationHistory();
   const [ancien, setAncien] = useState("");
   const [nouveau, setNouveau] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -89,9 +94,14 @@ export default function ChangerMotDePasse() {
     }
   };
 
+  const fallbackPath = user?.role === 'enseignant' ? '/enseignant' : user?.role === 'scolarite' ? '/scolarite' : '/login';
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 px-4">
       <div className="w-full max-w-md">
+        <div className="mb-6">
+          <BackButton className="w-full justify-center" fallbackPath={fallbackPath} />
+        </div>
         <div className="bg-white rounded-2xl shadow-xl p-8 space-y-6">
 
           <div className="text-center">

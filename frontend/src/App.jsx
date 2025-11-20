@@ -176,11 +176,27 @@ function App() {
           }
         />
 
+        <Route
+          path="/enseignant/appel/:idAppel/recap"
+          element={
+            user?.role === "enseignant" ? (
+              <ProtectedLayout component={RecapAppel} />
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
 
-        <Route path="/enseignant/appel/:idAppel/recap" element={<RecapAppel />} />
-
-        <Route path="/enseignant/appel/:id_cours/review" element={<AppelReview />}
-/>
+        <Route
+          path="/enseignant/appel/:id_cours/review"
+          element={
+            user?.role === "enseignant" ? (
+              <ProtectedLayout component={AppelReview} />
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
     
 
       

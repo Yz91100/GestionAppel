@@ -104,7 +104,7 @@ async function seedAll() {
       let idx = 0;
       for (const idE of etudiantIds) {
         const val = ['present','absent','retard'][idx % 3];
-        await client.query('INSERT INTO e_appel (id_appel, id_etudiant, presence) VALUES ($1,$2,$3)', [idAppel, idE, val]);
+        await client.query('INSERT INTO eappel (id_appel, id_etudiant, presence) VALUES ($1,$2,$3)', [idAppel, idE, val]);
         idx++;
       }
       console.log(`Appel validé créé (id_appel=${idAppel}) pour cours ${coursIds[0]}`);

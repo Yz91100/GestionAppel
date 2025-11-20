@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useNavigationHistory } from '../hooks/useNavigationHistory';
 import { getHistoriqueEtudiant } from '../services/scolariteService';
+import BackButton from '../components/BackButton';
 
 function EtudiantDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  useNavigationHistory();
   const [historique, setHistorique] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -38,12 +41,9 @@ function EtudiantDetails() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-5xl mx-auto px-4 py-6">
-        <button
-          onClick={() => navigate('/scolarite')}
-          className="mb-4 px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300"
-        >
-          ← Retour
-        </button>
+        <div className="mb-6">
+          <BackButton />
+        </div>
 
         <div className="bg-white p-6 rounded-lg shadow mb-6">
           <h1 className="text-2xl font-bold mb-4">Historique de l'étudiant #{id}</h1>

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useNavigationHistory } from '../hooks/useNavigationHistory';
 import { getCurrentUser } from '../services/authService';
 import { 
   getAbsencesFiltered, 
@@ -11,6 +12,7 @@ import {
 
 function ScolariteHome() {
   const navigate = useNavigate();
+  useNavigationHistory();
   const user = getCurrentUser();
   
   const [absences, setAbsences] = useState([]);

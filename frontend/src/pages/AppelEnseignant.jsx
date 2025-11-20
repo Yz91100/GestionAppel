@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useNavigationHistory } from "../hooks/useNavigationHistory";
 import { getEtudiantsByCours, createAppel } from "../services/etudiantsService";
+import BackButton from "../components/BackButton";
 
 
 function AppelEnseignant() {
   const { id } = useParams();
   const navigate = useNavigate();
+  useNavigationHistory();
 
   const [etudiants, setEtudiants] = useState([]);
   const [recherche, setRecherche] = useState("");
@@ -36,7 +39,7 @@ const normalizePresence = (p) => {
     const token = localStorage.getItem("token");
 
     // 🔹 1) Récupérer idAppel depuis idCours
-    const idAppelRes = await fetch(`http://localhost:3000/api/appel/byCours/${id}`, {
+    const idAppelRes = await fetch(`http://localhost:5000/api/appel/byCours/${id}`, {
       headers: { Authorization: "Bearer " + token }
     });
 
@@ -54,7 +57,7 @@ const normalizePresence = (p) => {
       setAppelStatut(idAppelData.data.statut || null);
     } else {
       // 🔹 2) Récupérer les présences enregistrées
-      const appelRes = await fetch(`http://localhost:3000/api/appel/${idAppelData.id_appel}`, {
+      const appelRes = await fetch(`http://localhost:5000/api/appel/${idAppelData.id_appel}`, {
         headers: { Authorization: "Bearer " + token }
       });
 
@@ -95,7 +98,7 @@ const normalizePresence = (p) => {
     }
     const token = localStorage.getItem("token");
 
-    const res = await fetch(`http://localhost:3000/api/appel/${idAppel}/enregistrer`, {
+    const res = await fetch(`http://localhost:5000/api/appel/${idAppel}/enregistrer`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -182,17 +185,9 @@ const normalizePresence = (p) => {
 
   return (
     <div className="max-w-4xl mx-auto mt-10 px-4">
-
-      {/* Bouton retour modernisé */}
-      <button
-        onClick={() => navigate("/enseignant")}
-        className="mb-6 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg shadow hover:bg-gray-200 transition"
-      >
-        ← Retour à l'accueil
-      </button>
-
-
-    
+      <div className="mb-6">
+        <BackButton />
+      </div>
       {/* Message success */}
       {message && (
         <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-lg shadow">

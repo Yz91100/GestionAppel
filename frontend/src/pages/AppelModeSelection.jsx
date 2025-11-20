@@ -1,12 +1,17 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { useNavigationHistory } from "../hooks/useNavigationHistory";
+import BackButton from "../components/BackButton";
 
 function AppelModeSelection() {
   const { id } = useParams();
   const navigate = useNavigate();
+  useNavigationHistory();
 
   return (
     <div className="max-w-3xl mx-auto mt-16 px-4">
-
+      <div className="mb-6">
+        <BackButton />
+      </div>
       <h1 className="text-3xl font-bold text-center mb-10">
         Choisir le mode d'appel — Cours {id}
       </h1>
