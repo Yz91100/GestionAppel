@@ -305,6 +305,7 @@ function ScolariteHome() {
                         <th className="px-4 py-3 text-left text-sm font-semibold">Groupe</th>
                         <th className="px-4 py-3 text-left text-sm font-semibold">Cours</th>
                         <th className="px-4 py-3 text-left text-sm font-semibold">Date</th>
+                        <th className="px-4 py-3 text-left text-sm font-semibold">Horaire</th>
                         <th className="px-4 py-3 text-left text-sm font-semibold">Enseignant</th>
                         <th className="px-4 py-3 text-left text-sm font-semibold">Actions</th>
                       </tr>

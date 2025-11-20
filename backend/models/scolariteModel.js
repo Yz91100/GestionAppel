@@ -103,6 +103,8 @@ async function getHistoriqueEtudiant(idEtudiant) {
  * US34 - Filtres dynamiques (SANS DOUBLONS - Filtrage côté backend)
  * Seuls les appels validés sont pris en compte pour la scolarité
  */
+// ...existing code...
+
 async function getAbsencesFiltered(filters = {}) {
   const { idGroupe, idEnseignant, idMatiere, dateDebut, dateFin } = filters;
   
@@ -117,6 +119,7 @@ async function getAbsencesFiltered(filters = {}) {
       c.date_cours,
       TO_CHAR(c.heure_debut, 'HH24:MI') AS heure_debut,
       TO_CHAR(c.heure_fin, 'HH24:MI') AS heure_fin,
+      CONCAT(TO_CHAR(c.heure_debut, 'HH24:MI'), ' - ', TO_CHAR(c.heure_fin, 'HH24:MI')) as creneau,
       g.nom_groupe,
       u.nom as enseignant_nom,
       u.prenom as enseignant_prenom,
@@ -158,6 +161,10 @@ async function getAbsencesFiltered(filters = {}) {
   const { rows } = await query(sql, params);
   return rows;
 }
+
+// ...existing code...
+
+
 
 
 
