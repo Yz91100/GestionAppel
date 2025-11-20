@@ -10,15 +10,17 @@ async function getAbsentsByCours(idCours) {
       e.nom,
       e.prenom,
       e.photo,
-      c.nom_cours,
+      m.nom_cours,
       c.date_cours,
-      c.creneau,
+      TO_CHAR(c.heure_debut, 'HH24:MI') AS heure_debut,
+      TO_CHAR(c.heure_fin, 'HH24:MI') AS heure_fin,
       u.nom as enseignant_nom,
       u.prenom as enseignant_prenom
     FROM eappel ea
     JOIN etudiants e ON ea.id_etudiant = e.id_etudiant
     JOIN appel a ON ea.id_appel = a.id_appel
     JOIN cours c ON a.id_cours = c.id_cours
+    JOIN matiere m ON c.id_matiere = m.id_matiere
     LEFT JOIN utilisateurs u ON c.id_enseignant = u.id_utilisateur
     WHERE ea.presence = 'absent' AND c.id_cours = $1
     ORDER BY e.nom, e.prenom
@@ -73,9 +75,10 @@ async function getHistoriqueEtudiant(idEtudiant) {
   const sql = `
     SELECT 
       c.id_cours,
-      c.nom_cours,
+      m.nom_cours,
       c.date_cours,
-      c.creneau,
+      TO_CHAR(c.heure_debut, 'HH24:MI') AS heure_debut,
+      TO_CHAR(c.heure_fin, 'HH24:MI') AS heure_fin,
       ea.presence,
       u.nom as enseignant_nom,
       u.prenom as enseignant_prenom,
@@ -83,9 +86,10 @@ async function getHistoriqueEtudiant(idEtudiant) {
     FROM eappel ea
     JOIN appel a ON ea.id_appel = a.id_appel
     JOIN cours c ON a.id_cours = c.id_cours
+    JOIN matiere m ON c.id_matiere = m.id_matiere
     LEFT JOIN utilisateurs u ON c.id_enseignant = u.id_utilisateur
     WHERE ea.id_etudiant = $1
-    ORDER BY c.date_cours DESC, c.creneau DESC
+    ORDER BY c.date_cours DESC, heure_debut DESC
   `;
   const { rows } = await query(sql, [idEtudiant]);
   return rows;
@@ -105,9 +109,10 @@ async function getAbsencesFiltered(filters = {}) {
       e.prenom,
       e.photo,
       c.id_cours,
-      c.nom_cours,
+      m.nom_cours,
       c.date_cours,
-      c.creneau,
+      TO_CHAR(c.heure_debut, 'HH24:MI') AS heure_debut,
+      TO_CHAR(c.heure_fin, 'HH24:MI') AS heure_fin,
       g.nom_groupe,
       u.nom as enseignant_nom,
       u.prenom as enseignant_prenom,
@@ -116,6 +121,7 @@ async function getAbsencesFiltered(filters = {}) {
     JOIN etudiants e ON ea.id_etudiant = e.id_etudiant
     JOIN appel a ON ea.id_appel = a.id_appel
     JOIN cours c ON a.id_cours = c.id_cours
+    JOIN matiere m ON c.id_matiere = m.id_matiere
     LEFT JOIN e_groupe eg ON e.id_etudiant = eg.id_etudiant
     LEFT JOIN groupe g ON eg.id_groupe = g.id_groupe
     LEFT JOIN utilisateurs u ON c.id_enseignant = u.id_utilisateur
@@ -216,9 +222,10 @@ async function getAppelDetails(idAppel) {
       a.id_cours,
       a.date_appel,
       a.statut,
-      c.nom_cours,
+      m.nom_cours,
       c.date_cours,
-      c.creneau,
+      TO_CHAR(c.heure_debut, 'HH24:MI') AS heure_debut,
+      TO_CHAR(c.heure_fin, 'HH24:MI') AS heure_fin,
       json_agg(
         json_build_object(
           'id_etudiant', e.id_etudiant,
@@ -230,10 +237,11 @@ async function getAppelDetails(idAppel) {
       ) as etudiants
     FROM appel a
     JOIN cours c ON a.id_cours = c.id_cours
+    JOIN matiere m ON c.id_matiere = m.id_matiere
     LEFT JOIN eappel ea ON a.id_appel = ea.id_appel
     LEFT JOIN etudiants e ON ea.id_etudiant = e.id_etudiant
     WHERE a.id_appel = $1
-    GROUP BY a.id_appel, c.id_cours, c.nom_cours, c.date_cours, c.creneau
+    GROUP BY a.id_appel, c.id_cours, m.nom_cours, c.date_cours, heure_debut
   `;
   const { rows } = await query(sql, [idAppel]);
   return rows[0];
