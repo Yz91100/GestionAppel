@@ -17,6 +17,8 @@ import ChangerMotDePasse from "./pages/ChangerMotDePasse.jsx";
 import { logout as clearAuthSession } from "./services/authService";
 import RecapAppel from "./pages/RecapAppel";
 import AppelReview from "./pages/AppelReview";
+import HistoriqueAppels from './pages/HistoriqueAppels';
+import HistoriqueDetails from './pages/HistoriqueDetails';
 
 
 function App() {
@@ -139,6 +141,10 @@ function App() {
             )
           }
         />
+
+        <Route path="/enseignant/historique" element={<HistoriqueAppels />} />
+        <Route path="/enseignant/historique/details/:id" element={<HistoriqueDetails />} />
+
 
         {/* Page de sélection du mode d'appel */}
         <Route

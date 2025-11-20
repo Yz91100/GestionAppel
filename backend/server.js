@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const dotenv = require('dotenv');
 const swaggerUi = require('swagger-ui-express');
-const swaggerSpec = require('../documentation/swagger');
+const swaggerSpec = require('./swagger');
 
 console.log('STARTING SERVER INITIALIZATION...');
 

@@ -22,7 +22,7 @@ function ScolariteHome() {
   const [filters, setFilters] = useState({
     idGroupe: '',
     idEnseignant: '',
-    idCours: '', // ← AJOUTER
+    idMatiere: '', 
     dateDebut: '',
     dateFin: ''
   });
@@ -38,14 +38,14 @@ function ScolariteHome() {
 
   const loadFiltersData = async () => {
     try {
-      const [grp, ens, crs] = await Promise.all([
-        getGroupes(), 
+      const [g, e, c] = await Promise.all([
+        getGroupes(),
         getEnseignants(),
-        getCours() // ← AJOUTER
+        getCours()
       ]);
-      setGroupes(grp);
-      setEnseignants(ens);
-      setCours(crs); // ← AJOUTER
+      setGroupes(g);
+      setEnseignants(e);
+      setCours(c); // Liste des matières
     } catch (error) {
       console.error('Erreur chargement filtres:', error);
     }
@@ -193,34 +193,40 @@ function ScolariteHome() {
 
             {/* ← AJOUTER CE SELECT */}
             <select
-              name="idCours"
-              value={filters.idCours}
+              name="idMatiere"
+              value={filters.idMatiere}
               onChange={handleFilterChange}
               className="px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="">Tous les cours</option>
               {cours.map(c => (
-                <option key={c.id_cours} value={c.id_cours}>
-                  {c.nom_cours} - {new Date(c.date_cours).toLocaleDateString('fr-FR')}
+                <option key={c.id_matiere} value={c.id_matiere}>
+                  {c.nom_cours}
                 </option>
               ))}
             </select>
 
-            <input
-              type="date"
-              name="dateDebut"
-              value={filters.dateDebut}
-              onChange={handleFilterChange}
-              className="px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
-            />
+            <div>
+              <label className="block text-sm text-gray-600 mb-1">À partir de :</label>
+              <input
+                type="date"
+                name="dateDebut"
+                value={filters.dateDebut}
+                onChange={handleFilterChange}
+                className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
 
-            <input
-              type="date"
-              name="dateFin"
-              value={filters.dateFin}
-              onChange={handleFilterChange}
-              className="px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
-            />
+            <div>
+              <label className="block text-sm text-gray-600 mb-1">Jusqu'à :</label>
+              <input
+                type="date"
+                name="dateFin"
+                value={filters.dateFin}
+                onChange={handleFilterChange}
+                className="w-full px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
           </div>
           <button
             onClick={applyFilters}
@@ -254,34 +260,24 @@ function ScolariteHome() {
                   </tr>
                 </thead>
                 <tbody>
-                  {absences.map((absence, idx) => (
-                    <tr key={idx} className="border-t hover:bg-gray-50">
-                      <td className="px-4 py-3">
-                        <button
-                          onClick={() => viewEtudiantDetails(absence.id_etudiant)}
-                          className="text-blue-600 hover:underline font-medium"
-                        >
-                          {absence.prenom} {absence.nom}
-                        </button>
-                      </td>
-                      <td className="px-4 py-3">{absence.nom_groupe}</td>
-                      <td className="px-4 py-3">{absence.nom_cours}</td>
-                      <td className="px-4 py-3">
-                        {new Date(absence.date_cours).toLocaleDateString('fr-FR')} - {absence.creneau}
-                      </td>
-                      <td className="px-4 py-3">
-                        {absence.enseignant_prenom} {absence.enseignant_nom}
-                      </td>
-                      <td className="px-4 py-3">
-                        <button
-                          onClick={() => editAppel(absence.id_appel)}
-                          className="text-sm px-3 py-1 bg-yellow-100 text-yellow-800 rounded hover:bg-yellow-200"
-                        >
-                          Corriger
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                        {absences.map((abs) => (
+                          <tr key={`${abs.id_etudiant}-${abs.id_cours}`} className="hover:bg-gray-50">
+                            <td className="px-4 py-3 border-b">{abs.prenom} {abs.nom}</td>
+                            <td className="px-4 py-3 border-b">{abs.nom_groupe}</td>
+                            <td className="px-4 py-3 border-b">{abs.nom_cours}</td>
+                            <td className="px-4 py-3 border-b">{new Date(abs.date_cours).toLocaleDateString('fr-FR')}</td>
+                            <td className="px-4 py-3 border-b">{abs.creneau}</td>
+                            <td className="px-4 py-3 border-b">{abs.enseignant_prenom} {abs.enseignant_nom}</td>
+                            <td className="px-4 py-3 border-b">
+                              <button
+                                onClick={() => editAppel(abs.id_appel)}
+                                className="text-blue-600 hover:underline"
+                              >
+                                Corriger
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
                 </tbody>
               </table>
             </div>

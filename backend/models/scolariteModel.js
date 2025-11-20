@@ -104,7 +104,7 @@ async function getHistoriqueEtudiant(idEtudiant) {
  * Seuls les appels validés sont pris en compte pour la scolarité
  */
 async function getAbsencesFiltered(filters = {}) {
-  const { idGroupe, idEnseignant, idCours, dateDebut, dateFin } = filters;
+  const { idGroupe, idEnseignant, idMatiere, dateDebut, dateFin } = filters;
   
   let sql = `
     SELECT 
@@ -126,8 +126,7 @@ async function getAbsencesFiltered(filters = {}) {
     JOIN appel a ON ea.id_appel = a.id_appel
     JOIN cours c ON a.id_cours = c.id_cours
     JOIN matiere m ON c.id_matiere = m.id_matiere
-    LEFT JOIN e_groupe eg ON e.id_etudiant = eg.id_etudiant
-    LEFT JOIN groupe g ON eg.id_groupe = g.id_groupe
+    JOIN groupe g ON c.id_groupe = g.id_groupe
     LEFT JOIN utilisateurs u ON c.id_enseignant = u.id_utilisateur
     WHERE ea.presence = 'absent' AND a.statut = 'valide'
   `;
@@ -135,7 +134,7 @@ async function getAbsencesFiltered(filters = {}) {
   const params = [];
   
   if (idGroupe) {
-    sql += ` AND g.id_groupe = $${params.length + 1}`;
+    sql += ` AND c.id_groupe = $${params.length + 1}`;
     params.push(idGroupe);
   }
   
@@ -144,9 +143,9 @@ async function getAbsencesFiltered(filters = {}) {
     params.push(idEnseignant);
   }
 
-  if (idCours) {
-    sql += ` AND c.id_cours = $${params.length + 1}`;
-    params.push(idCours);
+  if (idMatiere) {
+    sql += ` AND m.id_matiere = $${params.length + 1}`;
+    params.push(idMatiere);
   }
   
   if (dateDebut && dateFin) {
@@ -157,37 +156,7 @@ async function getAbsencesFiltered(filters = {}) {
   sql += ` ORDER BY c.date_cours DESC, e.nom, e.prenom`;
   
   const { rows } = await query(sql, params);
-  
-  // ✅ SUPPRESSION DES DOUBLONS CÔTÉ BACKEND
-  const uniqueAbsences = new Map();
-  
-  rows.forEach(row => {
-    // Clé unique : combinaison id_etudiant + id_cours
-    const key = `${row.id_etudiant}-${row.id_cours}`;
-    
-    if (!uniqueAbsences.has(key)) {
-      // Première occurrence : on initialise avec le groupe
-      uniqueAbsences.set(key, {
-        ...row,
-        nom_groupe: row.nom_groupe || ''
-      });
-    } else {
-      // Doublon détecté : on agrège les groupes
-      const existing = uniqueAbsences.get(key);
-      if (row.nom_groupe && !existing.nom_groupe.includes(row.nom_groupe)) {
-        existing.nom_groupe += existing.nom_groupe ? `, ${row.nom_groupe}` : row.nom_groupe;
-      }
-    }
-  });
-  
-  // Convertir la Map en tableau et trier
-  return Array.from(uniqueAbsences.values()).sort((a, b) => {
-    // Tri par date décroissante, puis par nom
-    if (b.date_cours !== a.date_cours) {
-      return new Date(b.date_cours) - new Date(a.date_cours);
-    }
-    return a.nom.localeCompare(b.nom);
-  });
+  return rows;
 }
 
 
@@ -311,29 +280,15 @@ async function getAllEnseignants() {
 
 async function getAllCours() {
   const sql = `
-    SELECT 
-      c.id_cours,
-      m.nom_cours,
-      TO_CHAR(c.date_cours, 'YYYY-MM-DD') as date_cours,
-      TO_CHAR(c.heure_debut, 'HH24:MI') as heure_debut,
-      TO_CHAR(c.heure_fin, 'HH24:MI') as heure_fin,
-      g.nom_groupe,
-      c.id_groupe
+    SELECT DISTINCT m.id_matiere, m.nom_cours
     FROM cours c
     JOIN matiere m ON c.id_matiere = m.id_matiere
-    JOIN groupe g ON c.id_groupe = g.id_groupe
-    ORDER BY c.date_cours DESC, m.nom_cours
+    ORDER BY m.nom_cours
   `;
   const { rows } = await query(sql);
-  const coursWithDefaults = rows.map(c => ({
-    ...c,
-    heure: `${c.heure_debut} - ${c.heure_fin}`,
-    salle: 'Salle TBD',
-    groupe_nom: c.nom_groupe || 'Groupe TBD'
-  }));
-  console.log(`📚 Cours récupérés: ${coursWithDefaults.length} cours`);
-  return coursWithDefaults;
+  return rows;
 }
+
 
 /**
  * wissal- Créer un nouvel appel avec présences/absences
