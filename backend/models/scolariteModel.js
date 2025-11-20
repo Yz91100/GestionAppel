@@ -38,16 +38,18 @@ async function getAbsencesWeek(dateDebut, dateFin, idGroupe = null, idEtudiant =
       e.id_etudiant,
       e.nom,
       e.prenom,
-      COUNT(*) as nb_absences,
+      m.nom_cours,  -- ✅ Corrigé
+      c.date_cours,
+      CONCAT(c.heure_debut, ' - ', c.heure_fin) as creneau,  -- ✅ Corrigé
       g.nom_groupe
     FROM eappel ea
     JOIN etudiants e ON ea.id_etudiant = e.id_etudiant
     JOIN appel a ON ea.id_appel = a.id_appel
     JOIN cours c ON a.id_cours = c.id_cours
-    JOIN e_groupe eg ON e.id_etudiant = eg.id_etudiant
-    JOIN groupe g ON eg.id_groupe = g.id_groupe
-    WHERE ea.presence = 'absent'
-      AND c.date_cours BETWEEN $1 AND $2
+    JOIN matiere m ON c.id_matiere = m.id_matiere  -- ✅ Ajouté
+    LEFT JOIN e_groupe eg ON e.id_etudiant = eg.id_etudiant
+    LEFT JOIN groupe g ON eg.id_groupe = g.id_groupe
+    WHERE ea.presence = 'absent' AND c.date_cours BETWEEN $1 AND $2
   `;
   
   const params = [dateDebut, dateFin];
@@ -62,11 +64,13 @@ async function getAbsencesWeek(dateDebut, dateFin, idGroupe = null, idEtudiant =
     params.push(idEtudiant);
   }
   
-  sql += ` GROUP BY e.id_etudiant, e.nom, e.prenom, g.nom_groupe ORDER BY nb_absences DESC`;
+  sql += ` ORDER BY c.date_cours, e.nom`;
   
   const { rows } = await query(sql, params);
   return rows;
 }
+
+
 
 /**
  * US33 - Historique complet d'un étudiant
@@ -246,6 +250,8 @@ async function getAppelDetails(idAppel) {
   const { rows } = await query(sql, [idAppel]);
   return rows[0];
 }
+
+
 
 /**
  * US35 - Corriger un appel
