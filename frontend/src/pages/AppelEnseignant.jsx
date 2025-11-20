@@ -21,7 +21,7 @@ function AppelEnseignant() {
   //const { id_cours } = useParams();
 
 const normalizePresence = (p) => {
-  if (!p) return "A";        // null → A (absent par défaut)
+  if (!p) return "P";        // null → A (absent par défaut)
   if (p === "present") return "P";
   if (p === "retard") return "R";
   if (p === "absent") return "A";

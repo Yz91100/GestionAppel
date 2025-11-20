@@ -84,3 +84,28 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   console.info(`Serveur démarré sur http://localhost:${PORT}`);
 });
+
+
+
+
+const { query } = require('./middleware/connexion_db');
+
+async function autoValiderAppels() {
+  try {
+    await query(`
+      UPDATE appel
+      SET statut = 'valide'
+      WHERE statut = 'en_cours'
+      AND id_cours IN (
+        SELECT id_cours
+        FROM cours
+        WHERE date_cours < NOW()::date
+      )
+    `);
+    console.log("✔ Appels expirés automatiquement validés");
+  } catch (err) {
+    console.error("❌ Erreur auto-validation appels:", err.message);
+  }
+}
+
+autoValiderAppels();

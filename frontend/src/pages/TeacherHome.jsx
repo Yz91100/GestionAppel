@@ -74,7 +74,12 @@ function TeacherHome() {
   const endOfWeek = new Date(startOfWeek);
   endOfWeek.setDate(startOfWeek.getDate() + 6);
 
-  return cDate >= startOfWeek && cDate <= endOfWeek;
+  return (
+  cDate >= startOfWeek &&
+  cDate <= endOfWeek &&
+  cDate >= today
+);
+         
 });
 
   

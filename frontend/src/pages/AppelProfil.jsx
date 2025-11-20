@@ -202,7 +202,22 @@ function AppelProfil() {
       setIdAppel(data.id_appel);
 
       // 🔹 2) Charger immédiatement les étudiants + présence stockée
-      setEtudiants(data.data?.etudiants || []);
+      // 1. On normalise les valeurs reçues
+      const normalizePresence = (p) => {
+        if (!p) return "present";   // 👉 valeur par défaut
+        if (p === "P") return "present";
+        if (p === "R") return "retard";
+        if (p === "A") return "absent";
+        return p; // déjà en 'present' / 'retard' / 'absent'
+        };
+
+      // 2. On applique pour chaque étudiant
+      setEtudiants(
+        (data.data?.etudiants || []).map(e => ({
+          ...e,
+          presence: normalizePresence(e.presence)
+        }))
+      );
       setAppelStatut(data.data?.statut || null);
 
       setLoading(false);
