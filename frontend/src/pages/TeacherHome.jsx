@@ -19,9 +19,6 @@ function TeacherHome() {
     return d.toISOString().split("T")[0];
   };
 
-
-
-
   const tomorrow = getDateOffset(1);
 
   // Charger les cours
@@ -59,31 +56,29 @@ function TeacherHome() {
 
   // COURSES FUTURS (semaine)
   const upcomingWeek = cours.filter((c) => {
-  const cDate = new Date(c.date_cours);
-  const today = new Date();
+    const cDate = new Date(c.date_cours);
+    const today = new Date();
 
-  // normaliser
-  cDate.setHours(0, 0, 0, 0);
-  today.setHours(0, 0, 0, 0);
+    // normaliser
+    cDate.setHours(0, 0, 0, 0);
+    today.setHours(0, 0, 0, 0);
 
-  // calculer début de semaine (lundi)
-  const startOfWeek = new Date(today);
-  startOfWeek.setDate(today.getDate() - today.getDay() + 1);
+    // calculer début de semaine (lundi)
+    const startOfWeek = new Date(today);
+    startOfWeek.setDate(today.getDate() - today.getDay() + 1);
 
-  // calculer fin de semaine (dimanche)
-  const endOfWeek = new Date(startOfWeek);
-  endOfWeek.setDate(startOfWeek.getDate() + 6);
+    // calculer fin de semaine (dimanche)
+    const endOfWeek = new Date(startOfWeek);
+    endOfWeek.setDate(startOfWeek.getDate() + 6);
 
-  return (
-  cDate >= startOfWeek &&
-  cDate <= endOfWeek &&
-  cDate >= today
-);
-         
-});
+    return (
+      cDate >= startOfWeek &&
+      cDate <= endOfWeek &&
+      cDate >= today
+    );
+  });
 
-  
-  // Carte d’un cours
+  // Carte d'un cours
   const renderCoursCard = (course) => (
     <div
       key={course.id_cours}
@@ -109,57 +104,53 @@ function TeacherHome() {
         </p>
       </div>
 
-      {/* 👉 BOUTON FAIRE L’APPEL SEULEMENT SI LE COURS EST AUJOURD'HUI */}
-    {course.date_cours === today && (
-  course.appel_statut === "valide" ? (
+      {/* 👉 BOUTON FAIRE L'APPEL SEULEMENT SI LE COURS EST AUJOURD'HUI */}
+      {course.date_cours === today && (
+        course.appel_statut === "valide" ? (
+          /* 👉 BOUTON SI APPEL VALIDÉ */
+          <button
+            onClick={async () => {
+              try {
+                const token = localStorage.getItem("token");
 
-    /* 👉 BOUTON SI APPEL VALIDÉ */
-    <button
-  onClick={async () => {
-    try {
-      const token = localStorage.getItem("token");
+                const res = await fetch(
+                  `http://localhost:3000/api/appel/${course.id_appel}/recap`,
+                  {
+                    headers: { Authorization: `Bearer ${token}` }
+                  }
+                );
 
-      const res = await fetch(
-        `http://localhost:3000/api/appel/${course.id_appel}/recap`,
-        {
-          headers: { Authorization: `Bearer ${token}` }
-        }
-      );
+                const data = await res.json();
 
-      const data = await res.json();
+                if (!res.ok) {
+                  alert("Erreur lors du chargement du récapitulatif");
+                  return;
+                }
 
-      if (!res.ok) {
-        alert("Erreur lors du chargement du récapitulatif");
-        return;
-      }
-
-      // 👉 On envoie l'appel COMPLET à AppelReview
-      navigate(`/enseignant/appel/${course.id_appel}/review`, {
-        state: { appel: data.data }
-      });
-    } catch (err) {
-      alert("Erreur serveur : impossible de charger le récapitulatif");
-    }
-  }}
-  className="ml-4 px-4 py-2 bg-blue-200 text-blue-600 rounded-lg cursor-not-allowed"
->
-  Voir récapitulatif
-</button>
-
-  ) : (
-
-    /* 👉 BOUTON SI APPEL NON VALIDÉ */
-    <button
-      onClick={() =>
-        navigate(`/enseignant/appel/${course.id_cours}/mode`)
-      }
-      className="ml-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-    >
-      Faire l'appel
-    </button>
-
-  )
-)}
+                // 👉 On envoie l'appel COMPLET à AppelReview
+                navigate(`/enseignant/appel/${course.id_appel}/review`, {
+                  state: { appel: data.data }
+                });
+              } catch (err) {
+                alert("Erreur serveur : impossible de charger le récapitulatif");
+              }
+            }}
+            className="ml-4 px-4 py-2 bg-blue-200 text-blue-600 rounded-lg cursor-not-allowed"
+          >
+            Voir récapitulatif
+          </button>
+        ) : (
+          /* 👉 BOUTON SI APPEL NON VALIDÉ */
+          <button
+            onClick={() =>
+              navigate(`/enseignant/appel/${course.id_cours}/mode`)
+            }
+            className="ml-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          >
+            Faire l'appel
+          </button>
+        )
+      )}
     </div>
   );
 
@@ -170,21 +161,29 @@ function TeacherHome() {
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-4xl mx-auto px-4 py-6 space-y-10">
 
-        {/* TITRE */}
-        <h1 className="text-3xl font-bold text-gray-800">
-          Bonjour {user?.prenom} 👋
-        </h1>
+        {/* HEADER AVEC TITRE ET BOUTON HISTORIQUE */}
+        <div className="flex justify-between items-center">
+          <h1 className="text-3xl font-bold text-gray-800">
+            Bonjour {user?.prenom} 👋
+          </h1>
+          <button
+            onClick={() => navigate('/enseignant/historique')}
+            className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow"
+          >
+            📚 Historique des appels
+          </button>
+        </div>
 
         {/* ================= */}
         {/* SECTION COURS DU JOUR */}
         {/* ================= */}
         <div>
           <h2 className="text-2xl font-bold text-gray-900 mb-3">
-            📘 Cours aujourd’hui
+            📘 Cours aujourd'hui
           </h2>
 
           {coursToday.length === 0 ? (
-            <p className="text-gray-600">Aucun cours aujourd’hui.</p>
+            <p className="text-gray-600">Aucun cours aujourd'hui.</p>
           ) : (
             <div className="space-y-3">{coursToday.map(renderCoursCard)}</div>
           )}
@@ -219,8 +218,6 @@ function TeacherHome() {
             <div className="space-y-3">{upcomingWeek.map(renderCoursCard)}</div>
           )}
         </div>
-
-
 
       </div>
     </div>

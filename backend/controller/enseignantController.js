@@ -46,4 +46,14 @@ exports.getEtudiantsByGroupe = async (req, res) => {
   }
 };
 
+exports.getHistoriqueAppels = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const historique = await require('../models/enseignantModel').findHistoriqueAppels(id);
+    res.json({ success: true, data: historique });
+  } catch (error) {
+    console.error('Erreur getHistoriqueAppels:', error);
+    res.status(500).json({ error: 'Erreur serveur' });
+  }
+};
 

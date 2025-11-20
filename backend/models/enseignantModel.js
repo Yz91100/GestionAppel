@@ -166,3 +166,45 @@ exports.findEtudiantsByGroupe = async (idGroupe) => {
   const result = await pool.query(query, [idGroupe]);
   return result.rows;
 };
+
+exports.findHistoriqueAppels = async (id) => {
+  const query = `
+    SELECT 
+      a.id_appel,
+      a.id_cours,
+      a.date_appel,
+      a.statut,
+      m.nom_cours,
+      g.nom_groupe,
+      TO_CHAR(c.date_cours, 'YYYY-MM-DD') AS date_cours,
+      c.heure_debut,
+      c.heure_fin,
+      c.id_salle,
+      COUNT(CASE WHEN ea.presence = 'present' THEN 1 END) as nb_presents,
+      COUNT(CASE WHEN ea.presence = 'absent' THEN 1 END) as nb_absents,
+      COUNT(CASE WHEN ea.presence = 'retard' THEN 1 END) as nb_retards,
+      json_agg(
+        json_build_object(
+          'id_etudiant', e.id_etudiant,
+          'nom', e.nom,
+          'prenom', e.prenom,
+          'photo', e.photo,
+          'presence', ea.presence
+        ) ORDER BY e.nom, e.prenom
+      ) as etudiants
+    FROM appel a
+    JOIN cours c ON a.id_cours = c.id_cours
+    JOIN matiere m ON c.id_matiere = m.id_matiere
+    JOIN groupe g ON c.id_groupe = g.id_groupe
+    LEFT JOIN eappel ea ON a.id_appel = ea.id_appel
+    LEFT JOIN etudiants e ON ea.id_etudiant = e.id_etudiant
+    WHERE c.id_enseignant = $1 AND a.statut = 'valide'
+    GROUP BY a.id_appel, a.id_cours, a.date_appel, a.statut, 
+             m.nom_cours, g.nom_groupe, c.date_cours, 
+             c.heure_debut, c.heure_fin, c.id_salle
+    ORDER BY c.date_cours DESC, c.heure_debut DESC;
+  `;
+
+  const result = await pool.query(query, [id]);
+  return result.rows;
+};
