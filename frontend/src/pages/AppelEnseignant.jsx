@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useNavigationHistory } from "../hooks/useNavigationHistory";
 import { getEtudiantsByCours, createAppel } from "../services/etudiantsService";
+import BackButton from "../components/BackButton";
 
 
 function AppelEnseignant() {
   const { id } = useParams();
   const navigate = useNavigate();
+  useNavigationHistory();
 
   const [etudiants, setEtudiants] = useState([]);
   const [recherche, setRecherche] = useState("");
@@ -182,17 +185,9 @@ const normalizePresence = (p) => {
 
   return (
     <div className="max-w-4xl mx-auto mt-10 px-4">
-
-      {/* Bouton retour modernisé */}
-      <button
-        onClick={() => navigate("/enseignant")}
-        className="mb-6 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg shadow hover:bg-gray-200 transition"
-      >
-        ← Retour à l'accueil
-      </button>
-
-
-    
+      <div className="mb-6">
+        <BackButton />
+      </div>
       {/* Message success */}
       {message && (
         <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-lg shadow">

@@ -1,8 +1,11 @@
 import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigationHistory } from "../hooks/useNavigationHistory";
+import BackButton from "../components/BackButton";
 
 function AppelReview() {
 const location = useLocation();
 const navigate = useNavigate();
+useNavigationHistory();
 
 // On récupère l’objet envoyé depuis TeacherHome
 const appel = location.state?.appel;
@@ -21,13 +24,9 @@ const absents = appel.etudiants.filter(e => e.presence === "absent");
 
 return (
 <div className="max-w-7xl mx-auto p-6">
-
-<button
-onClick={() => navigate("/enseignant")}
-className="mb-6 px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition"
->
-← Retour
-</button>
+  <div className="mb-6">
+    <BackButton homeOnly={true} />
+  </div>
 
 <h1 className="text-3xl font-bold text-center mb-10">
 Récapitulatif de l'appel (lecture seule)

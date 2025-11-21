@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { getCoursWithAppelByEnseignant } from "../services/enseignantService";
 import { useNavigate } from "react-router-dom";
+import { useNavigationHistory } from "../hooks/useNavigationHistory";
 
 function TeacherHome() {
   const [cours, setCours] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const navigate = useNavigate();
+  useNavigationHistory();
 
   const user = JSON.parse(localStorage.getItem("user"));
   const idEnseignant = user?.id_utilisateur;
@@ -120,7 +122,7 @@ function TeacherHome() {
                   }
                 );
 
-                const data = await res.json();
+      const data = await res.json();
 
                 if (!res.ok) {
                   alert("Erreur lors du chargement du récapitulatif");
