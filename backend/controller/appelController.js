@@ -142,8 +142,28 @@ async function handleValiderAppel(req, res, next) {
   }
 }
 
+
+
+
+
+
+
+
+async function autoValidateNow(req, res) {
+  try {
+    const result = await autoValiderAppels();
+    res.json({ message: "Auto-validation exécutée", appels_validés: result });
+  } catch (err) {
+    res.status(500).json({ error: "Erreur auto-validation" });
+  }
+}
+
+
+
+
 module.exports = {
   handleEnregistrerAppel,
   handleRecapAppel,
   handleValiderAppel,
+  autoValidateNow,
 };
