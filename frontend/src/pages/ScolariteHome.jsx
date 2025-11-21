@@ -193,7 +193,7 @@ function ScolariteHome() {
                       )}
                       <div>
                         <p className="font-semibold">{etudiant.prenom} {etudiant.nom}</p>
-                        <p className="text-sm text-gray-600">{etudiant.nom_groupe}</p>
+                        <p className="text-sm text-gray-600">{etudiant.groupes || 'Aucun groupe'}</p>
                         <p className="text-xs text-red-600">{etudiant.nb_absences_total} absences</p>
                       </div>
                     </div>
