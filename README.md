@@ -1,88 +1,101 @@
-# Gestion des présences – Promotion 2025
+ # Gestion des présences – Promotion 2025
 
-Application full-stack (Express + PostgreSQL + Vite/React) permettant aux enseignants et au service scolarité de suivre les appels et les absences.
+ Application full‑stack (Express + PostgreSQL + Vite/React) pour la gestion des appels et des absences.
 
-## Prérequis
+ **Résumé rapide :** backend Express (Node.js), base PostgreSQL, frontend React (Vite + Tailwind).
 
-- Node.js >= 18
-- npm >= 9
-- PostgreSQL 14+
-- Git
+ **URL par défaut en dev**
+ - API : `http://localhost:3000`
+ - Frontend : `http://localhost:5173`
 
-## Installation rapide
 
-1. **Cloner le dépôt**
-   ```bash
-   git clone <url-du-depot>
-   cd 11
-   ```
-2. **Configurer les variables d'environnement**
-   - Copier `example.env` vers `.env` à la racine ou dans `backend/.env`
-   - Copier la section `VITE_API_URL` dans `frontend/.env`
-3. **Installer les dépendances**
-   ```bash
-   cd backend && npm install
-   cd ../frontend && npm install
-   ```
-4. **Lancer les serveurs**
-   ```bash
-   # Backend
-   cd backend
-   npm run dev
+ **Fonctionnalités principales**
+ - Prise d'appel par les enseignants (Présent / Retard / Absent)
+ - Enregistrement temporaire et validation définitive d'un appel
+ - Récapitulatif (nombre présents / absents / retards)
+ - Consultation et correction côté scolarité (sur appels validés)
 
-   # Frontend (dans un second terminal)
-   cd frontend
-   npm run dev
-   ```
-5. **Accéder aux applications**
-   - API : `http://localhost:5000`
-   - Swagger : `http://localhost:5000/api-docs`
-   - Frontend : `http://localhost:5173`
+ **Structure du dépôt**
+ - `backend/` : API Express, modèles, controllers, routes et scripts de seed
+ - `frontend/` : application React (Vite) + composants
+ - `documentation/` : Swagger et diagrammes
+ - `example.env` : modèle de configuration
 
-## Variables d'environnement
+ ## Prérequis
+ - Node.js >= 18
+ - npm >= 9
+ - PostgreSQL 12+
 
-Le fichier `example.env` contient l'ensemble des variables nécessaires :
+ ## Installation et exécution (PowerShell)
 
-| Variable | Description |
-| --- | --- |
-| `PORT` | Port HTTP du backend |
-| `JWT_SECRET`, `JWT_EXPIRES_IN` | Paramètres JWT |
-| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL` | Connexion PostgreSQL |
-| `EMAIL_FROM`, `EMAIL_PASSWORD` | Identifiants SMTP (Gmail conseillé) |
-| `FRONTEND_URL` | URL publique du frontend (utilisée dans les emails) |
-| `VITE_API_URL` | URL de l'API côté frontend |
+ 1) Cloner le dépôt
 
-> Astuce : renommer `example.env` en `.env` et ajuster les valeurs propres à votre environnement avant de lancer le backend.
+ ```powershell
+ git clone <url-du-depot>
+ Set-Location -Path '11'
+ ```
 
-## Scripts utiles
+ 2) Configurer les variables d'environnement
+ - Copier `example.env` → `backend/.env` (ou renommer `example.env` en `.env` à la racine). Vérifier les valeurs DB (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`).
+ - Dans `frontend`, créer `.env` avec :
 
-### Backend (`/backend`)
-- `npm run dev` : démarre l'API avec nodemon
-- `npm start` : démarre l'API en production
+ ```text
+ VITE_API_URL=http://localhost:3000/api
+ ```
 
-### Frontend (`/frontend`)
-- `npm run dev` : démarre Vite en mode développement
-- `npm run build` : build de production
-- `npm run preview` : aperçu du build
+ 3) Installer les dépendances
 
-## Architecture rapide
+ ```powershell
+ # Backend
+ Set-Location -Path '.\backend'
+ npm install
 
-```
-11/
-├── backend/      # API Express, routes REST, Swagger
-├── frontend/     # SPA React (Vite, Tailwind)
-├── documentation # Swagger, diagrammes UML
-└── example.env   # Modèle de configuration
-```
+ # Frontend (nouveau terminal)
+ Set-Location -Path '..\frontend'
+ npm install
+ ```
 
-## Tests & sécurité
+ 4) Initialiser la base de données (seeds & normalisation)
 
-- Les endpoints sensibles sont protégés par JWT (header `Authorization: Bearer <token>`).
-- Pensez à régénérer `JWT_SECRET` avant un déploiement client.
-- Postgres doit être accessible depuis le backend (local ou hébergé).
 
-## Support
 
-- Swagger (`/api-docs`) pour explorer l'API
-- Dossier `documentation/` pour les diagrammes et descriptions métier
-- Contacter l'équipe TSE pour toute question supplémentaire
+ 5) Lancer les serveurs
+
+ ```powershell
+ # Backend (dans backend)
+ npm run dev
+
+ # Frontend (dans frontend)
+ npm run dev
+ ```
+
+
+ ## Endpoints importants
+ - `GET /api/enseignants/:id/cours-appels` : tous les cours d'un enseignant avec `id_appel` et `appel_statut`
+ - `GET /api/appel/byCours/:idCours` : récupère (ou crée) l'appel pour un cours
+ - `POST /api/appel/:idAppel/enregistrer` : enregistrer (temporaire) les présences
+ - `POST /api/appel/:idAppel/valider` : valider définitivement l'appel
+ - `GET /api/scolarite/appel/:idAppel` : scolarité lit les détails d'un appel (uniquement si `statut = 'valide'`)
+ - Swagger UI : `http://localhost:3000/api-docs` (si activé)
+
+ ## Auth & rôles
+ - L'API utilise JWT. Ajouter `Authorization: Bearer <token>` pour les endpoints protégés.
+ - Rôles : `enseignant`, `scolarite`. Les routes sensibles sont protégées par `verifierToken` et `verifierRole*`.
+
+ ## Dépannage rapide
+ - 403 sur `/api/scolarite/*` : vous êtes connecté avec un compte enseignant ; utilisez le compte `scolarite` ou un token scolarité.
+ - `id_invalide` ou `Cours non trouvé` : vérifiez que les `cours` existent en base ou lancez les scripts de seed.
+ - Récapitulatif 0/0/0 : vérifier que la table `e_appel` contient bien des lignes liées à `id_appel` (exécutez `SELECT * FROM e_appel WHERE id_appel = <id>;`).
+
+ ## Tests manuels recommandés
+ 1. Lancer les seeds pour créer `test1234` et `scolarite`.
+ 2. Se connecter en `test1234` (enseignant) → ouvrir `http://localhost:5173/enseignant` : vérifier que les cours sont listés et regroupés par statut d'appel.
+ 3. Faire un appel, enregistrer et valider ; vérifier les counts (présents/absents/retards) dans le récapitulatif.
+ 4. Se connecter en `scolarite` → vérifier que l'appel validé est visible et que les absences apparaissent.
+
+ ## Contribuer
+ - Respecter la structure controllers/models/routes.
+ - Ajouter tests unitaires/integration si possible.
+
+ ---
+ © Projet TSE — documentation centrale
