@@ -91,7 +91,13 @@ app.listen(PORT, () => {
 
 app.listen(PORT, () => {
   console.info(`Serveur démarré sur http://localhost:${PORT}`);
-  autoValiderAppels(); // <----------- IMPORTANT
+  autoValiderAppels(); 
+
+  // 🔁 Exécuter l'auto-validation toutes les 30 secondes
+setInterval(() => {
+  console.log("⏳ Vérification automatique des appels expirés...");
+  autoValiderAppels();
+}, 10000); // 30000 ms = 30 secondes
 });
 
 
