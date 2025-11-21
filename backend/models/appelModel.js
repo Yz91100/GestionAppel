@@ -153,6 +153,55 @@ async function getOrCreateIdAppelByCours(idCours) {
   return rows[0].id_appel;
 }
 
+
+
+
+//Valider l'appel apres expiration (heure fin + 30min)
+
+async function autoValiderAppels() {
+  try {
+    // 1) Chercher tous les appels à valider
+    const { rows: appels } = await query(`
+      SELECT a.id_appel
+      FROM appel a
+      JOIN cours c ON a.id_cours = c.id_cours
+      WHERE a.statut = 'en_cours'
+      AND (
+        c.date_cours::date + c.heure_fin::time
+      ) < (NOW() - INTERVAL '30 minutes')
+    `);
+
+    if (appels.length === 0) {
+      console.log("Aucun appel à auto-valider");
+      return;
+    }
+
+    console.log("Appels expirés :", appels.map(a => a.id_appel));
+
+    // 2) Pour chaque appel : valider + mettre présence = present si NULL
+    for (const appel of appels) {
+      await query(`
+        UPDATE appel
+        SET statut = 'valide'
+        WHERE id_appel = $1
+      `, [appel.id_appel]);
+
+      await query(`
+        UPDATE eappel
+        SET presence = 'present'
+        WHERE id_appel = $1
+        AND presence IS NULL
+      `, [appel.id_appel]);
+    }
+
+    console.log("✔ Auto-validation terminée !");
+  } catch (err) {
+    console.error("❌ Erreur auto-validation:", err.message);
+  }
+}
+
+
+
 // ===================================================================
 // EXPORT
 // ===================================================================
@@ -163,5 +212,6 @@ module.exports = {
 	setStatut,
 	getAppelWithCours,
 	getIdAppelByCours,
+  autoValiderAppels,
 	getOrCreateIdAppelByCours
 };

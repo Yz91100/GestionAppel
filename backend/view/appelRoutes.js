@@ -5,7 +5,8 @@ const { getIdAppelByCours, getOrCreateIdAppelByCours, getAppelDetails } = requir
 const {
   handleRecapAppel,
   handleEnregistrerAppel,
-  handleValiderAppel
+  handleValiderAppel,
+  autoValidateNow,
 } = require("../controller/appelController");
 
 const {
@@ -182,6 +183,10 @@ router.get("/:idAppel/recap", handleRecapAppel);
  *         description: Appel validé
  */
 router.post("/:idAppel/valider", handleValiderAppel);
+
+
+
+router.get("/auto-validate", autoValidateNow);
 
 
 module.exports = router;
