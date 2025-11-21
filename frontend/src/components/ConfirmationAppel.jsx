@@ -7,7 +7,7 @@ export default function ConfirmationAppel() {
 
   // Quand on clique sur CONFIRMER
   function confirmerValidation() {
-    fetch(`http://localhost:5000/api/appel/${idAppel}/valider`, {
+    fetch(`http://localhost:3000/api/appel/${idAppel}/valider`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

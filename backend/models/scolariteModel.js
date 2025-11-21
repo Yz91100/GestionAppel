@@ -38,9 +38,9 @@ async function getAbsencesWeek(dateDebut, dateFin, idGroupe = null, idEtudiant =
       e.id_etudiant,
       e.nom,
       e.prenom,
-      m.nom_cours,  -- ✅ Corrigé
+      m.nom_cours,
       c.date_cours,
-      CONCAT(c.heure_debut, ' - ', c.heure_fin) as creneau,  -- ✅ Corrigé
+      CONCAT(TO_CHAR(c.heure_debut, 'HH24:MI'), ' - ', TO_CHAR(c.heure_fin, 'HH24:MI')) as creneau,
       g.nom_groupe
     FROM eappel ea
     JOIN etudiants e ON ea.id_etudiant = e.id_etudiant
@@ -119,7 +119,6 @@ async function getAbsencesFiltered(filters = {}) {
       c.date_cours,
       TO_CHAR(c.heure_debut, 'HH24:MI') AS heure_debut,
       TO_CHAR(c.heure_fin, 'HH24:MI') AS heure_fin,
-      CONCAT(TO_CHAR(c.heure_debut, 'HH24:MI'), ' - ', TO_CHAR(c.heure_fin, 'HH24:MI')) as creneau,
       g.nom_groupe,
       u.nom as enseignant_nom,
       u.prenom as enseignant_prenom,
@@ -221,7 +220,7 @@ async function getAppelDetails(idAppel) {
     LEFT JOIN eappel ea ON a.id_appel = ea.id_appel
     LEFT JOIN etudiants e ON ea.id_etudiant = e.id_etudiant
     WHERE a.id_appel = $1
-    GROUP BY a.id_appel, c.id_cours, m.nom_cours, c.date_cours, heure_debut
+    GROUP BY a.id_appel, c.id_cours, m.nom_cours, c.date_cours, c.heure_debut, c.heure_fin
   `;
   const { rows } = await query(sql, [idAppel]);
   return rows[0];

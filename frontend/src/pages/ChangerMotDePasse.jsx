@@ -4,7 +4,7 @@ import axios from "axios";
 import { useNavigationHistory } from '../hooks/useNavigationHistory';
 import BackButton from '../components/BackButton';
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
 
 export default function ChangerMotDePasse() {
   const navigate = useNavigate();
@@ -100,7 +100,7 @@ export default function ChangerMotDePasse() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 px-4">
       <div className="w-full max-w-md">
         <div className="mb-6">
-          <BackButton className="w-full justify-center" fallbackPath={fallbackPath} />
+          <BackButton className="w-full justify-center" homeOnly={true} />
         </div>
         <div className="bg-white rounded-2xl shadow-xl p-8 space-y-6">
 

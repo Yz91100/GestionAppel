@@ -124,7 +124,7 @@ function UserManagement() {
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto">
         <div className="mb-6">
-          <BackButton />
+          <BackButton homeOnly={true} />
         </div>
         {/* Header */}
         <div className="mb-8">

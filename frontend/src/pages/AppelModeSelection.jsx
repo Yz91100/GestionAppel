@@ -10,7 +10,7 @@ function AppelModeSelection() {
   return (
     <div className="max-w-3xl mx-auto mt-16 px-4">
       <div className="mb-6">
-        <BackButton />
+        <BackButton homeOnly={true} />
       </div>
       <h1 className="text-3xl font-bold text-center mb-10">
         Choisir le mode d'appel — Cours {id}

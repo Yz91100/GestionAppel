@@ -39,7 +39,7 @@ const normalizePresence = (p) => {
     const token = localStorage.getItem("token");
 
     // 🔹 1) Récupérer idAppel depuis idCours
-    const idAppelRes = await fetch(`http://localhost:5000/api/appel/byCours/${id}`, {
+    const idAppelRes = await fetch(`http://localhost:3000/api/appel/byCours/${id}`, {
       headers: { Authorization: "Bearer " + token }
     });
 
@@ -57,7 +57,7 @@ const normalizePresence = (p) => {
       setAppelStatut(idAppelData.data.statut || null);
     } else {
       // 🔹 2) Récupérer les présences enregistrées
-      const appelRes = await fetch(`http://localhost:5000/api/appel/${idAppelData.id_appel}`, {
+      const appelRes = await fetch(`http://localhost:3000/api/appel/${idAppelData.id_appel}`, {
         headers: { Authorization: "Bearer " + token }
       });
 
@@ -98,7 +98,7 @@ const normalizePresence = (p) => {
     }
     const token = localStorage.getItem("token");
 
-    const res = await fetch(`http://localhost:5000/api/appel/${idAppel}/enregistrer`, {
+    const res = await fetch(`http://localhost:3000/api/appel/${idAppel}/enregistrer`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

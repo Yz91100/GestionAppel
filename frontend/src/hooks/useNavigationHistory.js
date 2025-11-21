@@ -1,10 +1,5 @@
-import { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 
-/**
- * Hook personnalisé pour gérer la navigation
- * Initialise simplement React Router qui gère automatiquement l'historique
- */
 export const useNavigationHistory = () => {
   const navigate = useNavigate();
   const location = useLocation();

@@ -34,7 +34,7 @@ export default function RecapAppel() {
         presence: e.presence
       }));
 
-      const res = await fetch(`http://localhost:5000/api/appel/${idAppel}/valider`, {
+      const res = await fetch(`http://localhost:3000/api/appel/${idAppel}/valider`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

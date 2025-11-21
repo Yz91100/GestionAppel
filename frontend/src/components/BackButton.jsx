@@ -1,38 +1,80 @@
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
 
-/**
- * Composant BackButton réutilisable
- * Affiche un bouton "← Retour" qui navigue vers la page précédente
- */
-export default function BackButton({ className = '', fallbackPath = null }) {
+export default function BackButton({ className = '', homeOnly = false }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const handleClick = () => {
-    // Si on a un fallback fourni, vérifier d'abord s'il y a de l'historique
-    // Si oui, utiliser navigate(-1), sinon utiliser le fallback
-    if (window.history.length > 1) {
-      navigate(-1);
-    } else if (fallbackPath) {
-      navigate(fallbackPath);
-    } else {
-      // Dernier recours : aller à la page d'accueil selon le rôle
-      const user = JSON.parse(localStorage.getItem('user') || 'null');
-      if (user?.role === 'enseignant') {
-        navigate('/enseignant');
-      } else if (user?.role === 'scolarite') {
-        navigate('/scolarite');
+  // Tracker l'historique dans sessionStorage
+  useEffect(() => {
+    const history = JSON.parse(sessionStorage.getItem('navigationHistory') || '[]');
+    
+    // Si on n'a pas d'historique ou le dernier n'est pas le chemin actuel, on l'ajoute
+    if (history.length === 0 || history[history.length - 1] !== location.pathname) {
+      history.push(location.pathname);
+      sessionStorage.setItem('navigationHistory', JSON.stringify(history));
+    }
+  }, [location.pathname]);
+
+  const handleBackClick = () => {
+    // Si homeOnly = true, toujours rediriger à l'accueil (comme le logo TSE)
+    if (homeOnly) {
+      const user = localStorage.getItem('user');
+      if (user) {
+        try {
+          const userData = JSON.parse(user);
+          if (userData.role === 'scolarite') {
+            navigate('/scolarite');
+          } else if (userData.role === 'enseignant') {
+            navigate('/enseignant');
+          } else {
+            navigate('/');
+          }
+        } catch {
+          navigate('/');
+        }
       } else {
-        navigate('/login');
+        navigate('/');
+      }
+      return;
+    }
+
+    // Sinon, utiliser l'historique tracké
+    const history = JSON.parse(sessionStorage.getItem('navigationHistory') || '[]');
+    
+    if (history.length > 1) {
+      // Retirer la page actuelle et aller à la précédente
+      history.pop();
+      const previousPath = history[history.length - 1];
+      sessionStorage.setItem('navigationHistory', JSON.stringify(history));
+      navigate(previousPath);
+    } else {
+      // Pas d'historique, rediriger à l'accueil
+      const user = localStorage.getItem('user');
+      if (user) {
+        try {
+          const userData = JSON.parse(user);
+          if (userData.role === 'scolarite') {
+            navigate('/scolarite');
+          } else if (userData.role === 'enseignant') {
+            navigate('/enseignant');
+          } else {
+            navigate('/');
+          }
+        } catch {
+          navigate('/');
+        }
+      } else {
+        navigate('/');
       }
     }
   };
 
   return (
     <button
-      onClick={handleClick}
+      onClick={handleBackClick}
       className={`px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition flex items-center gap-2 ${className}`}
-      title="Retour à la page précédente"
+      title="Retour"
     >
       <span>←</span>
       <span>Retour</span>
