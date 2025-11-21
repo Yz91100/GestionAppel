@@ -177,14 +177,14 @@ async function searchEtudiants(searchTerm) {
       e.nom,
       e.prenom,
       e.photo,
-      g.nom_groupe,
-      COUNT(CASE WHEN ea.presence = 'absent' THEN 1 END) as nb_absences_total
+      STRING_AGG(DISTINCT g.nom_groupe, ', ' ORDER BY g.nom_groupe) as groupes,
+      COUNT(DISTINCT CASE WHEN ea.presence = 'absent' THEN ea.id_eappel END) as nb_absences_total
     FROM etudiants e
     LEFT JOIN e_groupe eg ON e.id_etudiant = eg.id_etudiant
     LEFT JOIN groupe g ON eg.id_groupe = g.id_groupe
     LEFT JOIN eappel ea ON e.id_etudiant = ea.id_etudiant
     WHERE LOWER(e.nom) LIKE LOWER($1) OR LOWER(e.prenom) LIKE LOWER($1)
-    GROUP BY e.id_etudiant, e.nom, e.prenom, e.photo, g.nom_groupe
+    GROUP BY e.id_etudiant, e.nom, e.prenom, e.photo
     ORDER BY e.nom, e.prenom
   `;
   const { rows } = await query(sql, [`%${searchTerm}%`]);
