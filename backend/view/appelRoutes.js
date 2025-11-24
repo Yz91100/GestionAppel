@@ -184,5 +184,4 @@ router.get("/:idAppel/recap", handleRecapAppel);
 router.post("/:idAppel/valider", handleValiderAppel);
 
 
-
 module.exports = router;
