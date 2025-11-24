@@ -1,32 +1,12 @@
 import axios from 'axios';
 
-const rawApiUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:3000/api';
 
-if (!rawApiUrl) {
-  throw new Error('La variable VITE_API_URL doit être définie dans le fichier .env');
-}
-
-export const API_URL = rawApiUrl;
-export const API_BASE_URL = API_URL.endsWith('/api') ? API_URL.slice(0, -4) : API_URL;
-
-export const buildAuthHeaders = () => {
-  const token = localStorage.getItem('token');
-  return token ? { Authorization: `Bearer ${token}` } : {};
-};
-
+// instance partagée : utilise API_BASE + chemin des endpoints (ex: /auth/change-password)
 const api = axios.create({
-  baseURL: API_URL,
-  headers: { 'Content-Type': 'application/json' },
-});
-
-api.interceptors.request.use((config) => {
-  if (!config.headers.Authorization) {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-  }
-  return config;
+    baseURL: API_BASE,
+    withCredentials: true, // si vous utilisez des cookies/session
+    headers: { 'Content-Type': 'application/json' }
 });
 
 export default api;

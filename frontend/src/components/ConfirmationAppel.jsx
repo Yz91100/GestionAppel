@@ -1,5 +1,4 @@
 import { useNavigate, useParams } from "react-router-dom";
-import { API_URL } from "../services/api";
 
 export default function ConfirmationAppel() {
   const { idAppel } = useParams();
@@ -8,7 +7,7 @@ export default function ConfirmationAppel() {
 
   // Quand on clique sur CONFIRMER
   function confirmerValidation() {
-    fetch(`${API_URL}/appel/${idAppel}/valider`, {
+    fetch(`http://localhost:3000/api/appel/${idAppel}/valider`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
