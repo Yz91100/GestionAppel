@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useNavigationHistory } from "../hooks/useNavigationHistory";
 import { getEtudiantsByCours, createAppel } from "../services/etudiantsService";
-import { API_URL } from "../services/api";
 import BackButton from "../components/BackButton";
 
 
@@ -40,7 +39,7 @@ const normalizePresence = (p) => {
     const token = localStorage.getItem("token");
 
     // 🔹 1) Récupérer idAppel depuis idCours
-    const idAppelRes = await fetch(`${API_URL}/appel/byCours/${id}`, {
+    const idAppelRes = await fetch(`http://localhost:3000/api/appel/byCours/${id}`, {
       headers: { Authorization: "Bearer " + token }
     });
 
@@ -58,7 +57,7 @@ const normalizePresence = (p) => {
       setAppelStatut(idAppelData.data.statut || null);
     } else {
       // 🔹 2) Récupérer les présences enregistrées
-      const appelRes = await fetch(`${API_URL}/appel/${idAppelData.id_appel}`, {
+      const appelRes = await fetch(`http://localhost:3000/api/appel/${idAppelData.id_appel}`, {
         headers: { Authorization: "Bearer " + token }
       });
 
@@ -99,7 +98,7 @@ const normalizePresence = (p) => {
     }
     const token = localStorage.getItem("token");
 
-    const res = await fetch(`${API_URL}/appel/${idAppel}/enregistrer`, {
+    const res = await fetch(`http://localhost:3000/api/appel/${idAppel}/enregistrer`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

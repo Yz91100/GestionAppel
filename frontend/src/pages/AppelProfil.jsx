@@ -2,23 +2,6 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useNavigationHistory } from "../hooks/useNavigationHistory";
 import BackButton from "../components/BackButton";
-import { API_URL, API_BASE_URL, buildAuthHeaders } from "../services/api";
-
-const normalizePresence = (value) => {
-  if (!value) return "none";
-  if (["present", "retard", "absent", "none"].includes(value)) return value;
-  if (value === "P") return "present";
-  if (value === "R") return "retard";
-  if (value === "A") return "absent";
-  return value;
-};
-
-const resolvePhotoUrl = (photoPath) => {
-  if (!photoPath) return null;
-  if (photoPath.startsWith("http")) return photoPath;
-  if (photoPath.startsWith("/")) return `${API_BASE_URL}${photoPath}`;
-  return `${API_BASE_URL}/uploads/etudiants/${photoPath}`;
-};
 
 function AppelProfil() {
   const { id } = useParams(); // id_cours
@@ -29,36 +12,20 @@ function AppelProfil() {
   const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
-  const [idAppel, setIdAppel] = useState(null);
-  const [appelStatut, setAppelStatut] = useState(null);
 
   useEffect(() => {
     async function load() {
       setLoading(true);
-      try {
-        const headers = buildAuthHeaders();
-        const res = await fetch(`${API_URL}/appel/byCours/${id}`, { headers });
-        const json = await res.json();
 
-        setIdAppel(json?.id_appel ?? null);
-        setAppelStatut(json?.data?.statut ?? null);
+      // 📹 Étudiants d'exemple (TA VERSION)
+      setEtudiants([
+        { id_etudiant: 1, nom: "Snow", prenom: "Jon", presence: "none" },
+        { id_etudiant: 2, nom: "Stark", prenom: "Arya", presence: "none" },
+        { id_etudiant: 3, nom: "Stark", prenom: "Sansa", presence: "none" },
+        { id_etudiant: 4, nom: "Lannister", prenom: "Tyrion", presence: "none" },
+      ]);
 
-        const list = Array.isArray(json?.data?.etudiants) ? json.data.etudiants : [];
-        const normalized = list.map((e) => ({
-          id_etudiant: e.id_etudiant,
-          nom: e.nom,
-          prenom: e.prenom,
-          presence: normalizePresence(e.presence),
-          photo: e.photo || e.photo_path || null,
-        }));
-
-        setEtudiants(normalized);
-      } catch (err) {
-        console.error('Erreur chargement étudiants:', err);
-        setEtudiants([]);
-      } finally {
-        setLoading(false);
-      }
+      setLoading(false);
     }
 
     load();
@@ -73,20 +40,10 @@ function AppelProfil() {
   }
 
   async function handleSave() {
-    if (!idAppel) {
-      setMessage("❌ Impossible d'enregistrer : appel inconnu.");
-      setTimeout(() => setMessage(""), 3000);
-      return;
-    }
-    if (appelStatut === "valide") {
-      setMessage("❌ Appel déjà validé.");
-      setTimeout(() => setMessage(""), 3000);
-      return;
-    }
     try {
       const token = localStorage.getItem("token");
 
-      const res = await fetch(`${API_URL}/appel/${idAppel}/enregistrer`, {
+      const res = await fetch(`http://localhost:3000/api/appel/${id}/enregistrer`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -95,7 +52,7 @@ function AppelProfil() {
         body: JSON.stringify({
           presences: etudiants.map((e) => ({
             id_etudiant: e.id_etudiant,
-            presence: e.presence === "none" ? "absent" : e.presence,
+            presence: e.presence,
           })),
         }),
       });
@@ -144,34 +101,8 @@ function AppelProfil() {
           ←
         </button>
 
-        <div className="relative">
-          <div className="w-56 h-72 bg-gray-200 rounded-xl shadow-inner flex items-center justify-center overflow-hidden">
-            {current && current.photo ? (
-              <>
-                <img
-                  src={resolvePhotoUrl(current.photo)}
-                  alt={`${current.prenom} ${current.nom}`}
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    e.target.style.display = 'none';
-                    const fallback = e.target.nextElementSibling;
-                    if (fallback) fallback.style.display = 'flex';
-                  }}
-                />
-                <div className="w-full h-full flex items-center justify-center bg-gray-100" style={{ display: 'none' }}>
-                  <span className="text-3xl font-semibold text-gray-600">
-                    {current.prenom?.[0] || ""}{current.nom?.[0] || ""}
-                  </span>
-                </div>
-              </>
-            ) : (
-              <div className="w-full h-full flex items-center justify-center bg-gray-100">
-                <span className="text-3xl font-semibold text-gray-600">
-                  {current?.prenom?.[0] || ""}{current?.nom?.[0] || ""}
-                </span>
-              </div>
-            )}
-          </div>
+        <div className="w-56 h-72 bg-gray-200 rounded-xl shadow-inner flex items-center justify-center overflow-hidden">
+          <span className="text-gray-500">Photo indisponible</span>
         </div>
 
         <button
@@ -224,25 +155,14 @@ function AppelProfil() {
 
       <button
         onClick={handleSave}
-        disabled={!idAppel || appelStatut === "valide"}
-        className="w-full py-3 bg-black text-white rounded-xl hover:bg-gray-900 transition disabled:opacity-50"
+        className="w-full py-3 bg-black text-white rounded-xl hover:bg-gray-900 transition"
       >
         Enregistrer l'appel
       </button>
 
       <button
-        onClick={() => {
-          if (!idAppel) return;
-          const etudiantsNormalises = etudiants.map((e) => ({
-            ...e,
-            presence: e.presence === "none" ? "absent" : e.presence,
-          }));
-          navigate(`/enseignant/appel/${idAppel}/recap`, {
-            state: { etudiants: etudiantsNormalises },
-          });
-        }}
-        disabled={!idAppel}
-        className="mt-4 w-full py-3 bg-blue-600 text-white text-lg rounded-xl shadow hover:bg-blue-700 transition disabled:opacity-50"
+        onClick={() => navigate(`/enseignant/appel/${id}/recap`, { state: { etudiants } })}
+        className="mt-4 w-full py-3 bg-blue-600 text-white text-lg rounded-xl shadow hover:bg-blue-700 transition"
       >
         Valider l'appel
       </button>
