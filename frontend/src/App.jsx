@@ -9,7 +9,6 @@ import AppelProfil from "./pages/AppelProfil.jsx";
 import ScolariteHome from "./pages/ScolariteHome";
 import EtudiantDetails from "./pages/EtudiantDetails";
 import AppelEdit from "./pages/AppelEdit";
-import AbsencesFilter from "./components/AbsencesFilter";
 import UserManagement from "./components/UserManagement";
 import ForgotPassword from "./components/ForgotPassword";
 import ResetPassword from "./components/ResetPassword";
@@ -241,17 +240,6 @@ function App() {
           element={
             user?.role === "scolarite" ? (
               <ProtectedLayout component={AppelEdit} />
-            ) : (
-              <Navigate to="/login" />
-            )
-          }
-        />
-
-        <Route
-          path="/scolarite/absences-filter"
-          element={
-            user?.role === "scolarite" ? (
-              <ProtectedLayout component={AbsencesFilter} />
             ) : (
               <Navigate to="/login" />
             )

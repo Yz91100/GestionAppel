@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { logout } from '../services/authService';
+import { LogOut, Settings} from 'lucide-react';
 
 function Header({ user }) {
   const navigate = useNavigate();
@@ -51,7 +52,7 @@ function Header({ user }) {
                        text-white rounded-lg hover:from-blue-600 hover:to-blue-700 transition font-medium"
           >
             <span className="text-sm">
-              {user?.prenom} {user?.nom}
+              {user?.prenom} {user?.nom} 
             </span>
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -73,7 +74,7 @@ function Header({ user }) {
                 onClick={() => navigate('/changer-mot-de-passe')}
                 className="w-full text-left px-4 py-3 text-blue-600 hover:bg-blue-50 transition font-medium text-sm"
               >
-                Changer mon mot de passe
+                Changer mon mot de passe <Settings className="inline-block ml-1" />
               </button>
 
 
@@ -81,7 +82,7 @@ function Header({ user }) {
                 onClick={handleLogout}
                 className="w-full text-left px-4 py-3 text-red-600 hover:bg-red-50 transition font-medium text-sm"
               >
-                Déconnexion
+                Déconnexion <LogOut className="inline-block ml-1" />
               </button>
             </div>
           )}

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getCoursWithAppelByEnseignant } from "../services/enseignantService";
 import { useNavigate } from "react-router-dom";
 import { useNavigationHistory } from "../hooks/useNavigationHistory";
+import { History } from "lucide-react";
 
 function TeacherHome() {
   const [cours, setCours] = useState([]);
@@ -174,7 +175,7 @@ function TeacherHome() {
             onClick={() => navigate('/enseignant/historique')}
             className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow"
           >
-            📚 Historique des appels
+             Historique des appels <History className="inline-block ml-1"/>
           </button>
         </div>
 

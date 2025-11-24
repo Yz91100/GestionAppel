@@ -144,10 +144,12 @@ function AppelProfil() {
       const data = await res.json();
       if (!res.ok) {
         setMessage("❌ " + (data.error || "Erreur lors de l'enregistrement"));
+        setMessage("❌ " + (data.error || "Erreur lors de l'enregistrement"));
         setTimeout(() => setMessage(""), 3000);
         return;
       }
 
+      setMessage("✅ Appel enregistré avec succès !");
       setMessage("✅ Appel enregistré avec succès !");
       setTimeout(() => setMessage(""), 3000);
     } catch (error) {

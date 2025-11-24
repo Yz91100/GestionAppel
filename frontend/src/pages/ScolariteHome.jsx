@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Wrench, UsersRound } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useNavigationHistory } from '../hooks/useNavigationHistory';
 import BackButton from '../components/BackButton';
@@ -21,7 +22,8 @@ function ScolariteHome() {
     idEnseignant: '',
     idMatiere: '',
     dateDebut: '',
-    dateFin: ''
+    dateFin: '',
+    period: '' // Nouveau filtre par période
   });
 
   const [groupes, setGroupes] = useState([]);
@@ -91,7 +93,47 @@ function ScolariteHome() {
   };
 
   const handleFilterChange = (e) => {
-    setFilters({ ...filters, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    const newFilters = { ...filters, [name]: value };
+    
+    // Convertir la période en dates si nécessaire
+    if (name === 'period' && value) {
+      const now = new Date();
+      let dateDebut, dateFin;
+      
+      switch(value) {
+        case 'day':
+          dateDebut = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          dateFin = new Date(dateDebut.getTime() + 24 * 60 * 60 * 1000);
+          break;
+        case 'week':
+          const dayOfWeek = now.getDay();
+          dateDebut = new Date(now.getTime() - dayOfWeek * 24 * 60 * 60 * 1000);
+          dateFin = new Date(dateDebut.getTime() + 7 * 24 * 60 * 60 * 1000);
+          break;
+        case 'month':
+          dateDebut = new Date(now.getFullYear(), now.getMonth(), 1);
+          dateFin = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+          break;
+        case 'year':
+          dateDebut = new Date(now.getFullYear(), 0, 1);
+          dateFin = new Date(now.getFullYear() + 1, 0, 1);
+          break;
+        default:
+          dateDebut = null;
+          dateFin = null;
+      }
+      
+      if (dateDebut && dateFin) {
+        newFilters.dateDebut = dateDebut.toISOString().split('T')[0];
+        newFilters.dateFin = dateFin.toISOString().split('T')[0];
+      } else {
+        newFilters.dateDebut = '';
+        newFilters.dateFin = '';
+      }
+    }
+    
+    setFilters(newFilters);
   };
 
   const applyFilters = () => {
@@ -186,20 +228,32 @@ function ScolariteHome() {
             ))}
           </select>
 
-          <select
-            name="idMatiere"
-            value={filters.idMatiere}
-            onChange={handleFilterChange}
-            className="px-4 py-2 border rounded"
-          >
-            <option value="">Tous les cours</option>
-            {cours.map((c) => (
-              <option key={c.id_matiere} value={c.id_matiere}>
-                {c.nom_cours}
-              </option>
-            ))}
-          </select>
-        </div>
+                <select
+                  name="idMatiere"
+                  value={filters.idMatiere}
+                  onChange={handleFilterChange}
+                  className="px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">Tous les cours</option>
+                  {cours.map(c => (
+                    <option key={c.id_matiere} value={c.id_matiere}>
+                      {c.nom_cours}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  name="period"
+                  value={filters.period}
+                  onChange={handleFilterChange}
+                  className="px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">Par période</option>
+                  <option value="day">Aujourd'hui</option>
+                  <option value="week">Cette semaine</option>
+                  <option value="month">Ce mois</option>
+                  <option value="year">Cette année</option>
+                </select>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <div>
