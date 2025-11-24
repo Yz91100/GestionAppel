@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from 'react-router-dom';
 
 function HistoriqueDetails() {
   const location = useLocation();
@@ -29,51 +29,75 @@ function HistoriqueDetails() {
       {etudiant.photo ? (
         <img
           src={etudiant.photo}
-          alt={`${etudiant.prenom} ${etudiant.nom}`}
+          alt={`${etudiant.nom} ${etudiant.prenom}`}
           className="w-12 h-12 rounded-full object-cover"
         />
       ) : (
-        <div className="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center text-white font-bold">
-          {etudiant.prenom[0]}{etudiant.nom[0]}
+        <div className="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center">
+          <span className="text-gray-600 font-bold text-lg">
+            {etudiant.nom?.[0]}{etudiant.prenom?.[0]}
+          </span>
         </div>
       )}
-      <div>
-        <p className="font-semibold">{etudiant.prenom} {etudiant.nom}</p>
+      <div className="flex-1">
+        <p className="font-semibold text-gray-800">
+          {etudiant.nom} {etudiant.prenom}
+          {etudiant.presence === "retard" && etudiant.minutes_retard && (
+            <span className="text-blue-700 ml-2 font-bold">
+              ({etudiant.minutes_retard} min)
+            </span>
+          )}
+        </p>
       </div>
     </div>
   );
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="max-w-6xl mx-auto space-y-6">
         <button
-          onClick={() => navigate("/enseignant/historique")}
+          onClick={() => navigate(-1)}
           className="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition"
         >
-          ← Retour à l'historique
+          ← Retour
         </button>
 
         <div className="bg-white p-6 rounded-lg shadow">
-          <h1 className="text-3xl font-bold mb-4">Détails de l'appel (lecture seule)</h1>
+          <h1 className="text-2xl font-bold mb-4">{appel.nom_cours}</h1>
           <div className="space-y-2 text-gray-700">
-            <p><strong>Cours :</strong> {appel.nom_cours}</p>
-            <p><strong>Groupe :</strong> {appel.nom_groupe}</p>
-            <p><strong>Date :</strong> {new Date(appel.date_cours).toLocaleDateString('fr-FR')}</p>
-            <p><strong>Horaire :</strong> {appel.heure_debut} - {appel.heure_fin}</p>
-            <p><strong>Salle :</strong> {appel.id_salle}</p>
-            <p><strong>Validé le :</strong> {new Date(appel.date_appel).toLocaleDateString('fr-FR')} à {new Date(appel.date_appel).toLocaleTimeString('fr-FR')}</p>
+            <p><strong>Groupe:</strong> {appel.nom_groupe}</p>
+            <p><strong>Date:</strong> {new Date(appel.date_cours).toLocaleDateString('fr-FR')}</p>
+            <p><strong>Horaire:</strong> {appel.heure_debut} - {appel.heure_fin}</p>
+            <p><strong>Salle:</strong> {appel.id_salle}</p>
           </div>
         </div>
 
+        {/* Statistiques */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-green-100 p-4 rounded shadow">
+            <h3 className="font-bold text-green-800">Présents</h3>
+            <p className="text-3xl font-bold text-green-600">{presents.length}</p>
+          </div>
+          <div className="bg-blue-100 p-4 rounded shadow">
+            <h3 className="font-bold text-blue-800">Retards</h3>
+            <p className="text-3xl font-bold text-blue-600">{retards.length}</p>
+          </div>
+          <div className="bg-red-100 p-4 rounded shadow">
+            <h3 className="font-bold text-red-800">Absents</h3>
+            <p className="text-3xl font-bold text-red-600">{absents.length}</p>
+          </div>
+        </div>
+
+        {/* Colonnes avec fond transparent */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* PRÉSENTS */}
-          <div className="bg-white p-6 rounded-lg shadow">
-            <h2 className="text-xl font-bold text-green-600 mb-4">
-              ✓ Présents ({presents.length})
+          <div className="bg-green-50 bg-opacity-30 p-6 rounded-lg shadow border border-green-300">
+            <h2 className="text-xl font-bold text-green-800 mb-4 text-center border-b-2 border-green-400 pb-2">
+              ✅ Présents ({presents.length})
             </h2>
             <div className="space-y-3">
               {presents.length === 0 ? (
-                <p className="text-gray-500 text-center">Aucun</p>
+                <p className="text-gray-500 text-center italic">Aucun étudiant présent</p>
               ) : (
                 presents.map(renderEtudiant)
               )}
@@ -81,13 +105,13 @@ function HistoriqueDetails() {
           </div>
 
           {/* RETARDS */}
-          <div className="bg-white p-6 rounded-lg shadow">
-            <h2 className="text-xl font-bold text-orange-600 mb-4">
+          <div className="bg-blue-50 bg-opacity-30 p-6 rounded-lg shadow border border-blue-300">
+            <h2 className="text-xl font-bold text-blue-800 mb-4 text-center border-b-2 border-blue-400 pb-2">
               ⏰ Retards ({retards.length})
             </h2>
             <div className="space-y-3">
               {retards.length === 0 ? (
-                <p className="text-gray-500 text-center">Aucun</p>
+                <p className="text-gray-500 text-center italic">Aucun retard</p>
               ) : (
                 retards.map(renderEtudiant)
               )}
@@ -95,13 +119,13 @@ function HistoriqueDetails() {
           </div>
 
           {/* ABSENTS */}
-          <div className="bg-white p-6 rounded-lg shadow">
-            <h2 className="text-xl font-bold text-red-600 mb-4">
-              ✗ Absents ({absents.length})
+          <div className="bg-red-50 bg-opacity-30 p-6 rounded-lg shadow border border-red-300">
+            <h2 className="text-xl font-bold text-red-800 mb-4 text-center border-b-2 border-red-400 pb-2">
+              ❌ Absents ({absents.length})
             </h2>
             <div className="space-y-3">
               {absents.length === 0 ? (
-                <p className="text-gray-500 text-center">Aucun</p>
+                <p className="text-gray-500 text-center italic">Aucun absent</p>
               ) : (
                 absents.map(renderEtudiant)
               )}

@@ -82,62 +82,63 @@ function TeacherHome() {
 
   // Carte d'un cours
   const renderCoursCard = (course) => (
-    <div
-      key={course.id_cours}
-      className="p-4 bg-white rounded-xl shadow border flex justify-between items-center"
-    >
-      <div>
-        <h3 className="text-lg font-bold text-gray-800">{course.nom_cours}</h3>
+  <div
+    key={course.id_cours}
+    className="p-4 bg-white rounded-xl shadow border flex justify-between items-center"
+  >
+    <div>
+      <h3 className="text-lg font-bold text-gray-800">{course.nom_cours}</h3>
 
-        <p className="text-gray-600 mt-1">
-          ⏰ {course.heure_debut} → {course.heure_fin}
-        </p>
+      <p className="text-gray-600 mt-1">
+        ⏰ {course.heure_debut} → {course.heure_fin}
+      </p>
 
-        <p className="text-gray-600">
-          📅 {course.date_cours}
-        </p>
+      <p className="text-gray-600">
+        📅 {course.date_cours}
+      </p>
 
-        <p className="text-gray-600">
-          👥 Groupe : {course.nom_groupe}
-        </p>
+      <p className="text-gray-600">
+        👥 Groupe : {course.nom_groupe}
+      </p>
 
-        <p className="text-gray-600">
-          🏫 Salle : {course.id_salle ?? "Non spécifiée"}
-        </p>
-      </div>
+      <p className="text-gray-600">
+        🏫 Salle : {course.id_salle ?? "Non spécifiée"}
+      </p>
+    </div>
 
-      {/* 👉 BOUTON FAIRE L'APPEL SEULEMENT SI LE COURS EST AUJOURD'HUI */}
-      {course.date_cours === today && (
-        course.appel_statut === "valide" ? (
-          /* 👉 BOUTON SI APPEL VALIDÉ */
+    {/* 👉 BOUTON FAIRE L'APPEL SEULEMENT SI LE COURS EST AUJOURD'HUI */}
+    {course.date_cours === today && (
+      <>
+        {/* 👉 SI APPEL VALIDÉ => "Voir récapitulatif" */}
+        {course.appel_statut === "valide" ? (
           <button
             onClick={async () => {
               try {
                 const token = localStorage.getItem("token");
-
                 const res = await fetch(
-                  `http://localhost:3000/api/appel/${course.id_appel}/recap`,
+                  `http://localhost:3000/api/appel/${course.id_appel}`,
                   {
                     headers: { Authorization: `Bearer ${token}` }
                   }
                 );
 
-      const data = await res.json();
+                const data = await res.json();
 
                 if (!res.ok) {
                   alert("Erreur lors du chargement du récapitulatif");
                   return;
                 }
 
-                // 👉 On envoie l'appel COMPLET à AppelReview
-                navigate(`/enseignant/appel/${course.id_appel}/review`, {
+                // 👉 On envoie l'appel COMPLET à HistoriqueDetails (même interface)
+                navigate(`/enseignant/historique/details/${course.id_appel}`, {
                   state: { appel: data.data }
                 });
               } catch (err) {
+                console.error("Erreur:", err);
                 alert("Erreur serveur : impossible de charger le récapitulatif");
               }
             }}
-            className="ml-4 px-4 py-2 bg-blue-200 text-blue-600 rounded-lg cursor-not-allowed"
+            className="ml-4 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
           >
             Voir récapitulatif
           </button>
@@ -147,14 +148,15 @@ function TeacherHome() {
             onClick={() =>
               navigate(`/enseignant/appel/${course.id_cours}/mode`)
             }
-            className="ml-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            className="ml-4 px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
           >
             Faire l'appel
           </button>
-        )
-      )}
-    </div>
-  );
+        )}
+      </>
+    )}
+  </div>
+);
 
   if (loading)
     return <p className="text-center p-10">Chargement…</p>;
