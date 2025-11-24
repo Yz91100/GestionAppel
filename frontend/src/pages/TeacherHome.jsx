@@ -3,6 +3,7 @@ import { getCoursWithAppelByEnseignant } from "../services/enseignantService";
 import { useNavigate } from "react-router-dom";
 import { useNavigationHistory } from "../hooks/useNavigationHistory";
 import { History } from "lucide-react";
+import { API_URL } from "../services/api";
 
 function TeacherHome() {
   const [cours, setCours] = useState([]);
@@ -127,15 +128,9 @@ function TeacherHome() {
                 const token = localStorage.getItem("token");
 
                 const res = await fetch(
-                  `http://localhost:3000/api/appel/${course.id_appel}/recap`,
-                  { headers: { Authorization: `Bearer ${token}` } }
-                  );
-
-                  const data = await res.json();
-
-                  if (!res.ok) {
-                    alert("Erreur lors du chargement du récapitulatif");
-                    return;
+                  `${API_URL}/appel/${course.id_appel}/recap`,
+                  {
+                    headers: { Authorization: `Bearer ${token}` }
                   }
 
                   navigate(`/enseignant/appel/${course.id_appel}/review`, {

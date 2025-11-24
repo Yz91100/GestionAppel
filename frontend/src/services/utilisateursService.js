@@ -1,11 +1,7 @@
 import axios from 'axios';
+import { API_URL, buildAuthHeaders } from './api';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
-
-const getAuthHeader = () => {
-  const token = localStorage.getItem('token');
-  return { Authorization: `Bearer ${token}` };
-};
+const getAuthHeader = () => buildAuthHeaders();
 
 // Récupérer tous les utilisateurs
 export const getAllUtilisateurs = async () => {
