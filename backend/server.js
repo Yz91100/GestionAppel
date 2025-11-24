@@ -13,6 +13,7 @@ const scolariteRoutes = require('./view/scolariteRoutes');
 const etudiantsRoutes = require('./view/etudiantsRoutes');
 const appelRoutes = require('./view/appelRoutes');
 const enseignantRoutes = require('./view/enseignantRoutes');
+const { checkAppelsExpires } = require("./models/appelModel");
 
 console.log('🟢 loaded all route files');
 
@@ -94,24 +95,16 @@ app.listen(PORT, () => {
 
 
 
-const { query } = require('./middleware/connexion_db');
+app.listen(PORT, () => {
+  console.info(`Serveur démarré sur http://localhost:${PORT}`);
+  checkAppelsExpires(); 
 
-async function autoValiderAppels() {
-  try {
-    await query(`
-      UPDATE appel
-      SET statut = 'valide'
-      WHERE statut = 'en_cours'
-      AND id_cours IN (
-        SELECT id_cours
-        FROM cours
-        WHERE date_cours < NOW()::date
-      )
-    `);
-    console.log("✔ Appels expirés automatiquement validés");
-  } catch (err) {
-    console.error("❌ Erreur auto-validation appels:", err.message);
-  }
-}
+  // 🔁 Exécuter l'auto-validation toutes les 30 secondes
+setInterval(() => {
+  console.log("⏳ Vérification automatique des appels expirés...");
+  checkAppelsExpires();
+}, 10000); // 30000 ms = 30 secondes
+});
 
-autoValiderAppels();
+
+
