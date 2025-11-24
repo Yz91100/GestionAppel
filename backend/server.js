@@ -14,6 +14,9 @@ const etudiantsRoutes = require('./view/etudiantsRoutes');
 const appelRoutes = require('./view/appelRoutes');
 const enseignantRoutes = require('./view/enseignantRoutes');
 const { checkAppelsExpires } = require("./models/appelModel");
+const { verifierCoursProchesExpiration } = require("./controller/notificationController");
+
+
 
 console.log('🟢 loaded all route files');
 
@@ -33,7 +36,7 @@ if (usedEnvPath) {
 }
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 5000;
 
 // CORS
 app.use((req, res, next) => {
@@ -91,18 +94,15 @@ app.use((err, req, res, next) => {
   console.info(`Serveur démarré sur http://localhost:${PORT}`);
 });*/
 
-
-
-
-app.listen(PORT, () => {
-  console.info(`Serveur démarré sur http://localhost:${PORT}`);
-  checkAppelsExpires(); 
-
-  // 🔁 Exécuter l'auto-validation toutes les 30 secondes
-setInterval(() => {
-  console.log("⏳ Vérification automatique des appels expirés...");
+  // Expiration auto
   checkAppelsExpires();
-}, 10000); // 30000 ms = 30 secondes
+  setInterval(() => {
+    console.log("⏳ Vérification automatique des appels expirés...");
+    checkAppelsExpires();
+  }, 600000);
+
+  // Notification 20 min avant fin du cours
+  setInterval(verifierCoursProchesExpiration, 60000);
 });
 
 

@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
-import { API_URL } from '../services/api';
 
 function ResetPassword() {
   const [searchParams] = useSearchParams();
@@ -13,7 +12,7 @@ function ResetPassword() {
   const navigate = useNavigate();
 
   const token = searchParams.get('token');
-  const API_BASE = API_URL;
+  const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
   useEffect(() => {
     if (!token) {
@@ -44,7 +43,7 @@ function ResetPassword() {
     setLoading(true);
 
     try {
-      const res = await fetch(`${API_BASE}/reset-password`, {
+      const res = await fetch(`${API_BASE}/auth/reset-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token, password })
