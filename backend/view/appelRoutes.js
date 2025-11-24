@@ -6,7 +6,6 @@ const {
   handleRecapAppel,
   handleEnregistrerAppel,
   handleValiderAppel,
-  autoValidateNow,
 } = require("../controller/appelController");
 
 const {
@@ -186,7 +185,7 @@ router.post("/:idAppel/valider", handleValiderAppel);
 
 
 
-router.get("/auto-validate", autoValidateNow);
+
 
 
 module.exports = router;
