@@ -12,6 +12,10 @@ function AppelProfil() {
   const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [idAppel, setIdAppel] = useState(null);
+  const [appelStatut, setAppelStatut] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [validating, setValidating] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -39,37 +43,86 @@ function AppelProfil() {
     );
   }
 
+  const buildPresencesPayload = () =>
+    etudiants.map((e) => ({
+      id_etudiant: e.id_etudiant,
+      presence: normalizePresence(e.presence) === "none" ? "absent" : normalizePresence(e.presence),
+    }));
+
   async function handleSave() {
     try {
-      const token = localStorage.getItem("token");
-
-      const res = await fetch(`http://localhost:3000/api/appel/${id}/enregistrer`, {
+      setSaving(true);
+      const res = await fetch(`${API_URL}/appel/${idAppel}/enregistrer`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          ...buildAuthHeaders(),
         },
         body: JSON.stringify({
-          presences: etudiants.map((e) => ({
-            id_etudiant: e.id_etudiant,
-            presence: e.presence,
-          })),
+          presences: buildPresencesPayload(),
         }),
       });
 
       const data = await res.json();
 
       if (!res.ok) {
-        setMessage("❌ " + (data.error || "Erreur lors de l'enregistrement"));
-        setTimeout(() => setMessage(""), 3000);
-        return;
+        throw new Error(data.error || "Erreur lors de l'enregistrement");
       }
 
       setMessage("✅ Appel enregistré avec succès !");
       setTimeout(() => setMessage(""), 3000);
     } catch (err) {
-      setMessage("❌ Erreur serveur.");
+      setMessage(`❌ ${err.message || "Erreur serveur."}`);
       setTimeout(() => setMessage(""), 3000);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleValidate() {
+    if (!idAppel) {
+      setMessage("❌ Impossible de valider : appel inconnu.");
+      setTimeout(() => setMessage(""), 3000);
+      return;
+    }
+    if (appelStatut === "valide") {
+      setMessage("ℹ️ Appel déjà validé.");
+      setTimeout(() => setMessage(""), 3000);
+      return;
+    }
+    try {
+      setValidating(true);
+      const res = await fetch(`${API_URL}/appel/${idAppel}/valider`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...buildAuthHeaders(),
+        },
+        body: JSON.stringify({
+          presences: buildPresencesPayload(),
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Impossible de valider l'appel");
+      }
+
+      setAppelStatut("valide");
+      setMessage("🎉 Appel validé et envoyé à la scolarité.");
+      setTimeout(() => setMessage(""), 3500);
+      navigate(`/enseignant/appel/${idAppel}/recap`, {
+        state: { etudiants: buildPresencesPayload().map((p, idx) => ({
+          ...etudiants[idx],
+          presence: p.presence,
+        })) },
+      });
+    } catch (err) {
+      setMessage(`❌ ${err.message || "Erreur serveur."}`);
+      setTimeout(() => setMessage(""), 3000);
+    } finally {
+      setValidating(false);
     }
   }
 
@@ -155,16 +208,18 @@ function AppelProfil() {
 
       <button
         onClick={handleSave}
-        className="w-full py-3 bg-black text-white rounded-xl hover:bg-gray-900 transition"
+        disabled={!idAppel || appelStatut === "valide" || saving || validating}
+        className="w-full py-3 bg-black text-white rounded-xl hover:bg-gray-900 transition disabled:opacity-50"
       >
-        Enregistrer l'appel
+        {saving ? "Enregistrement..." : "Enregistrer l'appel"}
       </button>
 
       <button
-        onClick={() => navigate(`/enseignant/appel/${id}/recap`, { state: { etudiants } })}
-        className="mt-4 w-full py-3 bg-blue-600 text-white text-lg rounded-xl shadow hover:bg-blue-700 transition"
+        onClick={handleValidate}
+        disabled={!idAppel || validating}
+        className="mt-4 w-full py-3 bg-blue-600 text-white text-lg rounded-xl shadow hover:bg-blue-700 transition disabled:opacity-50"
       >
-        Valider l'appel
+        {validating ? "Validation..." : "Valider l'appel"}
       </button>
     </div>
   );
