@@ -2,11 +2,20 @@ import { useEffect, useState } from "react";
 import { getCoursWithAppelByEnseignant } from "../services/enseignantService";
 import { useNavigate } from "react-router-dom";
 import { useNavigationHistory } from "../hooks/useNavigationHistory";
-import { History } from "lucide-react";
+import { History, Bell, BellOff } from "lucide-react";
+import {
+  requestNotificationPermission,
+  areNotificationsEnabled,
+  toggleNotifications,
+  checkAndNotifyUpcomingCourses,
+  cleanupOldNotifications,
+} from "../services/notificationService";
 
 function TeacherHome() {
   const [cours, setCours] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
+  const [notificationCheckInterval, setNotificationCheckInterval] = useState(null);
 
   const navigate = useNavigate();
   useNavigationHistory();
@@ -50,6 +59,68 @@ function TeacherHome() {
     };
     load();
   }, [idEnseignant]);
+
+  // Initialiser les notifications à la première visite
+  useEffect(() => {
+    const initializeNotifications = async () => {
+      // Demander la permission et initialiser l'état
+      const permission = await requestNotificationPermission();
+      setNotificationsEnabled(areNotificationsEnabled());
+
+      // Nettoyer les anciennes notifications
+      cleanupOldNotifications();
+
+      // Vérifier immédiatement les cours à venir
+      if (cours.length > 0) {
+        const todaysCourses = cours.filter(
+          (c) => c.date_cours === today
+        );
+        checkAndNotifyUpcomingCourses(todaysCourses);
+      }
+    };
+
+    initializeNotifications();
+  }, []);
+
+  // Mettre en place un interval de vérification toutes les 1 minute (pour le test - change à 1h30 en prod)
+  useEffect(() => {
+    if (notificationsEnabled && cours.length > 0) {
+      const todaysCourses = cours.filter(
+        (c) => c.date_cours === today
+      );
+
+      // Vérifier immédiatement
+      checkAndNotifyUpcomingCourses(todaysCourses);
+
+      // Puis vérifier toutes les 1 minute (60 secondes) POUR LE TEST
+      // À changer en: 1.5 * 60 * 60 * 1000 (1h30) pour la production
+      const interval = setInterval(() => {
+        checkAndNotifyUpcomingCourses(todaysCourses);
+      }, 60 * 1000); // 1 minute pour le test
+
+      setNotificationCheckInterval(interval);
+
+      return () => clearInterval(interval);
+    }
+  }, [notificationsEnabled, cours, today]);
+
+  // Gérer l'activation/désactivation des notifications
+  const handleToggleNotifications = async () => {
+    if (!notificationsEnabled) {
+      // Demander la permission si pas encore fait
+      const permission = await requestNotificationPermission();
+      if (permission) {
+        toggleNotifications(true);
+        setNotificationsEnabled(true);
+      }
+    } else {
+      toggleNotifications(false);
+      setNotificationsEnabled(false);
+      if (notificationCheckInterval) {
+        clearInterval(notificationCheckInterval);
+      }
+    }
+  };
 
   // COURSES DU JOUR
   const coursToday = cours.filter((c) => c.date_cours === today);
@@ -172,17 +243,48 @@ function TeacherHome() {
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-4xl mx-auto px-4 py-6 space-y-10">
 
-        {/* HEADER AVEC TITRE ET BOUTON HISTORIQUE */}
+        {/* HEADER AVEC TITRE ET BOUTONS */}
         <div className="flex justify-between items-center">
           <h1 className="text-3xl font-bold text-gray-800">
             Bonjour {user?.prenom} 👋
           </h1>
-          <button
-            onClick={() => navigate('/enseignant/historique')}
-            className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow"
-          >
-             Historique des appels <History className="inline-block ml-1"/>
-          </button>
+          <div className="flex gap-3">
+            {/* Bouton notifications */}
+            <button
+              onClick={handleToggleNotifications}
+              className={`px-4 py-3 rounded-lg transition shadow flex items-center gap-2 ${
+                notificationsEnabled
+                  ? "bg-yellow-400 text-white hover:bg-yellow-500"
+                  : "bg-gray-300 text-gray-600 hover:bg-gray-400"
+              }`}
+              title={
+                notificationsEnabled
+                  ? "Désactiver les notifications"
+                  : "Activer les notifications"
+              }
+            >
+              {notificationsEnabled ? (
+                <>
+                  <Bell size={20} />
+                  Notifs activées
+                </>
+              ) : (
+                <>
+                  <BellOff size={20} />
+                  Notifs désactivées
+                </>
+              )}
+            </button>
+
+            {/* Bouton historique */}
+            <button
+              onClick={() => navigate("/enseignant/historique")}
+              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow flex items-center gap-2"
+            >
+              Historique des appels
+              <History size={20} />
+            </button>
+          </div>
         </div>
 
         {/* ================= */}
