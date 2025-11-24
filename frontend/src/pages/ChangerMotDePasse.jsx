@@ -3,8 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import axios from "axios";
 import { useNavigationHistory } from '../hooks/useNavigationHistory';
 import BackButton from '../components/BackButton';
-
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+import { API_URL } from '../services/api';
 
 export default function ChangerMotDePasse() {
   const navigate = useNavigate();
@@ -25,7 +24,7 @@ export default function ChangerMotDePasse() {
     // Première tentative : /auth/change-password
     try {
       return await axios.post(
-        `${API_BASE}/auth/change-password`,
+        `${API_URL}/auth/change-password`,
         payload,
         {
           headers: {
@@ -38,7 +37,7 @@ export default function ChangerMotDePasse() {
       // si 404, tenter /change-password (possible montage différent côté serveur)
       if (err.response && err.response.status === 404) {
         return await axios.post(
-          `${API_BASE}/change-password`,
+          `${API_URL}/change-password`,
           payload,
           {
             headers: {

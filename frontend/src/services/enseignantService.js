@@ -1,10 +1,6 @@
 import axios from 'axios';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
-const getAuthHeader = () => {
-  const token = localStorage.getItem('token');
-  return { Authorization: `Bearer ${token}` };
-};
+import { API_URL, buildAuthHeaders } from './api';
+const getAuthHeader = () => buildAuthHeaders();
 
 export const getCoursWithAppel = async (idEnseignant) => {
   const { data } = await axios.get(`${API_URL}/enseignants/${idEnseignant}/cours-appels`, {
@@ -31,10 +27,8 @@ export const getHistoriqueAppels = async (idEnseignant) => {
 };
 
 export async function getCoursWithAppelByEnseignant(id) {
-  const token = localStorage.getItem("token");
-  const res = await fetch(`http://localhost:3000/api/enseignants/${id}/cours-appels`, {
-    headers: { Authorization: `Bearer ${token}` }
+  const { data } = await axios.get(`${API_URL}/enseignants/${id}/cours-appels`, {
+    headers: getAuthHeader()
   });
-  const data = await res.json();
   return data.data;
 }
