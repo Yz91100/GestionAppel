@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { login } from '../services/authService';
+import { KeyRound } from 'lucide-react';
 
 function Login() {
   const [formData, setFormData] = useState({
@@ -113,7 +114,7 @@ function Login() {
                 onClick={handleForgotPassword}
                 className="text-sm text-blue-600 hover:text-blue-800 hover:underline font-medium transition-colors"
               >
-                Mot de passe oublié ?
+                <KeyRound className="inline-block mr-1" /> Mot de passe oublié ? 
               </button>
             </div>
 

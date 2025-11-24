@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Wrench, UsersRound } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useNavigationHistory } from '../hooks/useNavigationHistory';
 import { getCurrentUser } from '../services/authService';
@@ -162,13 +163,15 @@ function ScolariteHome() {
         <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
           <button
             onClick={() => navigate('/scolarite/users')}
-            className="bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white rounded-lg shadow p-6 text-left transition-all hover:shadow-lg"
+            className="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-lg shadow p-6 text-left transition-all hover:shadow-lg"
           >
-            <div className="text-2xl mb-2">👥</div>
+            <div className="text-2xl mb-2"><UsersRound /></div>
             <h3 className="text-lg font-semibold mb-1">Gestion des utilisateurs</h3>
             <p className="text-sm text-purple-100">Ajouter, consulter et supprimer des utilisateurs</p>
           </button>
         </div>
+
+        
 
         {/* US33 - Recherche étudiant MODIFIÉE */}
         <div className="bg-white p-6 rounded-lg shadow">
@@ -371,7 +374,7 @@ function ScolariteHome() {
                               onClick={() => editAppel(abs.id_appel)}
                               className="text-blue-600 hover:underline"
                             >
-                              Corriger
+                              Corriger <Wrench className="inline-block ml-1" />
                             </button>
                           </td>
                         </tr>
