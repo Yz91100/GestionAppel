@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Wrench, UsersRound } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useNavigationHistory } from '../hooks/useNavigationHistory';
 import { getCurrentUser } from '../services/authService';
@@ -27,7 +28,8 @@ function ScolariteHome() {
     idEnseignant: '',
     idMatiere: '', 
     dateDebut: '',
-    dateFin: ''
+    dateFin: '',
+    period: '' // Nouveau filtre par période
   });
   
   const [groupes, setGroupes] = useState([]);
@@ -99,7 +101,47 @@ function ScolariteHome() {
   };
 
   const handleFilterChange = (e) => {
-    setFilters({ ...filters, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    const newFilters = { ...filters, [name]: value };
+    
+    // Convertir la période en dates si nécessaire
+    if (name === 'period' && value) {
+      const now = new Date();
+      let dateDebut, dateFin;
+      
+      switch(value) {
+        case 'day':
+          dateDebut = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          dateFin = new Date(dateDebut.getTime() + 24 * 60 * 60 * 1000);
+          break;
+        case 'week':
+          const dayOfWeek = now.getDay();
+          dateDebut = new Date(now.getTime() - dayOfWeek * 24 * 60 * 60 * 1000);
+          dateFin = new Date(dateDebut.getTime() + 7 * 24 * 60 * 60 * 1000);
+          break;
+        case 'month':
+          dateDebut = new Date(now.getFullYear(), now.getMonth(), 1);
+          dateFin = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+          break;
+        case 'year':
+          dateDebut = new Date(now.getFullYear(), 0, 1);
+          dateFin = new Date(now.getFullYear() + 1, 0, 1);
+          break;
+        default:
+          dateDebut = null;
+          dateFin = null;
+      }
+      
+      if (dateDebut && dateFin) {
+        newFilters.dateDebut = dateDebut.toISOString().split('T')[0];
+        newFilters.dateFin = dateFin.toISOString().split('T')[0];
+      } else {
+        newFilters.dateDebut = '';
+        newFilters.dateFin = '';
+      }
+    }
+    
+    setFilters(newFilters);
   };
 
   const applyFilters = () => {
@@ -118,25 +160,18 @@ function ScolariteHome() {
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
         {/* Boutons d'accès aux nouvelles fonctionnalités */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <button
-            onClick={() => navigate('/scolarite/absences-filter')}
-            className="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-lg shadow p-6 text-left transition-all hover:shadow-lg"
-          >
-            <div className="text-2xl mb-2">📊</div>
-            <h3 className="text-lg font-semibold mb-1">Filtrer les absences</h3>
-            <p className="text-sm text-blue-100">Consultez les absences par période (jour, semaine, mois, année)</p>
-          </button>
-          
+        <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
           <button
             onClick={() => navigate('/scolarite/users')}
-            className="bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white rounded-lg shadow p-6 text-left transition-all hover:shadow-lg"
+            className="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-lg shadow p-6 text-left transition-all hover:shadow-lg"
           >
-            <div className="text-2xl mb-2">👥</div>
+            <div className="text-2xl mb-2"><UsersRound /></div>
             <h3 className="text-lg font-semibold mb-1">Gestion des utilisateurs</h3>
             <p className="text-sm text-purple-100">Ajouter, consulter et supprimer des utilisateurs</p>
           </button>
         </div>
+
+        
 
         {/* US33 - Recherche étudiant MODIFIÉE */}
         <div className="bg-white p-6 rounded-lg shadow">
@@ -217,7 +252,7 @@ function ScolariteHome() {
             {/* US30, US34 - Filtres */}
             <div className="bg-white p-6 rounded-lg shadow">
               <h2 className="text-lg font-semibold mb-4">Filtrer les absences</h2>
-              <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
                 <select
                   name="idGroupe"
                   value={filters.idGroupe}
@@ -256,6 +291,19 @@ function ScolariteHome() {
                       {c.nom_cours}
                     </option>
                   ))}
+                </select>
+
+                <select
+                  name="period"
+                  value={filters.period}
+                  onChange={handleFilterChange}
+                  className="px-4 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">Par période</option>
+                  <option value="day">Aujourd'hui</option>
+                  <option value="week">Cette semaine</option>
+                  <option value="month">Ce mois</option>
+                  <option value="year">Cette année</option>
                 </select>
 
                 <div>
@@ -326,7 +374,7 @@ function ScolariteHome() {
                               onClick={() => editAppel(abs.id_appel)}
                               className="text-blue-600 hover:underline"
                             >
-                              Corriger
+                              Corriger <Wrench className="inline-block ml-1" />
                             </button>
                           </td>
                         </tr>
