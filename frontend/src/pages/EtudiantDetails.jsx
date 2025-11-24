@@ -8,6 +8,7 @@ function EtudiantDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   useNavigationHistory();
+
   const [historique, setHistorique] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -28,74 +29,84 @@ function EtudiantDetails() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="min-h-screen bg-gray-50 p-6">
+        <BackButton />
+        <p>Chargement...</p>
       </div>
     );
   }
 
-  const etudiant = historique[0] || {};
-  const nbAbsences = historique.filter(h => h.presence === 'absent').length;
   const nbPresences = historique.filter(h => h.presence === 'present').length;
+  const nbAbsences = historique.filter(h => h.presence === 'absent').length;
+  const nbRetards = historique.filter(h => h.presence === 'retard').length;
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-5xl mx-auto px-4 py-6">
-        <div className="mb-6">
-          <BackButton />
-        </div>
+    <div className="min-h-screen bg-gray-50 p-6">
+      <BackButton />
+      <h1 className="text-2xl font-bold mb-6 text-gray-800">Historique de l'étudiant</h1>
 
-        <div className="bg-white p-6 rounded-lg shadow mb-6">
-          <h1 className="text-2xl font-bold mb-4">Historique de l'étudiant #{id}</h1>
-          <div className="grid grid-cols-3 gap-4">
-            <div className="bg-blue-50 p-4 rounded-lg">
-              <p className="text-sm text-gray-600">Total cours</p>
-              <p className="text-2xl font-bold">{historique.length}</p>
-            </div>
-            <div className="bg-green-50 p-4 rounded-lg">
-              <p className="text-sm text-gray-600">Présences</p>
-              <p className="text-2xl font-bold text-green-600">{nbPresences}</p>
-            </div>
-            <div className="bg-red-50 p-4 rounded-lg">
-              <p className="text-sm text-gray-600">Absences</p>
-              <p className="text-2xl font-bold text-red-600">{nbAbsences}</p>
-            </div>
-          </div>
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div className="bg-blue-100 p-4 rounded shadow">
+          <h3 className="font-bold text-blue-800">Total cours</h3>
+          <p className="text-3xl font-bold text-blue-600">{historique.length}</p>
         </div>
+        <div className="bg-green-100 p-4 rounded shadow">
+          <h3 className="font-bold text-green-800">Présences</h3>
+          <p className="text-3xl font-bold text-green-600">{nbPresences}</p>
+        </div>
+        <div className="bg-orange-100 p-4 rounded shadow">
+          <h3 className="font-bold text-orange-800">Retards</h3>
+          <p className="text-3xl font-bold text-orange-600">{nbRetards}</p>
+        </div>
+        <div className="bg-red-100 p-4 rounded shadow">
+          <h3 className="font-bold text-red-800">Absences</h3>
+          <p className="text-3xl font-bold text-red-600">{nbAbsences}</p>
+        </div>
+      </div>
 
-        <div className="bg-white p-6 rounded-lg shadow">
-          <h2 className="text-xl font-semibold mb-4">Historique complet</h2>
-          <div className="space-y-2">
-            {historique.map((h, idx) => (
-              <div
-                key={idx}
-                className={`p-4 rounded-lg border-l-4 ${
-                  h.presence === 'absent' ? 'border-red-500 bg-red-50' : 'border-green-500 bg-green-50'
-                }`}
-              >
-                <div className="flex justify-between">
-                  <div>
-                    <p className="font-semibold">{h.nom_cours}</p>
-                    <p className="text-sm text-gray-600">
-                      {new Date(h.date_cours).toLocaleDateString('fr-FR')} - {h.creneau}
-                    </p>
-                    <p className="text-sm">Prof: {h.enseignant_prenom} {h.enseignant_nom}</p>
-                  </div>
-                  <div>
-                    <span
-                      className={`px-3 py-1 rounded-full text-sm font-medium ${
-                        h.presence === 'absent'
-                          ? 'bg-red-100 text-red-800'
-                          : 'bg-green-100 text-green-800'
-                      }`}
-                    >
-                      {h.presence === 'absent' ? 'Absent' : 'Présent'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+      <div className="bg-white rounded shadow overflow-hidden">
+        <h2 className="text-xl font-semibold p-4 bg-gray-100">Historique complet</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead className="bg-gray-100">
+              <tr>
+                <th className="p-3 text-left">Cours</th>
+                <th className="p-3 text-left">Date</th>
+                <th className="p-3 text-left">Horaire</th>
+                <th className="p-3 text-left">Enseignant</th>
+                <th className="p-3 text-center">Statut</th>
+                <th className="p-3 text-center">Retard (min)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {historique.map((h, idx) => (
+                <tr key={idx} className="border-t hover:bg-gray-50">
+                  <td className="p-3">{h.nom_cours}</td>
+                  <td className="p-3">{new Date(h.date_cours).toLocaleDateString('fr-FR')}</td>
+                  <td className="p-3">{h.creneau}</td>
+                  <td className="p-3">{h.enseignant_prenom} {h.enseignant_nom}</td>
+                  <td className="p-3 text-center">
+                    {h.presence === 'present' && (
+                      <span className="px-3 py-1 bg-green-600 text-white rounded font-semibold">Présent</span>
+                    )}
+                    {h.presence === 'retard' && (
+                      <span className="px-3 py-1 bg-orange-600 text-white rounded font-semibold">Retard</span>
+                    )}
+                    {h.presence === 'absent' && (
+                      <span className="px-3 py-1 bg-red-600 text-white rounded font-semibold">Absent</span>
+                    )}
+                  </td>
+                  <td className="p-3 text-center">
+                    {h.presence === 'retard' && h.minutes_retard ? (
+                      <span className="font-semibold text-orange-700">{h.minutes_retard} min</span>
+                    ) : (
+                      <span className="text-gray-400">-</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

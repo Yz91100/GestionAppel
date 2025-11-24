@@ -24,16 +24,19 @@ SELECT
   a.date_appel,
   a.statut,
   m.nom_cours,
+  g.nom_groupe,
   c.date_cours,
   TO_CHAR(c.heure_debut, 'HH24:MI') AS heure_debut,
   TO_CHAR(c.heure_fin, 'HH24:MI') AS heure_fin,
+  c.id_salle,
   json_agg(
     json_build_object(
       'id_etudiant', et.id_etudiant,
       'nom', et.nom,
       'prenom', et.prenom,
       'photo', et.photo,
-      'presence', ea.presence
+      'presence', ea.presence,
+      'minutes_retard', ea.minutes_retard
     ) ORDER BY et.nom, et.prenom
   ) as etudiants,
   COUNT(CASE WHEN ea.presence = 'present' THEN 1 END) AS nb_presents,
@@ -47,10 +50,11 @@ JOIN e_groupe eg ON g.id_groupe = eg.id_groupe
 JOIN etudiants et ON eg.id_etudiant = et.id_etudiant
 LEFT JOIN eappel ea ON a.id_appel = ea.id_appel AND et.id_etudiant = ea.id_etudiant
 WHERE a.id_appel = $1
-GROUP BY a.id_appel, c.id_cours, m.nom_cours, c.date_cours, c.heure_debut, c.heure_fin
+GROUP BY a.id_appel, a.id_cours, a.date_appel, a.statut,
+         m.nom_cours, g.nom_groupe, c.date_cours, c.heure_debut, c.heure_fin, c.id_salle;
 `;
-const { rows } = await query(sql, [idAppel]);
-return rows[0];
+const result = await pool.query(sql, [idAppel]);
+return result.rows[0] || null;
 }
 
 // ===================================================================
@@ -77,28 +81,24 @@ const mapPresence = (value) => {
 for (const p of presences) {
   const presenceValue = mapPresence(p.presence);
   await client.query(
-    `INSERT INTO eappel (id_appel, id_etudiant, presence)
-     VALUES ($1, $2, $3)`,
-    [idAppel, p.id_etudiant, presenceValue]
+    `INSERT INTO eappel (id_appel, id_etudiant, presence, minutes_retard)
+     VALUES ($1, $2, $3, $4)`,
+    [idAppel, p.id_etudiant, presenceValue, p.minutes_retard || null]
   );
 }
 
-await client.query(
-`UPDATE appel SET date_appel = NOW() WHERE id_appel = $1`,
-[idAppel]
-);
-
 await client.query("COMMIT");
-return true;
+console.log(`✅ Appel ${idAppel} mis à jour avec ${presences.length} étudiants`);
 
 } catch (error) {
+console.error("❌ Erreur updateAppel:", error.message);
 await client.query("ROLLBACK");
 throw error;
-
 } finally {
 client.release();
 }
 }
+
 
 // ===================================================================
 // Change statut d'un appel
