@@ -12,8 +12,10 @@ const SALT_ROUNDS = parseInt(process.env.BCRYPT_SALT_ROUNDS || '10', 10);
 async function afficherUtilisateurs(req, res, next) {
   try {
     console.log('✅ afficherUtilisateurs appelé');
+    // Force un SELECT fresh de la BDD
     const utilisateurs = await getAllUtilisateurs();
     console.log('✅ Retour utilisateurs:', utilisateurs.length, 'utilisateurs');
+    console.log('📊 Données:', JSON.stringify(utilisateurs)); // Log les données pour déboguer
     res.json({ data: utilisateurs });
   } catch (error) {
     console.error('❌ Erreur afficherUtilisateurs:', error.message);
