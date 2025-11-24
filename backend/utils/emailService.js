@@ -80,3 +80,47 @@ exports.sendResetEmail = async (email, resetToken) => {
     throw error;
   }
 };
+
+
+
+
+//Notification 20 min avant la fin du cours  
+
+
+exports.sendNotificationEmail = async (email, nomCours, heureFin) => {
+  try {
+    const mailer = initializeMailer();
+
+    const mailOptions = {
+      from: process.env.EMAIL_FROM,
+      to: email,
+      subject: `⏰ Rappel : appel pour le cours "${nomCours}"`,
+      html: `
+        <div style="font-family: Arial, sans-serif; padding: 20px;">
+          <h2>⏰ Rappel automatique</h2>
+          <p>Bonjour,</p>
+          <p>
+            Votre cours <strong>${nomCours}</strong> se termine à <strong>${heureFin}</strong>.
+            <br>Il reste moins de <strong>20 minutes</strong>.  
+          </p>
+
+          <p><strong>Pensez à faire l’appel !</strong></p>
+
+          <br>
+          <p style="color: #666; font-size: 12px;">
+            (Message automatique du système d'appel)
+          </p>
+        </div>
+      `,
+      text: `Rappel : Votre cours "${nomCours}" se termine bientôt (${heureFin}). Pensez à faire l'appel !`
+    };
+
+    await mailer.sendMail(mailOptions);
+    console.log("📧 Email de rappel envoyé à :", email);
+    return true;
+
+  } catch (error) {
+    console.error("❌ Erreur envoi mail notification:", error.message);
+    throw error;
+  }
+};
