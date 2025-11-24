@@ -109,54 +109,56 @@ function TeacherHome() {
       </div>
 
       {/* BOUTONS SELON STATUT */}
-      {course.date_cours === today && (
-        course.appel_statut === "expire" ? (
+{course.date_cours === today && (
+  course.appel_statut === "expire" ? (
 
-          /* 👉 BOUTON APPEL EXPIRÉ */
-          <button
-            className="ml-4 px-4 py-2 bg-gray-300 text-gray-600 rounded-lg cursor-not-allowed"
-          >
-            Appel expiré
-          </button>
+    /* 👉 BOUTON APPEL EXPIRÉ */
+    <button
+      className="ml-4 px-4 py-2 bg-gray-300 text-gray-600 rounded-lg cursor-not-allowed"
+    >
+      Appel expiré
+    </button>
 
-        ) : course.appel_statut === "valide" ? (
+  ) : course.appel_statut === "valide" ? (
 
-          /* 👉 BOUTON SI APPEL VALIDÉ */
-          <button
-            onClick={async () => {
-              try {
-                const token = localStorage.getItem("token");
+    /* 👉 BOUTON SI APPEL VALIDÉ */
+    <button
+      onClick={async () => {
+        try {
+          const token = localStorage.getItem("token");
 
-                const res = await fetch(
-                  `${API_URL}/appel/${course.id_appel}/recap`,
-                  {
-                    headers: { Authorization: `Bearer ${token}` }
-                  }
+          const res = await fetch(
+            `${API_URL}/appel/${course.id_appel}/recap`,
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
 
-                  navigate(`/enseignant/appel/${course.id_appel}/review`, {
-                    state: { appel: data.data }
-                  });
-                } catch (err) {
-                  alert("Erreur serveur : impossible de charger le récapitulatif");
-                  }
-                }}
-                className="ml-4 px-4 py-2 bg-blue-200 text-blue-600 rounded-lg cursor-not-allowed"
-                >
-                  Voir récapitulatif
-                </button>
+          const data = await res.json();
 
-              ) : (
+          navigate(`/enseignant/appel/${course.id_appel}/review`, {
+            state: { appel: data.data },
+          });
 
-                /* 👉 BOUTON FAIRE L’APPEL */
-                <button
-                  onClick={() => navigate(`/enseignant/appel/${course.id_cours}/mode`)}
-                  className="ml-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                >
-                  Faire l'appel
-                </button>
+        } catch (err) {
+          alert("Erreur serveur : impossible de charger le récapitulatif");
+        }
+      }}
+      className="ml-4 px-4 py-2 bg-blue-200 text-blue-600 rounded-lg cursor-not-allowed"
+    >
+      Voir récapitulatif
+    </button>
 
-              )
-            )}
+  ) : (
+
+    /* 👉 BOUTON FAIRE L’APPEL */
+    <button
+      onClick={() => navigate(`/enseignant/appel/${course.id_cours}/mode`)}
+      className="ml-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+    >
+      Faire l'appel
+    </button>
+
+  )
+)}
     </div>
   );
 

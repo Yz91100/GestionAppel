@@ -61,8 +61,7 @@ app.use(express.json());
 // Serve uploaded files (student photos)
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Serve uploaded files (student photos)
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
 
 // Swagger
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
@@ -88,9 +87,9 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Erreur interne du serveur' });
 });
 
-app.listen(PORT, () => {
+/*app.listen(PORT, () => {
   console.info(`Serveur démarré sur http://localhost:${PORT}`);
-});
+});*/
 
 
 
