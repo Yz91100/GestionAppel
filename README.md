@@ -4,9 +4,9 @@
 
  **Résumé rapide :** backend Express (Node.js), base PostgreSQL, frontend React (Vite + Tailwind).
 
-**URL par défaut en dev**
-- API : `http://localhost:5000`
-- Frontend : `http://localhost:5173`
+ **URL par défaut en dev**
+ - API : `http://localhost:3000`
+ - Frontend : `http://localhost:5173`
 
 
  **Fonctionnalités principales**
@@ -39,9 +39,9 @@
  - Copier `example.env` → `backend/.env` (ou renommer `example.env` en `.env` à la racine). Vérifier les valeurs DB (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`).
  - Dans `frontend`, créer `.env` avec :
 
-```text
-VITE_API_URL=http://localhost:5000/api
-```
+ ```text
+ VITE_API_URL=http://localhost:3000/api
+ ```
 
  3) Installer les dépendances
 
@@ -76,7 +76,7 @@ VITE_API_URL=http://localhost:5000/api
  - `POST /api/appel/:idAppel/enregistrer` : enregistrer (temporaire) les présences
  - `POST /api/appel/:idAppel/valider` : valider définitivement l'appel
  - `GET /api/scolarite/appel/:idAppel` : scolarité lit les détails d'un appel (uniquement si `statut = 'valide'`)
-- Swagger UI : `http://localhost:5000/api-docs` (si activé)
+ - Swagger UI : `http://localhost:3000/api-docs` (si activé)
 
  ## Auth & rôles
  - L'API utilise JWT. Ajouter `Authorization: Bearer <token>` pour les endpoints protégés.
@@ -89,7 +89,7 @@ VITE_API_URL=http://localhost:5000/api
 
  ## Tests manuels recommandés
  1. Lancer les seeds pour créer `test1234` et `scolarite`.
-2. Se connecter en `test1234` (enseignant) → ouvrir `http://localhost:5173/enseignant` : vérifier que les cours sont listés et regroupés par statut d'appel.
+ 2. Se connecter en `test1234` (enseignant) → ouvrir `http://localhost:5173/enseignant` : vérifier que les cours sont listés et regroupés par statut d'appel.
  3. Faire un appel, enregistrer et valider ; vérifier les counts (présents/absents/retards) dans le récapitulatif.
  4. Se connecter en `scolarite` → vérifier que l'appel validé est visible et que les absences apparaissent.
 

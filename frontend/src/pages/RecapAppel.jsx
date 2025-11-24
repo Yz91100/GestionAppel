@@ -1,7 +1,6 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useNavigationHistory } from "../hooks/useNavigationHistory";
 import BackButton from "../components/BackButton";
-import { API_URL } from "../services/api";
 
 export default function RecapAppel() {
   const location = useLocation();
@@ -35,7 +34,7 @@ export default function RecapAppel() {
         presence: e.presence
       }));
 
-      const res = await fetch(`${API_URL}/appel/${idAppel}/valider`, {
+      const res = await fetch(`http://localhost:3000/api/appel/${idAppel}/valider`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
