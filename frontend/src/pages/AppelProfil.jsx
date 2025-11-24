@@ -17,7 +17,7 @@ function AppelProfil() {
     async function load() {
       setLoading(true);
 
-      // ðŸ”¹ Ã‰tudiants d'exemple (TA VERSION)
+      // 📹 Étudiants d'exemple (TA VERSION)
       setEtudiants([
         { id_etudiant: 1, nom: "Snow", prenom: "Jon", presence: "none" },
         { id_etudiant: 2, nom: "Stark", prenom: "Arya", presence: "none" },
@@ -60,21 +60,21 @@ function AppelProfil() {
       const data = await res.json();
 
       if (!res.ok) {
-        setMessage("âŒ " + (data.error || "Erreur lors de lâ€™enregistrement"));
+        setMessage("❌ " + (data.error || "Erreur lors de l'enregistrement"));
         setTimeout(() => setMessage(""), 3000);
         return;
       }
 
-      setMessage("âœ” Appel enregistrÃ© avec succÃ¨s !");
+      setMessage("✅ Appel enregistré avec succès !");
       setTimeout(() => setMessage(""), 3000);
     } catch (err) {
-      setMessage("âŒ Erreur serveur.");
+      setMessage("❌ Erreur serveur.");
       setTimeout(() => setMessage(""), 3000);
     }
   }
 
   if (loading || etudiants.length === 0)
-    return <p className="p-10">Chargementâ€¦</p>;
+    return <p className="p-10">Chargement…</p>;
 
   return (
     <div className="max-w-xl mx-auto mt-12 px-4">
@@ -89,7 +89,7 @@ function AppelProfil() {
       )}
 
       <h1 className="text-3xl font-bold mb-6 text-center">
-        Appel â€” Ã‰tudiant {index + 1}/{etudiants.length}
+        Appel – Étudiant {index + 1}/{etudiants.length}
       </h1>
 
       <div className="relative flex items-center justify-center mb-6">
@@ -98,7 +98,7 @@ function AppelProfil() {
           disabled={index === 0}
           className="absolute left-0 p-3 rounded-full shadow bg-white hover:bg-gray-100 transition"
         >
-          â†
+          ←
         </button>
 
         <div className="w-56 h-72 bg-gray-200 rounded-xl shadow-inner flex items-center justify-center overflow-hidden">
@@ -110,7 +110,7 @@ function AppelProfil() {
           disabled={index === etudiants.length - 1}
           className="absolute right-0 p-3 rounded-full shadow bg-white hover:bg-gray-100 transition"
         >
-          â†’
+          →
         </button>
       </div>
 
@@ -127,7 +127,7 @@ function AppelProfil() {
               : "bg-green-100 text-green-800"
           }`}
         >
-          P - PrÃ©sent
+          P - Présent
         </button>
 
         <button
