@@ -58,6 +58,12 @@ app.use((req, res, next) => {
 // JSON parser
 app.use(express.json());
 
+// Serve uploaded files (student photos)
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// Serve uploaded files (student photos)
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
 // Swagger
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
