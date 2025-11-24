@@ -242,7 +242,6 @@ module.exports = {
 	setStatut,
 	getAppelWithCours,
 	getIdAppelByCours,
-  //autoValiderAppels,
   checkAppelsExpires,
 	getOrCreateIdAppelByCours
 };

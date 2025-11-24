@@ -13,7 +13,7 @@ const scolariteRoutes = require('./view/scolariteRoutes');
 const etudiantsRoutes = require('./view/etudiantsRoutes');
 const appelRoutes = require('./view/appelRoutes');
 const enseignantRoutes = require('./view/enseignantRoutes');
-const { /*autoValiderAppels,*/ checkAppelsExpires } = require("./models/appelModel");
+const { checkAppelsExpires } = require("./models/appelModel");
 
 console.log('🟢 loaded all route files');
 
