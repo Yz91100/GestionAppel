@@ -6,10 +6,6 @@ const {
   handleRecapAppel,
   handleEnregistrerAppel,
   handleValiderAppel,
-<<<<<<< HEAD
-=======
-  autoValidateNow,
->>>>>>> origin/branche-deya-test
 } = require("../controller/appelController");
 
 const {
@@ -186,15 +182,5 @@ router.get("/:idAppel/recap", handleRecapAppel);
  *         description: Appel validé
  */
 router.post("/:idAppel/valider", handleValiderAppel);
-
-
-<<<<<<< HEAD
-
-
-=======
-
-router.get("/auto-validate", autoValidateNow);
->>>>>>> origin/branche-deya-test
-
 
 module.exports = router;
