@@ -1,72 +1,41 @@
-import { useNavigate, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export default function BackButton({ className = '', homeOnly = false }) {
   const navigate = useNavigate();
-  const location = useLocation();
 
-  // Tracker l'historique dans sessionStorage
-  useEffect(() => {
-    const history = JSON.parse(sessionStorage.getItem('navigationHistory') || '[]');
-    
-    // Si on n'a pas d'historique ou le dernier n'est pas le chemin actuel, on l'ajoute
-    if (history.length === 0 || history[history.length - 1] !== location.pathname) {
-      history.push(location.pathname);
-      sessionStorage.setItem('navigationHistory', JSON.stringify(history));
+  const goToHome = () => {
+    const user = localStorage.getItem('user');
+    if (user) {
+      try {
+        const userData = JSON.parse(user);
+        if (userData.role === 'scolarite') {
+          navigate('/scolarite', { replace: true });
+        } else if (userData.role === 'enseignant') {
+          navigate('/enseignant', { replace: true });
+        } else {
+          navigate('/', { replace: true });
+        }
+      } catch {
+        navigate('/', { replace: true });
+      }
+    } else {
+      navigate('/', { replace: true });
     }
-  }, [location.pathname]);
+  };
 
   const handleBackClick = () => {
-    // Si homeOnly = true, toujours rediriger à l'accueil (comme le logo TSE)
+    // Si homeOnly = true, toujours rediriger à l'accueil
     if (homeOnly) {
-      const user = localStorage.getItem('user');
-      if (user) {
-        try {
-          const userData = JSON.parse(user);
-          if (userData.role === 'scolarite') {
-            navigate('/scolarite');
-          } else if (userData.role === 'enseignant') {
-            navigate('/enseignant');
-          } else {
-            navigate('/');
-          }
-        } catch {
-          navigate('/');
-        }
-      } else {
-        navigate('/');
-      }
+      goToHome();
       return;
     }
 
-    // Sinon, utiliser l'historique tracké
-    const history = JSON.parse(sessionStorage.getItem('navigationHistory') || '[]');
-    
-    if (history.length > 1) {
-      // Retirer la page actuelle et aller à la précédente
-      history.pop();
-      const previousPath = history[history.length - 1];
-      sessionStorage.setItem('navigationHistory', JSON.stringify(history));
-      navigate(previousPath);
+    // Utiliser l'historique natif du navigateur
+    if (window.history.length > 2) {
+      navigate(-1);
     } else {
-      // Pas d'historique, rediriger à l'accueil
-      const user = localStorage.getItem('user');
-      if (user) {
-        try {
-          const userData = JSON.parse(user);
-          if (userData.role === 'scolarite') {
-            navigate('/scolarite');
-          } else if (userData.role === 'enseignant') {
-            navigate('/enseignant');
-          } else {
-            navigate('/');
-          }
-        } catch {
-          navigate('/');
-        }
-      } else {
-        navigate('/');
-      }
+      // Pas d'historique suffisant, rediriger à l'accueil
+      goToHome();
     }
   };
 
