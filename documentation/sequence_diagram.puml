@@ -1,0 +1,38 @@
+@startuml
+actor "Enseignant" as Teacher
+actor "Scolarité (F1, F2, F3)" as Scolarite
+participant "Système" as System
+
+title Diagramme de Séquence - Gestion des Absences et Utilisateurs
+
+== Flux Enseignant ==
+Teacher -> System: Se connecter (login)
+System --> Teacher: Token + Rôle
+Teacher -> System: Consulter ses cours du jour
+System --> Teacher: Liste des cours du jour
+
+Teacher -> System: Prendre l'appel (marquer présents/absents/retards)
+System --> Teacher: Confirmer prise d'appel (enregistrement temporaire)
+Teacher -> System: Enregistrer l'appel (tant que non validé)
+System --> Teacher: Confirmation d'enregistrement
+
+Teacher -> System: Valider l'appel (soumettre absence)
+System --> Teacher: Confirmation validation (appel verrouillé)
+
+Teacher -> System: Consulter récapitulatif (lecture seule)
+System --> Teacher: Détails absence (verrouillée)
+
+== Flux Scolarité ==
+Scolarite -> System: Se connecter (login)
+System --> Scolarite: Token + Rôle
+
+Scolarite -> System: Consulter absences par cours/période/étudiant
+System --> Scolarite: Liste absences validées
+
+Scolarite -> System: Modifier appel (uniquement si validé)
+System --> Scolarite: Confirmation modification
+
+Scolarite -> System: Gérer utilisateurs (ajouter, supprimer)
+System --> Scolarite: Confirmation gestion utilisateurs
+
+@enduml
