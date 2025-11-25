@@ -90,9 +90,9 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Erreur interne du serveur' });
 });
 
-/*app.listen(PORT, () => {
+app.listen(PORT, () => {
   console.info(`Serveur démarré sur http://localhost:${PORT}`);
-});*/
+});
 
   // Expiration auto
   checkAppelsExpires();
@@ -103,7 +103,7 @@ app.use((err, req, res, next) => {
 
   // Notification 20 min avant fin du cours
   setInterval(verifierCoursProchesExpiration, 60000);
-});
+
 
 
 
