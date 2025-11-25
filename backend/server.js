@@ -90,20 +90,18 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Erreur interne du serveur' });
 });
 
-/*app.listen(PORT, () => {
-  console.info(`Serveur démarré sur http://localhost:${PORT}`);
-});*/
-
-  // Expiration auto
-  checkAppelsExpires();
-  setInterval(() => {
-    console.log("⏳ Vérification automatique des appels expirés...");
-    checkAppelsExpires();
-  }, 600000);
-
-  // Notification 20 min avant fin du cours
-  setInterval(verifierCoursProchesExpiration, 60000);
+app.listen(PORT, () => {
+  console.info(`✅ Serveur démarré sur http://localhost:${PORT}`);
 });
 
+// Expiration auto
+checkAppelsExpires();
+setInterval(() => {
+  console.log("⏳ Vérification automatique des appels expirés...");
+  checkAppelsExpires();
+}, 600000);
+
+// Notification 20 min avant fin du cours
+setInterval(verifierCoursProchesExpiration, 60000);
 
 

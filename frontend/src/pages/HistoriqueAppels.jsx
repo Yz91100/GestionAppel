@@ -88,7 +88,7 @@ function HistoriqueAppels() {
                       <span className="text-green-600 font-semibold">
                         ✓ {appel.nb_presents} présents
                       </span>
-                      <span className="text-orange-600 font-semibold">
+                      <span className="text-blue-600 font-semibold">
                         ⏰ {appel.nb_retards} retards
                       </span>
                       <span className="text-red-600 font-semibold">

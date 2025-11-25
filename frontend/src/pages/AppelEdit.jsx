@@ -21,7 +21,10 @@ function AppelEdit() {
     try {
       const data = await getAppelDetails(id);
       setAppel(data);
-      setPresences(data.etudiants);
+      setPresences(data.etudiants.map(e => ({
+        ...e,
+        minutes_retard: e.minutes_retard || null
+      })));
     } catch (error) {
       console.error('Erreur:', error);
     } finally {
@@ -29,10 +32,22 @@ function AppelEdit() {
     }
   };
 
-  const togglePresence = (idEtudiant) => {
+  const togglePresence = (idEtudiant, newPresence) => {
     setPresences(presences.map(p =>
       p.id_etudiant === idEtudiant
-        ? { ...p, presence: p.presence === 'present' ? 'absent' : 'present' }
+        ? {
+            ...p,
+            presence: newPresence,
+            minutes_retard: newPresence === 'retard' ? (p.minutes_retard || null) : null
+          }
+        : p
+    ));
+  };
+
+  const setMinutesRetard = (idEtudiant, minutes) => {
+    setPresences(presences.map(p =>
+      p.id_etudiant === idEtudiant
+        ? { ...p, minutes_retard: minutes }
         : p
     ));
   };
@@ -40,7 +55,12 @@ function AppelEdit() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      await updateAppel(id, presences);
+      const presencesToSave = presences.map(p => ({
+        id_etudiant: p.id_etudiant,
+        presence: p.presence,
+        minutes_retard: p.presence === 'retard' ? p.minutes_retard : null
+      }));
+      await updateAppel(id, presencesToSave);
       alert('Appel corrigé avec succès');
       navigate('/scolarite');
     } catch (error) {
@@ -61,7 +81,7 @@ function AppelEdit() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-4xl mx-auto px-4 py-6">
+      <div className="max-w-5xl mx-auto px-4 py-6">
         <div className="mb-6">
           <BackButton />
         </div>
@@ -70,7 +90,7 @@ function AppelEdit() {
           <h1 className="text-2xl font-bold mb-4">Corriger l'appel</h1>
           <div className="mb-6">
             <p><strong>Cours:</strong> {appel?.nom_cours}</p>
-            <p><strong>Date:</strong> {new Date(appel?.date_cours).toLocaleDateString('fr-FR')} - {appel?.creneau}</p>
+            <p><strong>Date:</strong> {new Date(appel?.date_cours).toLocaleDateString('fr-FR')} - {appel?.heure_debut} - {appel?.heure_fin}</p>
           </div>
 
           <div className="space-y-3">
@@ -84,23 +104,66 @@ function AppelEdit() {
                     <img src={etudiant.photo} alt="" className="w-12 h-12 rounded-full object-cover" />
                   ) : (
                     <div className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center">
-                      <span className="font-semibold">{etudiant.prenom[0]}{etudiant.nom[0]}</span>
+                      <span className="font-semibold">{etudiant.prenom?.[0]}{etudiant.nom?.[0]}</span>
                     </div>
                   )}
                   <div>
-                    <p className="font-semibold">{etudiant.prenom} {etudiant.nom}</p>
+                    <p className="font-semibold">
+                      {etudiant.prenom} {etudiant.nom}
+                      {etudiant.presence === 'retard' && etudiant.minutes_retard && (
+                        <span className="ml-2 text-blue-600 font-medium">({etudiant.minutes_retard} min)</span>
+                      )}
+                    </p>
                   </div>
                 </div>
-                <button
-                  onClick={() => togglePresence(etudiant.id_etudiant)}
-                  className={`px-4 py-2 rounded-lg font-medium ${
-                    etudiant.presence === 'present'
-                      ? 'bg-green-100 text-green-800 hover:bg-green-200'
-                      : 'bg-red-100 text-red-800 hover:bg-red-200'
-                  }`}
-                >
-                  {etudiant.presence === 'present' ? '✓ Présent' : '✗ Absent'}
-                </button>
+
+                <div className="flex items-center gap-3">
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => togglePresence(etudiant.id_etudiant, 'present')}
+                      className={`px-3 py-1 rounded font-medium ${
+                        etudiant.presence === 'present'
+                          ? 'bg-green-600 text-white'
+                          : 'bg-green-100 text-green-800 hover:bg-green-200'
+                      }`}
+                    >
+                      Présent
+                    </button>
+                    <button
+                      onClick={() => togglePresence(etudiant.id_etudiant, 'retard')}
+                      className={`px-3 py-1 rounded font-medium ${
+                        etudiant.presence === 'retard'
+                          ? 'bg-blue-600 text-white'
+                          : 'bg-blue-100 text-blue-800 hover:bg-blue-200'
+                      }`}
+                    >
+                      Retard
+                    </button>
+                    <button
+                      onClick={() => togglePresence(etudiant.id_etudiant, 'absent')}
+                      className={`px-3 py-1 rounded font-medium ${
+                        etudiant.presence === 'absent'
+                          ? 'bg-red-600 text-white'
+                          : 'bg-red-100 text-red-800 hover:bg-red-200'
+                      }`}
+                    >
+                      Absent
+                    </button>
+                  </div>
+
+                  {etudiant.presence === 'retard' && (
+                    <select
+                      value={etudiant.minutes_retard || ''}
+                      onChange={(e) => setMinutesRetard(etudiant.id_etudiant, e.target.value ? parseInt(e.target.value) : null)}
+                      className="px-2 py-1 border rounded text-sm"
+                    >
+                      <option value="">-- min --</option>
+                      {[5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].map((min) => (
+                        <option key={min} value={min}>{min} min</option>
+                      ))}
+                    </select>
+                  )}
+                </div>
               </div>
             ))}
           </div>

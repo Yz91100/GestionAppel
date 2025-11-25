@@ -103,8 +103,6 @@ async function getHistoriqueEtudiant(idEtudiant) {
  * US34 - Filtres dynamiques (SANS DOUBLONS - Filtrage côté backend)
  * Seuls les appels validés sont pris en compte pour la scolarité
  */
-// ...existing code...
-
 async function getAbsencesFiltered(filters = {}) {
   const { idGroupe, idEnseignant, idMatiere, dateDebut, dateFin } = filters;
   
@@ -122,7 +120,9 @@ async function getAbsencesFiltered(filters = {}) {
       g.nom_groupe,
       u.nom as enseignant_nom,
       u.prenom as enseignant_prenom,
-      a.id_appel
+      a.id_appel,
+      ea.presence,
+      ea.minutes_retard
     FROM eappel ea
     JOIN etudiants e ON ea.id_etudiant = e.id_etudiant
     JOIN appel a ON ea.id_appel = a.id_appel
@@ -130,7 +130,7 @@ async function getAbsencesFiltered(filters = {}) {
     JOIN matiere m ON c.id_matiere = m.id_matiere
     JOIN groupe g ON c.id_groupe = g.id_groupe
     LEFT JOIN utilisateurs u ON c.id_enseignant = u.id_utilisateur
-    WHERE ea.presence = 'absent' AND a.statut = 'valide'
+    WHERE ea.presence IN ('absent', 'retard') AND a.statut = 'valide'
   `;
   
   const params = [];
@@ -160,10 +160,6 @@ async function getAbsencesFiltered(filters = {}) {
   const { rows } = await query(sql, params);
   return rows;
 }
-
-// ...existing code...
-
-
 
 
 
@@ -211,7 +207,8 @@ async function getAppelDetails(idAppel) {
           'nom', e.nom,
           'prenom', e.prenom,
           'photo', e.photo,
-          'presence', ea.presence
+          'presence', ea.presence,
+          'minutes_retard', ea.minutes_retard
         ) ORDER BY e.nom, e.prenom
       ) as etudiants
     FROM appel a
@@ -243,9 +240,10 @@ async function updateAppel(idAppel, presences) {
     
     // Réinsérer les nouvelles présences
     for (const p of presences) {
+      const minutesRetard = p.presence === 'retard' ? (p.minutes_retard || null) : null;
       await client.query(
-        'INSERT INTO eappel (id_appel, id_etudiant, presence) VALUES ($1, $2, $3)',
-        [idAppel, p.id_etudiant, p.presence]
+        'INSERT INTO eappel (id_appel, id_etudiant, presence, minutes_retard) VALUES ($1, $2, $3, $4)',
+        [idAppel, p.id_etudiant, p.presence, minutesRetard]
       );
     }
     
@@ -358,11 +356,12 @@ async function createAppel(idCours, presences) {
     
     for (const p of presences) {
       const presenceValue = mapPresence(p.presence);
-      console.log(`  - Etudiant ${p.id_etudiant}: ${p.presence} → ${presenceValue}`);
+      const minutesRetard = presenceValue === 'retard' ? (p.minutes_retard || null) : null;
+      console.log(`  - Etudiant ${p.id_etudiant}: ${p.presence} → ${presenceValue}${minutesRetard ? ` (${minutesRetard} min)` : ''}`);
       await client.query(
-        `INSERT INTO eappel (id_appel, id_etudiant, presence) 
-         VALUES ($1, $2, $3)`,
-        [idAppel, p.id_etudiant, presenceValue]
+        `INSERT INTO eappel (id_appel, id_etudiant, presence, minutes_retard) 
+         VALUES ($1, $2, $3, $4)`,
+        [idAppel, p.id_etudiant, presenceValue, minutesRetard]
       );
       if (p.presence === 'P') nbPresents++;
       else if (p.presence === 'A') nbAbsents++;
