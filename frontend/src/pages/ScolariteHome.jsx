@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Wrench, UsersRound } from 'lucide-react';
+import { Wrench, UsersRound, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useNavigationHistory } from '../hooks/useNavigationHistory';
 import { getCurrentUser } from '../services/authService';
@@ -11,6 +11,8 @@ import {
   getCours
 } from '../services/scolariteService';
 
+const ITEMS_PER_PAGE = 20;
+
 function ScolariteHome() {
   const navigate = useNavigate();
   useNavigationHistory();
@@ -20,7 +22,14 @@ function ScolariteHome() {
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState([]);
-  const [isSearching, setIsSearching] = useState(false); // 👈 AJOUT
+  const [isSearching, setIsSearching] = useState(false);
+  
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = Math.ceil(absences.length / ITEMS_PER_PAGE);
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const endIndex = startIndex + ITEMS_PER_PAGE;
+  const paginatedAbsences = absences.slice(startIndex, endIndex);
   
   // Filtres
   const [filters, setFilters] = useState({
@@ -29,7 +38,7 @@ function ScolariteHome() {
     idMatiere: '', 
     dateDebut: '',
     dateFin: '',
-    period: '' // Nouveau filtre par période
+    period: ''
   });
   
   const [groupes, setGroupes] = useState([]);
@@ -41,7 +50,6 @@ function ScolariteHome() {
     loadAbsences();
   }, []);
 
-  // 👉 AJOUT : Recherche en temps réel avec debounce
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
       if (searchTerm.trim().length >= 2) {
@@ -54,6 +62,11 @@ function ScolariteHome() {
 
     return () => clearTimeout(delayDebounce);
   }, [searchTerm]);
+
+  // Réinitialiser la page quand les absences changent
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [absences.length]);
 
   const loadFiltersData = async () => {
     try {
@@ -85,7 +98,7 @@ function ScolariteHome() {
   const handleSearch = async () => {
     if (searchTerm.length < 2) return;
     try {
-      setIsSearching(true); // 👈 AJOUT
+      setIsSearching(true);
       const results = await searchEtudiants(searchTerm);
       setSearchResults(results);
     } catch (error) {
@@ -93,7 +106,6 @@ function ScolariteHome() {
     }
   };
 
-  // 👉 AJOUT : Fonction pour réinitialiser la recherche
   const clearSearch = () => {
     setSearchTerm('');
     setSearchResults([]);
@@ -104,7 +116,6 @@ function ScolariteHome() {
     const { name, value } = e.target;
     const newFilters = { ...filters, [name]: value };
     
-    // Convertir la période en dates si nécessaire
     if (name === 'period' && value) {
       const now = new Date();
       let dateDebut, dateFin;
@@ -145,6 +156,7 @@ function ScolariteHome() {
   };
 
   const applyFilters = () => {
+    setCurrentPage(1);
     loadAbsences();
   };
 
@@ -154,6 +166,72 @@ function ScolariteHome() {
 
   const editAppel = (idAppel) => {
     navigate(`/scolarite/appel/${idAppel}/edit`);
+  };
+
+  // Fonctions de pagination
+  const goToPage = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
+  const goToPreviousPage = () => {
+    if (currentPage > 1) {
+      setCurrentPage(currentPage - 1);
+    }
+  };
+
+  const goToNextPage = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1);
+    }
+  };
+
+  // Générer les numéros de page à afficher
+  const getPageNumbers = () => {
+    const pages = [];
+    const maxVisiblePages = 5;
+    
+    if (totalPages <= maxVisiblePages) {
+      for (let i = 1; i <= totalPages; i++) {
+        pages.push(i);
+      }
+    } else {
+      if (currentPage <= 3) {
+        for (let i = 1; i <= 4; i++) pages.push(i);
+        pages.push('...');
+        pages.push(totalPages);
+      } else if (currentPage >= totalPages - 2) {
+        pages.push(1);
+        pages.push('...');
+        for (let i = totalPages - 3; i <= totalPages; i++) pages.push(i);
+      } else {
+        pages.push(1);
+        pages.push('...');
+        for (let i = currentPage - 1; i <= currentPage + 1; i++) pages.push(i);
+        pages.push('...');
+        pages.push(totalPages);
+      }
+    }
+    
+    return pages;
+  };
+
+  // Fonction pour afficher le statut avec style
+  const renderStatut = (abs) => {
+    if (abs.presence === 'retard') {
+      return (
+        <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+          Retard {abs.minutes_retard ? `(${abs.minutes_retard} min)` : ''}
+        </span>
+      );
+    } else {
+      return (
+        <span className="px-2 py-1 bg-red-100 text-red-800 rounded-full text-sm font-medium">
+          Absent
+        </span>
+      );
+    }
   };
 
   return (
@@ -171,13 +249,10 @@ function ScolariteHome() {
           </button>
         </div>
 
-        
-
-        {/* US33 - Recherche étudiant MODIFIÉE */}
+        {/* US33 - Recherche étudiant */}
         <div className="bg-white p-6 rounded-lg shadow">
           <h2 className="text-lg font-semibold mb-4">Rechercher un étudiant</h2>
           <div className="flex gap-2">
-            {/* 👉 MODIFICATION : Ajout bouton X et suppression du bouton Rechercher */}
             <div className="flex-1 relative">
               <input
                 type="text"
@@ -197,7 +272,6 @@ function ScolariteHome() {
             </div>
           </div>
           
-          {/* 👉 AJOUT : Affichage conditionnel */}
           {isSearching && searchResults.length > 0 && (
             <div className="mt-4">
               <div className="flex justify-between items-center mb-3">
@@ -238,7 +312,6 @@ function ScolariteHome() {
             </div>
           )}
 
-          {/* 👉 AJOUT : Message si aucun résultat */}
           {isSearching && searchResults.length === 0 && searchTerm.length >= 2 && (
             <div className="mt-4 text-center text-gray-500">
               Aucun étudiant trouvé pour "{searchTerm}"
@@ -246,12 +319,11 @@ function ScolariteHome() {
           )}
         </div>
 
-        {/* 👉 AJOUT : Condition pour afficher filtres et absences */}
         {!isSearching && (
           <>
             {/* US30, US34 - Filtres */}
             <div className="bg-white p-6 rounded-lg shadow">
-              <h2 className="text-lg font-semibold mb-4">Filtrer les absences</h2>
+              <h2 className="text-lg font-semibold mb-4">Filtrer les absences et retards</h2>
               <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
                 <select
                   name="idGroupe"
@@ -336,52 +408,141 @@ function ScolariteHome() {
               </button>
             </div>
 
-            {/* US30, US31, US34 - Tableau des absences */}
+            {/* US30, US31, US34 - Tableau des absences avec pagination */}
             <div className="bg-white p-6 rounded-lg shadow">
-              <h2 className="text-lg font-semibold mb-4">Liste des absences ({absences.length})</h2>
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-lg font-semibold">
+                  Liste des absences et retards ({absences.length} total)
+                </h2>
+                {totalPages > 1 && (
+                  <p className="text-sm text-gray-600">
+                    Affichage {startIndex + 1} - {Math.min(endIndex, absences.length)} sur {absences.length}
+                  </p>
+                )}
+              </div>
+              
               {loading ? (
                 <div className="text-center py-8">
                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
                   <p className="mt-4 text-gray-600">Chargement...</p>
                 </div>
               ) : absences.length === 0 ? (
-                <p className="text-center text-gray-500 py-8">Aucune absence trouvée</p>
+                <p className="text-center text-gray-500 py-8">Aucune absence ou retard trouvé</p>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="bg-gray-50">
-                        <th className="px-4 py-3 text-left text-sm font-semibold">Étudiant</th>
-                        <th className="px-4 py-3 text-left text-sm font-semibold">Groupe</th>
-                        <th className="px-4 py-3 text-left text-sm font-semibold">Cours</th>
-                        <th className="px-4 py-3 text-left text-sm font-semibold">Date</th>
-                        <th className="px-4 py-3 text-left text-sm font-semibold">Horaire</th>
-                        <th className="px-4 py-3 text-left text-sm font-semibold">Enseignant</th>
-                        <th className="px-4 py-3 text-left text-sm font-semibold">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {absences.map((abs) => (
-                        <tr key={`${abs.id_etudiant}-${abs.id_cours}`} className="hover:bg-gray-50">
-                          <td className="px-4 py-3 border-b">{abs.prenom} {abs.nom}</td>
-                          <td className="px-4 py-3 border-b">{abs.nom_groupe}</td>
-                          <td className="px-4 py-3 border-b">{abs.nom_cours}</td>
-                          <td className="px-4 py-3 border-b">{new Date(abs.date_cours).toLocaleDateString('fr-FR')}</td>
-                          <td className="px-4 py-3 border-b">{abs.creneau}</td>
-                          <td className="px-4 py-3 border-b">{abs.enseignant_prenom} {abs.enseignant_nom}</td>
-                          <td className="px-4 py-3 border-b">
-                            <button
-                              onClick={() => editAppel(abs.id_appel)}
-                              className="text-blue-600 hover:underline"
-                            >
-                              Corriger <Wrench className="inline-block ml-1" />
-                            </button>
-                          </td>
+                <>
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="bg-gray-50">
+                          <th className="px-4 py-3 text-left text-sm font-semibold">Étudiant</th>
+                          <th className="px-4 py-3 text-left text-sm font-semibold">Groupe</th>
+                          <th className="px-4 py-3 text-left text-sm font-semibold">Cours</th>
+                          <th className="px-4 py-3 text-left text-sm font-semibold">Date</th>
+                          <th className="px-4 py-3 text-left text-sm font-semibold">Horaire</th>
+                          <th className="px-4 py-3 text-left text-sm font-semibold">Statut</th>
+                          <th className="px-4 py-3 text-left text-sm font-semibold">Enseignant</th>
+                          <th className="px-4 py-3 text-left text-sm font-semibold">Actions</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody>
+                        {paginatedAbsences.map((abs, idx) => (
+                          <tr key={`${abs.id_etudiant}-${abs.id_cours}-${idx}`} className="hover:bg-gray-50">
+                            <td className="px-4 py-3 border-b">{abs.prenom} {abs.nom}</td>
+                            <td className="px-4 py-3 border-b">{abs.nom_groupe}</td>
+                            <td className="px-4 py-3 border-b">{abs.nom_cours}</td>
+                            <td className="px-4 py-3 border-b">{new Date(abs.date_cours).toLocaleDateString('fr-FR')}</td>
+                            <td className="px-4 py-3 border-b">
+                              {abs.heure_debut && abs.heure_fin 
+                                ? `${abs.heure_debut} - ${abs.heure_fin}`
+                                : abs.creneau || '-'
+                              }
+                            </td>
+                            <td className="px-4 py-3 border-b">{renderStatut(abs)}</td>
+                            <td className="px-4 py-3 border-b">{abs.enseignant_prenom} {abs.enseignant_nom}</td>
+                            <td className="px-4 py-3 border-b">
+                              <button
+                                onClick={() => editAppel(abs.id_appel)}
+                                className="text-blue-600 hover:underline"
+                              >
+                                Corriger <Wrench className="inline-block ml-1" size={14} />
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Pagination */}
+                  {totalPages > 1 && (
+                    <div className="mt-6 flex items-center justify-between border-t pt-4">
+                      <div className="text-sm text-gray-600">
+                        Page {currentPage} sur {totalPages}
+                      </div>
+                      
+                      <div className="flex items-center gap-2">
+                        {/* Bouton précédent */}
+                        <button
+                          onClick={goToPreviousPage}
+                          disabled={currentPage === 1}
+                          className="px-3 py-2 border rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                        >
+                          <ChevronLeft size={16} />
+                          Précédent
+                        </button>
+
+                        {/* Numéros de page */}
+                        <div className="flex items-center gap-1">
+                          {getPageNumbers().map((page, idx) => (
+                            page === '...' ? (
+                              <span key={`ellipsis-${idx}`} className="px-3 py-2 text-gray-500">...</span>
+                            ) : (
+                              <button
+                                key={page}
+                                onClick={() => goToPage(page)}
+                                className={`px-3 py-2 rounded-lg ${
+                                  currentPage === page
+                                    ? 'bg-blue-600 text-white'
+                                    : 'border hover:bg-gray-100'
+                                }`}
+                              >
+                                {page}
+                              </button>
+                            )
+                          ))}
+                        </div>
+
+                        {/* Bouton suivant */}
+                        <button
+                          onClick={goToNextPage}
+                          disabled={currentPage === totalPages}
+                          className="px-3 py-2 border rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                        >
+                          Suivant
+                          <ChevronRight size={16} />
+                        </button>
+                      </div>
+
+                      {/* Sélecteur de page */}
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-gray-600">Aller à la page :</span>
+                        <input
+                          type="number"
+                          min="1"
+                          max={totalPages}
+                          value={currentPage}
+                          onChange={(e) => {
+                            const page = parseInt(e.target.value);
+                            if (page >= 1 && page <= totalPages) {
+                              goToPage(page);
+                            }
+                          }}
+                          className="w-16 px-2 py-1 border rounded-lg text-center"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           </>

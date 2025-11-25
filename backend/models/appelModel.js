@@ -33,7 +33,8 @@ SELECT
       'nom', et.nom,
       'prenom', et.prenom,
       'photo', et.photo,
-      'presence', ea.presence
+      'presence', ea.presence,
+      'minutes_retard', ea.minutes_retard
     ) ORDER BY et.nom, et.prenom
   ) as etudiants,
   COUNT(CASE WHEN ea.presence = 'present' THEN 1 END) AS nb_presents,
@@ -64,22 +65,21 @@ await client.query("BEGIN");
 
 await client.query("DELETE FROM eappel WHERE id_appel = $1", [idAppel]);
 
-// Map frontend presence codes to DB values
 const mapPresence = (value) => {
   if (value === 'P') return 'present';
   if (value === 'A') return 'absent';
   if (value === 'R') return 'retard';
   if (value === 'present' || value === 'absent' || value === 'retard') return value;
-  // fallback: coerce to string
   return String(value);
 };
 
 for (const p of presences) {
   const presenceValue = mapPresence(p.presence);
+  const minutesRetard = presenceValue === 'retard' ? (p.minutes_retard || null) : null;
   await client.query(
-    `INSERT INTO eappel (id_appel, id_etudiant, presence)
-     VALUES ($1, $2, $3)`,
-    [idAppel, p.id_etudiant, presenceValue]
+    `INSERT INTO eappel (id_appel, id_etudiant, presence, minutes_retard)
+     VALUES ($1, $2, $3, $4)`,
+    [idAppel, p.id_etudiant, presenceValue, minutesRetard]
   );
 }
 

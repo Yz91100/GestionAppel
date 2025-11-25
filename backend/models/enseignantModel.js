@@ -189,7 +189,8 @@ exports.findHistoriqueAppels = async (id) => {
           'nom', e.nom,
           'prenom', e.prenom,
           'photo', e.photo,
-          'presence', ea.presence
+          'presence', ea.presence,
+          'minutes_retard', ea.minutes_retard
         ) ORDER BY e.nom, e.prenom
       ) as etudiants
     FROM appel a

@@ -198,21 +198,25 @@ function TeacherHome() {
           const token = localStorage.getItem("token");
 
           const res = await fetch(
-            `${API_URL}/appel/${course.id_appel}/recap`,
+            `http://localhost:3000/api/appel/${course.id_appel}`,
             { headers: { Authorization: `Bearer ${token}` } }
           );
 
           const data = await res.json();
 
-          navigate(`/enseignant/appel/${course.id_appel}/review`, {
-            state: { appel: data.data },
-          });
+          if (!res.ok) {
+            alert("Erreur lors du chargement du récapitulatif");
+            return;
+          }
 
+          navigate(`/enseignant/appel/${course.id_appel}/review`, {
+            state: { appel: data.data }
+          });
         } catch (err) {
           alert("Erreur serveur : impossible de charger le récapitulatif");
         }
       }}
-      className="ml-4 px-4 py-2 bg-blue-200 text-blue-600 rounded-lg cursor-not-allowed"
+      className="ml-4 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
     >
       Voir récapitulatif
     </button>
