@@ -35,7 +35,6 @@ CREATE TABLE etudiants (
     id_etudiant SERIAL PRIMARY KEY,
     nom VARCHAR(100) NOT NULL,
     prenom VARCHAR(100) NOT NULL,
-    email VARCHAR(100) UNIQUE,
     photo VARCHAR(255)
 );
 
@@ -209,5 +208,9 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+ALTER TABLE eappel ADD COLUMN IF NOT EXISTS minutes_retard INTEGER;
 
+ALTER TABLE appel DROP CONSTRAINT IF EXISTS appel_statut_check;
+ALTER TABLE appel ADD CONSTRAINT appel_statut_check CHECK (statut IN ('en_cours', 'valide', 'annule', 'expire'));
+ALTER TABLE utilisateurs ADD COLUMN IF NOT EXISTS promotion VARCHAR(10);
 SELECT 'Base de donnees creee avec succes !' AS message;
