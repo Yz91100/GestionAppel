@@ -164,7 +164,6 @@ SELECT
     e.id_etudiant,
     e.nom,
     e.prenom,
-    e.email,
     g.id_groupe,
     g.nom_groupe,
     g.type_groupe,

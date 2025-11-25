@@ -1,15 +1,11 @@
-import { useNavigate, useLocation } from 'react-router-dom';
-
-export const useNavigationHistory = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  return {
-    goBack: () => navigate(-1),
-    goTo: (path) => navigate(path),
-    replace: (path) => navigate(path, { replace: true }),
-    currentPath: location.pathname
-  };
-};
+/**
+ * Hook de navigation simplifié
+ * L'historique est géré nativement par React Router et le navigateur
+ */
+export function useNavigationHistory() {
+  // Ce hook est maintenant vide - l'historique est géré par le navigateur
+  // On le garde pour éviter de casser les imports existants
+  return;
+}
 
 export default useNavigationHistory;
