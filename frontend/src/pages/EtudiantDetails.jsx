@@ -1,13 +1,10 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { useNavigationHistory } from '../hooks/useNavigationHistory';
+import { useParams } from 'react-router-dom';
 import { getHistoriqueEtudiant } from '../services/scolariteService';
 import BackButton from '../components/BackButton';
 
 function EtudiantDetails() {
   const { id } = useParams();
-  const navigate = useNavigate();
-  useNavigationHistory();
   const [historique, setHistorique] = useState([]);
   const [loading, setLoading] = useState(true);
 
