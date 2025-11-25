@@ -87,12 +87,6 @@ npm run dev
 - `id_invalide` ou `Cours non trouvé` : vérifiez que les `cours` existent en base ou lancez les scripts de seed.
 - Récapitulatif 0/0/0 : vérifier que la table `e_appel` contient bien des lignes liées à `id_appel` (exécutez `SELECT * FROM e_appel WHERE id_appel = <id>;`).
 
-## Tests manuels recommandés
-1. Lancer les seeds pour créer `test1234` et `scolarite`.
-2. Se connecter en `test1234` (enseignant) → ouvrir `http://localhost:5173/enseignant` : vérifier que les cours sont listés et regroupés par statut d'appel.
-3. Faire un appel, enregistrer et valider ; vérifier les counts (présents/absents/retards) dans le récapitulatif.
-4. Se connecter en `scolarite` → vérifier que l'appel validé est visible et que les absences apparaissent.
-
 ## Contribuer
 - Respecter la structure controllers/models/routes.
 - Ajouter tests unitaires/integration si possible.
@@ -102,7 +96,7 @@ npm run dev
 - ABBA Deya
 - EL JABOURI Wissal
 - NEBAG Omar 
-- Tadili Younès
+- TADILI Younès
 - ZEGHIDA Sarah
 
 ---
