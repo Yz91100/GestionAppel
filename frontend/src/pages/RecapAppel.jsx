@@ -8,7 +8,6 @@ export default function RecapAppel() {
   useNavigationHistory();
   const { idAppel } = useParams();
 
-  // Étudiants envoyés depuis AppelEnseignant
   const etudiants = location.state?.etudiants || [];
 
   if (etudiants.length === 0) {
@@ -19,19 +18,32 @@ export default function RecapAppel() {
     );
   }
 
-  // Séparation
-  const presents = etudiants.filter(e => e.presence === "present");
-  const retards = etudiants.filter(e => e.presence === "retard");
-  const absents = etudiants.filter(e => e.presence === "absent");
+  const presents = etudiants.filter(e => e.presence === "present" || e.presence === "P");
+  const retards = etudiants.filter(e => e.presence === "retard" || e.presence === "R");
+  const absents = etudiants.filter(e => e.presence === "absent" || e.presence === "A");
+
+  const renderEtudiantCard = (e) => (
+    <li key={e.id_etudiant} className="p-3 bg-white rounded-lg shadow-sm flex items-center gap-3">
+      <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center font-bold text-gray-600">
+        {e.prenom?.[0]}{e.nom?.[0]}
+      </div>
+      <div>
+        <span className="font-medium">{e.prenom} {e.nom}</span>
+        {(e.presence === "retard" || e.presence === "R") && e.minutes_retard && (
+          <span className="ml-2 text-blue-700 font-semibold">({e.minutes_retard} min)</span>
+        )}
+      </div>
+    </li>
+  );
 
   async function handleValider() {
     try {
       const token = localStorage.getItem("token");
 
-      // Normalisation
       const presencesBD = etudiants.map(e => ({
         id_etudiant: e.id_etudiant,
-        presence: e.presence
+        presence: e.presence,
+        minutes_retard: (e.presence === "retard" || e.presence === "R") ? (e.minutes_retard || null) : null
       }));
 
       const res = await fetch(`http://localhost:3000/api/appel/${idAppel}/valider`, {
@@ -68,54 +80,37 @@ export default function RecapAppel() {
         Récapitulatif de l'appel
       </h1>
 
-      {/* Grille */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         
-        {/* Présents */}
-        <div className="bg-green-50 p-6 rounded-xl shadow border border-green-200">
-          <h2 className="text-xl font-semibold text-green-800 mb-4">
+        <div className="bg-green-50 bg-opacity-50 p-6 rounded-xl shadow border border-green-300">
+          <h2 className="text-xl font-semibold text-green-800 mb-4 border-b-2 border-green-400 pb-2">
             ✔ Présents ({presents.length})
           </h2>
           <ul className="space-y-2">
-            {presents.map(e => (
-              <li key={e.id_etudiant} className="p-3 bg-white rounded-lg shadow-sm">
-                {e.prenom} {e.nom}
-              </li>
-            ))}
+            {presents.map(renderEtudiantCard)}
           </ul>
         </div>
 
-        {/* Retards */}
-        <div className="bg-blue-50 p-6 rounded-xl shadow border border-blue-200">
-          <h2 className="text-xl font-semibold text-blue-800 mb-4">
+        <div className="bg-blue-50 bg-opacity-50 p-6 rounded-xl shadow border border-blue-300">
+          <h2 className="text-xl font-semibold text-blue-800 mb-4 border-b-2 border-blue-400 pb-2">
             ⏱ Retards ({retards.length})
           </h2>
           <ul className="space-y-2">
-            {retards.map(e => (
-              <li key={e.id_etudiant} className="p-3 bg-white rounded-lg shadow-sm">
-                {e.prenom} {e.nom}
-              </li>
-            ))}
+            {retards.map(renderEtudiantCard)}
           </ul>
         </div>
 
-        {/* Absents */}
-        <div className="bg-red-50 p-6 rounded-xl shadow border border-red-200">
-          <h2 className="text-xl font-semibold text-red-800 mb-4">
+        <div className="bg-red-50 bg-opacity-50 p-6 rounded-xl shadow border border-red-300">
+          <h2 className="text-xl font-semibold text-red-800 mb-4 border-b-2 border-red-400 pb-2">
             ❌ Absents ({absents.length})
           </h2>
           <ul className="space-y-2">
-            {absents.map(e => (
-              <li key={e.id_etudiant} className="p-3 bg-white rounded-lg shadow-sm">
-                {e.prenom} {e.nom}
-              </li>
-            ))}
+            {absents.map(renderEtudiantCard)}
           </ul>
         </div>
 
       </div>
 
-      {/* Bouton confirmer */}
       <div className="mt-10 flex justify-center">
         <button
           onClick={handleValider}

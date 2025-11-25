@@ -16,7 +16,6 @@ function HistoriqueDetails() {
     );
   }
 
-  // Filtrer les étudiants par statut
   const presents = appel.etudiants.filter(e => e.presence === "present");
   const retards = appel.etudiants.filter(e => e.presence === "retard");
   const absents = appel.etudiants.filter(e => e.presence === "absent");
@@ -34,11 +33,16 @@ function HistoriqueDetails() {
         />
       ) : (
         <div className="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center text-white font-bold">
-          {etudiant.prenom[0]}{etudiant.nom[0]}
+          {etudiant.prenom?.[0]}{etudiant.nom?.[0]}
         </div>
       )}
       <div>
-        <p className="font-semibold">{etudiant.prenom} {etudiant.nom}</p>
+        <p className="font-semibold">
+          {etudiant.prenom} {etudiant.nom}
+          {etudiant.presence === "retard" && etudiant.minutes_retard && (
+            <span className="ml-2 text-blue-700 font-semibold">({etudiant.minutes_retard} min)</span>
+          )}
+        </p>
       </div>
     </div>
   );
@@ -66,9 +70,8 @@ function HistoriqueDetails() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* PRÉSENTS */}
-          <div className="bg-white p-6 rounded-lg shadow">
-            <h2 className="text-xl font-bold text-green-600 mb-4">
+          <div className="bg-green-50 bg-opacity-50 p-6 rounded-lg shadow border border-green-300">
+            <h2 className="text-xl font-bold text-green-600 mb-4 border-b-2 border-green-400 pb-2">
               ✓ Présents ({presents.length})
             </h2>
             <div className="space-y-3">
@@ -80,9 +83,8 @@ function HistoriqueDetails() {
             </div>
           </div>
 
-          {/* RETARDS */}
-          <div className="bg-white p-6 rounded-lg shadow">
-            <h2 className="text-xl font-bold text-orange-600 mb-4">
+          <div className="bg-blue-50 bg-opacity-50 p-6 rounded-lg shadow border border-blue-300">
+            <h2 className="text-xl font-bold text-blue-600 mb-4 border-b-2 border-blue-400 pb-2">
               ⏰ Retards ({retards.length})
             </h2>
             <div className="space-y-3">
@@ -94,9 +96,8 @@ function HistoriqueDetails() {
             </div>
           </div>
 
-          {/* ABSENTS */}
-          <div className="bg-white p-6 rounded-lg shadow">
-            <h2 className="text-xl font-bold text-red-600 mb-4">
+          <div className="bg-red-50 bg-opacity-50 p-6 rounded-lg shadow border border-red-300">
+            <h2 className="text-xl font-bold text-red-600 mb-4 border-b-2 border-red-400 pb-2">
               ✗ Absents ({absents.length})
             </h2>
             <div className="space-y-3">
