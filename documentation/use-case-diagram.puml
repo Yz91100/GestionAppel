@@ -28,9 +28,9 @@ rectangle "Système de Gestion de Présence" {
   }
   
   package "Gestion des Absences" {
-    usecase "Voir liste des absents d'un cours" as UC10
-    usecase "Voir récapitulatif semaine" as UC11
-    usecase "Voir historique étudiant" as UC12
+    usecase "Voir la liste des absents d'un cours" as UC10
+    usecase "Voir le récapitulatif de la semaine" as UC11
+    usecase "Consulter l'historique d'un étudiant" as UC12
     usecase "Rechercher un étudiant" as UC13
     usecase "Filtrer les absences" as UC14
     usecase "Voir détails d'un appel" as UC15
@@ -45,8 +45,8 @@ rectangle "Système de Gestion de Présence" {
   }
   
   package "Consultation" {
-    usecase "Voir liste des étudiants" as UC21
-    usecase "Voir détails d'un étudiant" as UC22
+    usecase "Voir la liste des étudiants" as UC21
+    usecase "Voir les détails d'un étudiant" as UC22
   }
 }
 
@@ -81,7 +81,7 @@ Scolarite --> UC20
 Scolarite --> UC21
 Scolarite --> UC22
 
-' Relations d'inclusion
+' Relations d'inclusion et extension
 UC6 --> UC7 : <<extend>>
 UC6 --> UC8 : <<extend>>
 UC7 --> UC9 : <<include>>
