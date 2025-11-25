@@ -38,6 +38,7 @@ async function handleLogin(req, res, next) {
       sub: utilisateur.id_utilisateur,
       login: utilisateur.login,
       role: utilisateur.role,
+      promotion: utilisateur.promotion || null  // Ajouter cette ligne
     };
     const token = jwt.sign(payload, secret, { expiresIn });
     // Succès: retourner token + infos de base

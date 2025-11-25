@@ -102,8 +102,9 @@ async function getHistoriqueEtudiant(idEtudiant) {
 /**
  * US34 - Filtres dynamiques (SANS DOUBLONS - Filtrage côté backend)
  * Seuls les appels validés sont pris en compte pour la scolarité
+ * Filtre par promotion de l'utilisateur scolarité connecté
  */
-async function getAbsencesFiltered(filters = {}) {
+async function getAbsencesFiltered(filters = {}, userPromotion = null) {
   const { idGroupe, idEnseignant, idMatiere, dateDebut, dateFin } = filters;
   
   let sql = `
@@ -135,6 +136,12 @@ async function getAbsencesFiltered(filters = {}) {
   
   const params = [];
   
+  // Filtre par promotion de la scolarité connectée
+  if (userPromotion) {
+    sql += ` AND g.promotion = $${params.length + 1}`;
+    params.push(userPromotion);
+  }
+  
   if (idGroupe) {
     sql += ` AND c.id_groupe = $${params.length + 1}`;
     params.push(idGroupe);
@@ -164,10 +171,10 @@ async function getAbsencesFiltered(filters = {}) {
 
 
 /**
- * US33 - Recherche étudiant
+ * US33 - Recherche étudiant (filtrée par promotion)
  */
-async function searchEtudiants(searchTerm) {
-  const sql = `
+async function searchEtudiants(searchTerm, userPromotion = null) {
+  let sql = `
     SELECT 
       e.id_etudiant,
       e.nom,
@@ -179,11 +186,66 @@ async function searchEtudiants(searchTerm) {
     LEFT JOIN e_groupe eg ON e.id_etudiant = eg.id_etudiant
     LEFT JOIN groupe g ON eg.id_groupe = g.id_groupe
     LEFT JOIN eappel ea ON e.id_etudiant = ea.id_etudiant
-    WHERE LOWER(e.nom) LIKE LOWER($1) OR LOWER(e.prenom) LIKE LOWER($1)
+    WHERE (LOWER(e.nom) LIKE LOWER($1) OR LOWER(e.prenom) LIKE LOWER($1))
+  `;
+  
+  const params = [`%${searchTerm}%`];
+  
+  // Filtre par promotion de la scolarité connectée
+  if (userPromotion) {
+    sql += ` AND g.promotion = $2`;
+    params.push(userPromotion);
+  }
+  
+  sql += `
     GROUP BY e.id_etudiant, e.nom, e.prenom, e.photo
     ORDER BY e.nom, e.prenom
   `;
-  const { rows } = await query(sql, [`%${searchTerm}%`]);
+  
+  const { rows } = await query(sql, params);
+  return rows;
+}
+
+/**
+ * US33 - Historique complet d'un étudiant (avec vérification promotion)
+ */
+async function getHistoriqueEtudiant(idEtudiant, userPromotion = null) {
+  // D'abord vérifier que l'étudiant appartient à la promotion de la scolarité
+  if (userPromotion) {
+    const checkSql = `
+      SELECT 1 FROM etudiants e
+      JOIN e_groupe eg ON e.id_etudiant = eg.id_etudiant
+      JOIN groupe g ON eg.id_groupe = g.id_groupe
+      WHERE e.id_etudiant = $1 AND g.promotion = $2
+      LIMIT 1
+    `;
+    const { rows: checkRows } = await query(checkSql, [idEtudiant, userPromotion]);
+    if (checkRows.length === 0) {
+      return null; // Étudiant non autorisé pour cette scolarité
+    }
+  }
+  
+  const sql = `
+    SELECT 
+      c.id_cours,
+      m.nom_cours,
+      c.date_cours,
+      TO_CHAR(c.heure_debut, 'HH24:MI') AS heure_debut,
+      TO_CHAR(c.heure_fin, 'HH24:MI') AS heure_fin,
+      ea.presence,
+      ea.minutes_retard,
+      u.nom as enseignant_nom,
+      u.prenom as enseignant_prenom,
+      a.date_appel
+    FROM eappel ea
+    JOIN appel a ON ea.id_appel = a.id_appel
+    JOIN cours c ON a.id_cours = c.id_cours
+    JOIN matiere m ON c.id_matiere = m.id_matiere
+    LEFT JOIN utilisateurs u ON c.id_enseignant = u.id_utilisateur
+    WHERE ea.id_etudiant = $1
+    ORDER BY c.date_cours DESC, heure_debut DESC
+  `;
+  const { rows } = await query(sql, [idEtudiant]);
   return rows;
 }
 
@@ -266,8 +328,18 @@ async function updateAppel(idAppel, presences) {
 /**
  * Listes pour filtres
  */
-async function getAllGroupes() {
-  const { rows } = await query('SELECT * FROM groupe ORDER BY nom_groupe');
+async function getAllGroupes(userPromotion = null) {
+  let sql = 'SELECT * FROM groupe';
+  const params = [];
+  
+  if (userPromotion) {
+    sql += ' WHERE promotion = $1';
+    params.push(userPromotion);
+  }
+  
+  sql += ' ORDER BY nom_groupe';
+  
+  const { rows } = await query(sql, params);
   return rows;
 }
 

@@ -27,22 +27,13 @@ async function handleGetAbsencesWeek(req, res, next) {
   }
 }
 
-// US33
-async function handleGetHistoriqueEtudiant(req, res, next) {
-  try {
-    const { idEtudiant } = req.params;
-    const historique = await scolariteModel.getHistoriqueEtudiant(idEtudiant);
-    res.json({ success: true, data: historique });
-  } catch (error) {
-    next(error);
-  }
-}
-
 // US34
 async function handleGetAbsencesFiltered(req, res, next) {
   try {
     const filters = req.query;
-    const absences = await scolariteModel.getAbsencesFiltered(filters);
+    // Récupérer la promotion de l'utilisateur scolarité connecté
+    const userPromotion = req.user?.promotion || null;
+    const absences = await scolariteModel.getAbsencesFiltered(filters, userPromotion);
     res.json({ success: true, data: absences });
   } catch (error) {
     next(error);
@@ -56,8 +47,30 @@ async function handleSearchEtudiants(req, res, next) {
     if (!q || q.trim().length < 2) {
       return res.status(400).json({ error: 'Minimum 2 caractères requis' });
     }
-    const etudiants = await scolariteModel.searchEtudiants(q);
+    // Récupérer la promotion de l'utilisateur scolarité connecté
+    const userPromotion = req.user?.promotion || null;
+    const etudiants = await scolariteModel.searchEtudiants(q, userPromotion);
     res.json({ success: true, data: etudiants });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// US33
+async function handleGetHistoriqueEtudiant(req, res, next) {
+  try {
+    const { idEtudiant } = req.params;
+    // Récupérer la promotion de l'utilisateur scolarité connecté
+    const userPromotion = req.user?.promotion || null;
+    const historique = await scolariteModel.getHistoriqueEtudiant(idEtudiant, userPromotion);
+    
+    if (historique === null) {
+      return res.status(403).json({ 
+        error: "Accès refusé : cet étudiant n'appartient pas à votre promotion." 
+      });
+    }
+    
+    res.json({ success: true, data: historique });
   } catch (error) {
     next(error);
   }
@@ -108,7 +121,9 @@ async function handleUpdateAppel(req, res, next) {
 // Listes pour filtres
 async function handleGetGroupes(req, res, next) {
   try {
-    const groupes = await scolariteModel.getAllGroupes();
+    // Récupérer la promotion de l'utilisateur scolarité connecté
+    const userPromotion = req.user?.promotion || null;
+    const groupes = await scolariteModel.getAllGroupes(userPromotion);
     res.json({ success: true, data: groupes });
   } catch (error) {
     next(error);
