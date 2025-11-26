@@ -9,7 +9,7 @@ function UserManagement() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [selectedRole, setSelectedRole] = useState('all');
-  
+
   // État du formulaire
   const [formData, setFormData] = useState({
     login: '',
@@ -19,7 +19,7 @@ function UserManagement() {
     prenom: '',
     email: ''
   });
-  
+
   // États pour la suppression
   const [deleting, setDeleting] = useState(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -33,12 +33,12 @@ function UserManagement() {
     setLoading(true);
     try {
       const data = await getAllUtilisateurs();
-      console.log('📥 Données reçues:', data, 'Type:', Array.isArray(data) ? 'Array' : typeof data);
+      console.log('Données reçues:', data, 'Type:', Array.isArray(data) ? 'Array' : typeof data);
       setUtilisateurs(data);
       setError('');
     } catch (err) {
       setError('Erreur lors du chargement des utilisateurs');
-      console.error('❌ Erreur:', err);
+      console.error('Erreur:', err);
     } finally {
       setLoading(false);
     }
@@ -54,7 +54,7 @@ function UserManagement() {
 
   const handleAddUser = async (e) => {
     e.preventDefault();
-    
+
     if (!formData.login || !formData.mot_de_passe || !formData.role || !formData.nom || !formData.prenom || !formData.email) {
       setError('Tous les champs sont requis');
       return;
@@ -64,7 +64,7 @@ function UserManagement() {
       setLoading(true);
       setError('');
       await addUtilisateur(formData);
-      setSuccess('✅ Utilisateur ajouté avec succès!');
+      setSuccess('Utilisateur ajouté avec succès!');
       setFormData({
         login: '',
         mot_de_passe: '',
@@ -94,7 +94,7 @@ function UserManagement() {
       setDeleting(toDelete.id_utilisateur);
       setError('');
       await deleteUtilisateur(toDelete.id_utilisateur);
-      setSuccess(`✅ Utilisateur ${toDelete.prenom} ${toDelete.nom} supprimé!`);
+      setSuccess(`Utilisateur ${toDelete.prenom} ${toDelete.nom} supprimé!`);
       setShowDeleteModal(false);
       setTimeout(() => setSuccess(''), 3000);
       loadUtilisateurs();

@@ -1,8 +1,6 @@
 const appelModel = require("../models/appelModel");
 
-// =========================
 // ENSEIGNANT – ENREGISTRER
-// =========================
 async function handleEnregistrerAppel(req, res, next) {
   try {
     const { idAppel: idAppelParam } = req.params;
@@ -16,7 +14,7 @@ async function handleEnregistrerAppel(req, res, next) {
 
     // Vérifier que c’est SON cours
     if (appel.id_enseignant !== req.user.sub) {
-    return res.status(403).json({ error: "Accès interdit : ce cours ne vous appartient pas." });
+      return res.status(403).json({ error: "Accès interdit : ce cours ne vous appartient pas." });
     }
 
 
@@ -52,9 +50,7 @@ async function handleEnregistrerAppel(req, res, next) {
   }
 }
 
-// =========================
 // ENSEIGNANT – RÉCAPITULATIF
-// =========================
 async function handleRecapAppel(req, res, next) {
   try {
     const { idAppel: idAppelParam } = req.params;
@@ -62,9 +58,9 @@ async function handleRecapAppel(req, res, next) {
     if (!Number.isInteger(idAppel) || idAppel <= 0) {
       return res.status(400).json({ error: 'idAppel invalide' });
     }
-    
-    // 🔒 Vérification : seul l'enseignant du cours peut voir ce récap
-    
+
+    // Vérification : seul l'enseignant du cours peut voir ce récap
+
     const appelCours = await appelModel.getAppelWithCours(idAppel);
 
     if (!appelCours) {
@@ -89,9 +85,7 @@ async function handleRecapAppel(req, res, next) {
   }
 }
 
-// =========================
 // ENSEIGNANT – VALIDER
-// =========================
 async function handleValiderAppel(req, res, next) {
   try {
     const { idAppel: idAppelParam } = req.params;
@@ -104,7 +98,7 @@ async function handleValiderAppel(req, res, next) {
     const appel = await appelModel.getAppelWithCours(idAppel);
     // Vérifier que c’est SON cours
     if (appel.id_enseignant !== req.user.sub) {
-    return res.status(403).json({ error: "Accès interdit : ce cours ne vous appartient pas." });
+      return res.status(403).json({ error: "Accès interdit : ce cours ne vous appartient pas." });
     }
 
     // Vérifier format
@@ -141,14 +135,6 @@ async function handleValiderAppel(req, res, next) {
     next(error);
   }
 }
-
-
-
-
-
-
-
-
 
 module.exports = {
   handleEnregistrerAppel,

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useNavigationHistory } from "../hooks/useNavigationHistory";
 import { getEtudiantsByCours, createAppel } from "../services/etudiantsService";
 import BackButton from "../components/BackButton";
 
@@ -8,7 +7,6 @@ import BackButton from "../components/BackButton";
 function AppelEnseignant() {
   const { id } = useParams();
   const navigate = useNavigate();
-  useNavigationHistory();
 
   const [etudiants, setEtudiants] = useState([]);
   const [recherche, setRecherche] = useState("");
@@ -86,7 +84,7 @@ function AppelEnseignant() {
   async function handleSave() {
     try {
       if (appelStatut === 'valide') {
-        setMessage("❌ Impossible d'enregistrer : appel déjà validé");
+        setMessage("Impossible d'enregistrer : appel déjà validé");
         setTimeout(() => setMessage(""), 3000);
         return;
       }
@@ -110,16 +108,18 @@ function AppelEnseignant() {
       const data = await res.json();
 
       if (!res.ok) {
-        setMessage("❌ " + (data.error || "Erreur lors de l'enregistrement"));
+        setMessage(data.error || "Erreur lors de l'enregistrement");
         setTimeout(() => setMessage(""), 3000);
         return;
       }
 
-      setMessage("✔ Appel enregistré avec succès !");
+      setMessage("Appel enregistré avec succès !");
+
+      setMessage("Appel enregistré avec succès !");
       setTimeout(() => setMessage(""), 3000);
 
     } catch (err) {
-      setMessage("❌ Erreur serveur.");
+      setMessage("Erreur serveur.");
       setTimeout(() => setMessage(""), 3000);
     }
   }
@@ -155,7 +155,7 @@ function AppelEnseignant() {
       <div className="mb-6">
         <BackButton />
       </div>
-      
+
       {message && (
         <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-lg shadow">
           {message}
@@ -163,7 +163,7 @@ function AppelEnseignant() {
       )}
 
       <h1 className="text-4xl font-bold mb-6 tracking-tight text-gray-800">
-        Prise d'appel — Cours {id}
+        Prise d'appel - Cours {id}
       </h1>
 
       {error && (
@@ -195,7 +195,7 @@ function AppelEnseignant() {
         disabled={saving || appelStatut === 'valide'}
         className="mb-6 px-5 py-2 bg-green-600 text-white rounded-lg shadow hover:bg-green-700 transition disabled:opacity-50"
       >
-        ✔ Tout le monde présent
+        Tout le monde présent
       </button>
 
       <div className="space-y-4">
@@ -221,11 +221,10 @@ function AppelEnseignant() {
                 <button
                   onClick={() => setPresence(e.id_etudiant, "P")}
                   disabled={saving || appelStatut === 'valide'}
-                  className={`px-4 py-2 rounded-lg font-bold transition disabled:opacity-50 ${
-                    e.presence === "P"
+                  className={`px-4 py-2 rounded-lg font-bold transition disabled:opacity-50 ${e.presence === "P"
                       ? "bg-green-600 text-white shadow"
                       : "bg-green-100 text-green-800 hover:bg-green-200"
-                  }`}
+                    }`}
                 >
                   P
                 </button>
@@ -233,11 +232,10 @@ function AppelEnseignant() {
                 <button
                   onClick={() => setPresence(e.id_etudiant, "R")}
                   disabled={saving || appelStatut === 'valide'}
-                  className={`px-4 py-2 rounded-lg font-bold transition disabled:opacity-50 ${
-                    e.presence === "R"
+                  className={`px-4 py-2 rounded-lg font-bold transition disabled:opacity-50 ${e.presence === "R"
                       ? "bg-blue-600 text-white shadow"
                       : "bg-blue-100 text-blue-800 hover:bg-blue-200"
-                  }`}
+                    }`}
                 >
                   R
                 </button>
@@ -245,11 +243,10 @@ function AppelEnseignant() {
                 <button
                   onClick={() => setPresence(e.id_etudiant, "A")}
                   disabled={saving || appelStatut === 'valide'}
-                  className={`px-4 py-2 rounded-lg font-bold transition disabled:opacity-50 ${
-                    e.presence === "A"
+                  className={`px-4 py-2 rounded-lg font-bold transition disabled:opacity-50 ${e.presence === "A"
                       ? "bg-red-600 text-white shadow"
                       : "bg-red-100 text-red-800 hover:bg-red-200"
-                  }`}
+                    }`}
                 >
                   A
                 </button>
@@ -264,11 +261,10 @@ function AppelEnseignant() {
                     <button
                       key={min}
                       onClick={() => setMinutesRetard(e.id_etudiant, min)}
-                      className={`px-3 py-1 rounded-lg text-sm font-medium transition ${
-                        e.minutes_retard === min
+                      className={`px-3 py-1 rounded-lg text-sm font-medium transition ${e.minutes_retard === min
                           ? "bg-blue-600 text-white"
                           : "bg-white text-blue-800 border border-blue-300 hover:bg-blue-100"
-                      }`}
+                        }`}
                     >
                       {min} min
                     </button>
@@ -291,7 +287,7 @@ function AppelEnseignant() {
       <button
         onClick={() => {
           if (!idAppel) {
-            console.error("❌ idAppel non chargé !");
+            console.error("idAppel non chargé !");
             return;
           }
 
@@ -299,9 +295,9 @@ function AppelEnseignant() {
             ...e,
             presence:
               e.presence === "P" ? "present" :
-              e.presence === "R" ? "retard" :
-              e.presence === "A" ? "absent" :
-              e.presence,
+                e.presence === "R" ? "retard" :
+                  e.presence === "A" ? "absent" :
+                    e.presence,
             minutes_retard: e.presence === "R" ? e.minutes_retard : null
           }));
 

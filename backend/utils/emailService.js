@@ -7,12 +7,12 @@ const initializeMailer = () => {
   if (!transporter) {
     const emailUser = process.env.EMAIL_FROM;
     const emailPassword = process.env.EMAIL_PASSWORD;
-    
+
     if (!emailUser || !emailPassword) {
-      console.error('❌ EMAIL_FROM ou EMAIL_PASSWORD non défini dans .env');
+      console.error('EMAIL_FROM ou EMAIL_PASSWORD non défini dans .env');
       throw new Error('Configuration email incomplète');
     }
-    
+
     try {
       transporter = nodemailer.createTransport({
         service: 'gmail',
@@ -22,7 +22,7 @@ const initializeMailer = () => {
         },
       });
     } catch (error) {
-      console.error('❌ Erreur lors de l\'initialisation de Nodemailer:', error.message);
+      console.error('Erreur lors de l\'initialisation de Nodemailer:', error.message);
       throw error;
     }
   }
@@ -33,7 +33,7 @@ exports.sendResetEmail = async (email, resetToken) => {
   try {
     const mailer = initializeMailer();
     const resetUrl = `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`;
-    
+
     const mailOptions = {
       from: process.env.EMAIL_FROM,
       to: email,
@@ -52,7 +52,7 @@ exports.sendResetEmail = async (email, resetToken) => {
           <div style="text-align: center; margin: 30px 0;">
             <a href="${resetUrl}" 
                style="display: inline-block; padding: 14px 28px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; font-size: 16px; font-weight: bold;">
-              🔒 Réinitialiser mon mot de passe
+              Réinitialiser mon mot de passe
             </a>
           </div>
           
@@ -76,16 +76,14 @@ exports.sendResetEmail = async (email, resetToken) => {
     await mailer.sendMail(mailOptions);
     return true;
   } catch (error) {
-    console.error('❌ Erreur lors de l\'envoi de l\'email:', error.message);
+    console.error('Erreur lors de l\'envoi de l\'email:', error.message);
     throw error;
   }
 };
 
 
 
-
 //Notification 20 min avant la fin du cours  
-
 
 exports.sendNotificationEmail = async (email, nomCours, heureFin) => {
   try {
@@ -94,17 +92,17 @@ exports.sendNotificationEmail = async (email, nomCours, heureFin) => {
     const mailOptions = {
       from: process.env.EMAIL_FROM,
       to: email,
-      subject: `⏰ Rappel : appel pour le cours "${nomCours}"`,
+      subject: `Rappel : appel pour le cours "${nomCours}"`,
       html: `
         <div style="font-family: Arial, sans-serif; padding: 20px;">
-          <h2>⏰ Rappel automatique</h2>
+          <h2>Rappel automatique</h2>
           <p>Bonjour,</p>
           <p>
             Votre cours <strong>${nomCours}</strong> se termine à <strong>${heureFin}</strong>.
             <br>Il reste moins de <strong>20 minutes</strong>.  
           </p>
 
-          <p><strong>Pensez à faire l’appel !</strong></p>
+          <p><strong>Pensez à faire l'appel !</strong></p>
 
           <br>
           <p style="color: #666; font-size: 12px;">
@@ -116,11 +114,11 @@ exports.sendNotificationEmail = async (email, nomCours, heureFin) => {
     };
 
     await mailer.sendMail(mailOptions);
-    console.log("📧 Email de rappel envoyé à :", email);
+    console.log("Email de rappel envoyé à :", email);
     return true;
 
   } catch (error) {
-    console.error("❌ Erreur envoi mail notification:", error.message);
+    console.error("Erreur envoi mail notification:", error.message);
     throw error;
   }
 };

@@ -6,7 +6,7 @@ function HistoriqueAppels() {
   const [appels, setAppels] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  
+
   const user = JSON.parse(localStorage.getItem("user"));
   const idEnseignant = user?.id_utilisateur;
 
@@ -27,14 +27,14 @@ function HistoriqueAppels() {
   };
 
   const viewDetails = (appel) => {
-    navigate(`/enseignant/historique/details/${appel.id_appel}`, { 
-      state: { 
+    navigate(`/enseignant/historique/details/${appel.id_appel}`, {
+      state: {
         appel: {
           ...appel,
           etudiants: appel.etudiants
         },
         readOnly: true
-      } 
+      }
     });
   };
 
@@ -86,13 +86,13 @@ function HistoriqueAppels() {
                   <div className="text-right space-y-2">
                     <div className="flex gap-4">
                       <span className="text-green-600 font-semibold">
-                        ✓ {appel.nb_presents} présents
+                        {appel.nb_presents} présents
                       </span>
                       <span className="text-blue-600 font-semibold">
-                        ⏰ {appel.nb_retards} retards
+                        {appel.nb_retards} retards
                       </span>
                       <span className="text-red-600 font-semibold">
-                        ✗ {appel.nb_absents} absents
+                        {appel.nb_absents} absents
                       </span>
                     </div>
                     <button

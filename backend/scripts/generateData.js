@@ -17,11 +17,11 @@ const SALT_ROUNDS = 10;
 const PROMOTIONS = ["FISE1", "FISE2", "FISE3", "BACHELOR"];
 const GROUPES_PAR_PROMO = ["A", "B", "C", "D"];
 const NOMS = [
-  "Dupont", "Martin", "Bernard", "Thomas", "Robert", "Petit", "Durand", 
+  "Dupont", "Martin", "Bernard", "Thomas", "Robert", "Petit", "Durand",
   "Lefevre", "Michel", "Garcia", "Martinez", "Hernandez", "Lopez", "Gonzalez",
   "Wilson", "Anderson", "Taylor", "Moore", "Jackson", "Martin", "Lee",
   "Perez", "Thompson", "White", "Harris", "Young", "King", "Wright",
-  "Lopez", "Hill", "Scott", "Green", "Adams", "Nelson", "Carter", "Roberts"
+  "Lopez", "Hill", "Scott", "Green", "AdAMS", "Nelson", "Carter", "Roberts"
 ];
 
 const PRENOMS_ETUDIANT = [
@@ -61,14 +61,14 @@ async function hashPassword(password) {
 function estEnVacances(date) {
   const mois = date.getMonth();
   const jour = date.getDate();
-  
+
   if (mois === 6 || mois === 7) return true;
   if (mois === 9 && jour >= 24) return true;
   if (mois === 11 && jour >= 17) return true;
   if (mois === 0 && jour <= 5) return true;
   if (mois === 1 && jour >= 10 && jour <= 18) return true;
   if (mois === 3 && jour >= 10 && jour <= 18) return true;
-  
+
   return false;
 }
 
@@ -82,8 +82,8 @@ function estJourOuvrable(date) {
 // ============================================================================
 
 async function generateGroupes() {
-  console.log("📦 Génération des groupes...");
-  
+  console.log("Génération des groupes...");
+
   const groupes = [];
   for (const promo of PROMOTIONS) {
     for (const groupe of GROUPES_PAR_PROMO) {
@@ -103,8 +103,8 @@ async function generateGroupes() {
       [groupe.nom_groupe, groupe.type_groupe, groupe.promotion]
     );
   }
-  
-  console.log(`✅ ${groupes.length} groupes créés`);
+
+  console.log(`${groupes.length} groupes créés`);
   return groupes;
 }
 
@@ -113,15 +113,15 @@ async function generateGroupes() {
 // ============================================================================
 
 async function generateEtudiants(count = 200) {
-  console.log(`📚 Génération de ${count} étudiants...`);
-  
+  console.log(`Génération de ${count} étudiants...`);
+
   const photos = ["photo.png", "chaine.jpg"];
 
   for (let i = 0; i < count; i++) {
     const nom = getRandomElement(NOMS);
     const prenom = getRandomElement(PRENOMS_ETUDIANT);
     const photo = getRandomElement(photos);
-    
+
     await pool.query(
       `INSERT INTO etudiants (nom, prenom, photo)
        VALUES ($1, $2, $3)`,
@@ -129,7 +129,7 @@ async function generateEtudiants(count = 200) {
     );
   }
 
-  console.log(`✅ ${count} étudiants créés`);
+  console.log(`${count} étudiants créés`);
 }
 
 // ============================================================================
@@ -137,7 +137,7 @@ async function generateEtudiants(count = 200) {
 // ============================================================================
 
 async function assignEtudiantsToGroupes() {
-  console.log("🔗 Affectation des étudiants aux groupes...");
+  console.log("Affectation des étudiants aux groupes...");
 
   const { rows: groupes } = await pool.query("SELECT id_groupe, nom_groupe FROM groupe");
   const { rows: etudiants } = await pool.query("SELECT id_etudiant FROM etudiants");
@@ -146,7 +146,7 @@ async function assignEtudiantsToGroupes() {
 
   for (let i = 0; i < etudiants.length; i++) {
     const groupe = groupes[i % groupes.length];
-    
+
     try {
       await pool.query(
         `INSERT INTO e_groupe (id_etudiant, id_groupe)
@@ -160,7 +160,7 @@ async function assignEtudiantsToGroupes() {
     }
   }
 
-  console.log(`✅ ${assignmentCount} étudiants affectés aux groupes`);
+  console.log(`${assignmentCount} étudiants affectés aux groupes`);
 }
 
 // ============================================================================
@@ -168,7 +168,7 @@ async function assignEtudiantsToGroupes() {
 // ============================================================================
 
 async function generateScolarites() {
-  console.log("👤 Création des 4 scolarités (1 par promo)...");
+  console.log("Création des 4 scolarités (1 par promo)...");
 
   const scolarites = [
     { login: "scola_fise1", nom: "Scolarité", prenom: "FISE1", email: "scola_fise1@example.com", promotion: "FISE1" },
@@ -188,7 +188,7 @@ async function generateScolarites() {
     );
   }
 
-  console.log(`✅ 4 scolarités créées`);
+  console.log(`4 scolarités créées`);
 }
 
 // ============================================================================
@@ -196,7 +196,7 @@ async function generateScolarites() {
 // ============================================================================
 
 async function generateEnseignants(count = 30) {
-  console.log(`👨‍🏫 Génération de ${count} enseignants...`);
+  console.log(`Génération de ${count} enseignants...`);
 
   const hashedPassword = await hashPassword("future");
 
@@ -214,7 +214,7 @@ async function generateEnseignants(count = 30) {
     );
   }
 
-  console.log(`✅ ${count} enseignants créés`);
+  console.log(`${count} enseignants créés`);
 }
 
 // ============================================================================
@@ -222,7 +222,7 @@ async function generateEnseignants(count = 30) {
 // ============================================================================
 
 async function generateMatieres() {
-  console.log("📖 Création des matières...");
+  console.log("Création des matières...");
 
   for (const matiere of MATIERES) {
     await pool.query(
@@ -233,7 +233,7 @@ async function generateMatieres() {
     );
   }
 
-  console.log(`✅ ${MATIERES.length} matières créées`);
+  console.log(`${MATIERES.length} matières créées`);
 }
 
 // ============================================================================
@@ -241,7 +241,7 @@ async function generateMatieres() {
 // ============================================================================
 
 async function generateCours(yearsBack = 10) {
-  console.log(`📅 Génération des cours (${yearsBack} années scolaires)...`);
+  console.log(`Génération des cours (${yearsBack} années scolaires)...`);
 
   const { rows: groupes } = await pool.query("SELECT id_groupe FROM groupe");
   const { rows: matieres } = await pool.query("SELECT id_matiere FROM matiere");
@@ -266,8 +266,8 @@ async function generateCours(yearsBack = 10) {
   for (let yearOffset = 0; yearOffset < yearsBack; yearOffset++) {
     const annee = currentYear - yearOffset;
     const anneeScolaireDebut = annee - 1;
-    
-    console.log(`   📆 Année scolaire ${anneeScolaireDebut}-${annee}...`);
+
+    console.log(`   Année scolaire ${anneeScolaireDebut}-${annee}...`);
 
     const moisScolaires = [
       { annee: anneeScolaireDebut, mois: 8 },
@@ -284,12 +284,12 @@ async function generateCours(yearsBack = 10) {
 
     for (const { annee: a, mois: m } of moisScolaires) {
       const joursParMois = new Date(a, m + 1, 0).getDate();
-      
+
       for (let jour = 1; jour <= joursParMois; jour++) {
         const date = new Date(a, m, jour);
-        
+
         if (!estJourOuvrable(date) || estEnVacances(date)) continue;
-        
+
         const dateStr = date.toISOString().split('T')[0];
 
         for (const groupe of groupes) {
@@ -311,36 +311,36 @@ async function generateCours(yearsBack = 10) {
     }
   }
 
-  console.log(`   💾 Insertion de ${coursBatch.length} cours par batch...`);
+  console.log(`   Insertion de ${coursBatch.length} cours par batch...`);
   const BATCH_SIZE = 1000;
-  
+
   for (let i = 0; i < coursBatch.length; i += BATCH_SIZE) {
     const batch = coursBatch.slice(i, i + BATCH_SIZE);
-    
+
     const values = [];
     const placeholders = [];
     let paramIndex = 1;
-    
+
     for (const row of batch) {
       placeholders.push(`($${paramIndex}, $${paramIndex + 1}, $${paramIndex + 2}, $${paramIndex + 3}, $${paramIndex + 4}, $${paramIndex + 5})`);
       values.push(...row);
       paramIndex += 6;
     }
-    
+
     await pool.query(
       `INSERT INTO cours (id_matiere, id_enseignant, id_groupe, date_cours, heure_debut, heure_fin)
        VALUES ${placeholders.join(', ')}`,
       values
     );
-    
+
     coursCount += batch.length;
-    
+
     if ((i + BATCH_SIZE) % 10000 === 0 || i + BATCH_SIZE >= coursBatch.length) {
       console.log(`      Progression: ${Math.min(i + BATCH_SIZE, coursBatch.length)}/${coursBatch.length} cours`);
     }
   }
 
-  console.log(`✅ ${coursCount} cours créés`);
+  console.log(`${coursCount} cours créés`);
 }
 
 // ============================================================================
@@ -348,7 +348,7 @@ async function generateCours(yearsBack = 10) {
 // ============================================================================
 
 async function generateAppels() {
-  console.log("📋 Génération des appels pour les cours passés...");
+  console.log("Génération des appels pour les cours passés...");
 
   const { rows: cours } = await pool.query(
     `SELECT id_cours, date_cours 
@@ -356,26 +356,26 @@ async function generateAppels() {
      WHERE date_cours < CURRENT_DATE`
   );
 
-  console.log(`   📊 ${cours.length} cours passés trouvés`);
+  console.log(`   ${cours.length} cours passés trouvés`);
 
   const coursAvecAppel = cours.filter(() => Math.random() < 0.9);
-  
+
   const BATCH_SIZE = 1000;
   let appelsCount = 0;
 
   for (let i = 0; i < coursAvecAppel.length; i += BATCH_SIZE) {
     const batch = coursAvecAppel.slice(i, i + BATCH_SIZE);
-    
+
     const values = [];
     const placeholders = [];
     let paramIndex = 1;
-    
+
     for (const c of batch) {
       placeholders.push(`($${paramIndex}, $${paramIndex + 1}, 'valide')`);
       values.push(c.id_cours, c.date_cours);
       paramIndex += 2;
     }
-    
+
     try {
       await pool.query(
         `INSERT INTO appel (id_cours, date_appel, statut)
@@ -395,16 +395,16 @@ async function generateAppels() {
             [c.id_cours, c.date_cours]
           );
           appelsCount++;
-        } catch (e) {}
+        } catch (e) { }
       }
     }
-    
+
     if ((i + BATCH_SIZE) % 10000 === 0 || i + BATCH_SIZE >= coursAvecAppel.length) {
       console.log(`      Progression: ${Math.min(i + BATCH_SIZE, coursAvecAppel.length)}/${coursAvecAppel.length} appels`);
     }
   }
 
-  console.log(`✅ ${appelsCount} appels créés`);
+  console.log(`${appelsCount} appels créés`);
 }
 
 // ============================================================================
@@ -412,7 +412,7 @@ async function generateAppels() {
 // ============================================================================
 
 async function generateEappel() {
-  console.log("🚫 Génération des présences/absences (eappel)...");
+  console.log("Génération des présences/absences (eappel)...");
 
   const { rows: appels } = await pool.query(
     `SELECT a.id_appel, c.id_groupe
@@ -436,16 +436,16 @@ async function generateEappel() {
   const presences = ["present", "absent", "retard"];
 
   const eappelBatch = [];
-  
+
   for (const appel of appels) {
     const etudiants = groupeEtudiants[appel.id_groupe] || [];
-    
+
     for (const idEtudiant of etudiants) {
       // 85% présent, 10% absent, 5% retard
       const rand = Math.random();
       let presence;
       let minutesRetard = null;
-      
+
       if (rand < 0.85) {
         presence = "present";
       } else if (rand < 0.95) {
@@ -454,29 +454,29 @@ async function generateEappel() {
         presence = "retard";
         minutesRetard = Math.floor(Math.random() * 30) + 5; // 5-35 minutes
       }
-      
+
       eappelBatch.push([idEtudiant, appel.id_appel, presence, minutesRetard]);
     }
   }
 
-  console.log(`   📊 ${eappelBatch.length} enregistrements eappel à créer`);
+  console.log(`   ${eappelBatch.length} enregistrements eappel à créer`);
 
   const BATCH_SIZE = 1000;
   let eappelCount = 0;
 
   for (let i = 0; i < eappelBatch.length; i += BATCH_SIZE) {
     const batch = eappelBatch.slice(i, i + BATCH_SIZE);
-    
+
     const values = [];
     const placeholders = [];
     let paramIndex = 1;
-    
+
     for (const [idEtudiant, idAppel, presence, minutesRetard] of batch) {
       placeholders.push(`($${paramIndex}, $${paramIndex + 1}, $${paramIndex + 2}, $${paramIndex + 3})`);
       values.push(idEtudiant, idAppel, presence, minutesRetard);
       paramIndex += 4;
     }
-    
+
     try {
       await pool.query(
         `INSERT INTO eappel (id_etudiant, id_appel, presence, minutes_retard)
@@ -496,16 +496,16 @@ async function generateEappel() {
             [idEtudiant, idAppel, presence, minutesRetard]
           );
           eappelCount++;
-        } catch (e) {}
+        } catch (e) { }
       }
     }
-    
+
     if ((i + BATCH_SIZE) % 50000 === 0 || i + BATCH_SIZE >= eappelBatch.length) {
       console.log(`      Progression: ${Math.min(i + BATCH_SIZE, eappelBatch.length)}/${eappelBatch.length} eappel`);
     }
   }
 
-  console.log(`✅ ${eappelCount} enregistrements eappel créés`);
+  console.log(`${eappelCount} enregistrements eappel créés`);
 }
 
 // ============================================================================
@@ -513,8 +513,8 @@ async function generateEappel() {
 // ============================================================================
 
 async function cleanDatabase() {
-  console.log("🧹 Nettoyage de la base de données...");
-  
+  console.log("Nettoyage de la base de données...");
+
   // Ordre respectant les FK (eappel -> appel -> cours -> autres)
   await pool.query("DELETE FROM eappel");
   await pool.query("DELETE FROM appel");
@@ -524,8 +524,8 @@ async function cleanDatabase() {
   await pool.query("DELETE FROM matiere");
   await pool.query("DELETE FROM groupe");
   await pool.query("DELETE FROM utilisateurs WHERE role IN ('enseignant', 'scolarite')");
-  
-  console.log("✅ Base de données nettoyée");
+
+  console.log("Base de données nettoyée");
 }
 
 // ============================================================================
@@ -533,19 +533,19 @@ async function cleanDatabase() {
 // ============================================================================
 
 async function main() {
-  console.log("🚀 Démarrage de la génération de données...\n");
-  
+  console.log("Démarrage de la génération de données...\n");
+
   const startTime = Date.now();
-  
+
   try {
     const args = process.argv.slice(2);
     const shouldClean = args.includes("--clean");
-    
+
     if (shouldClean) {
       await cleanDatabase();
       console.log("");
     }
-    
+
     await generateGroupes();
     await generateEtudiants(200);
     await assignEtudiantsToGroupes();
@@ -555,11 +555,11 @@ async function main() {
     await generateCours(10);
     await generateAppels();
     await generateEappel();
-    
+
     const duration = ((Date.now() - startTime) / 1000).toFixed(2);
-    console.log(`\n🎉 Génération terminée en ${duration}s`);
-    
-    console.log("\n📊 Statistiques finales:");
+    console.log(`\nGénération terminée en ${duration}s`);
+
+    console.log("\nStatistiques finales:");
     const stats = await pool.query(`
       SELECT 
         (SELECT COUNT(*) FROM groupe) as groupes,
@@ -572,9 +572,9 @@ async function main() {
         (SELECT COUNT(*) FROM eappel) as eappel
     `);
     console.table(stats.rows[0]);
-    
+
   } catch (error) {
-    console.error("❌ Erreur lors de la génération:", error);
+    console.error("Erreur lors de la génération:", error);
     process.exit(1);
   } finally {
     await pool.end();

@@ -11,14 +11,13 @@ const SALT_ROUNDS = parseInt(process.env.BCRYPT_SALT_ROUNDS || '10', 10);
 
 async function afficherUtilisateurs(req, res, next) {
   try {
-    console.log('✅ afficherUtilisateurs appelé');
-    // Force un SELECT fresh de la BDD
+    console.log('afficherUtilisateurs appelé');
     const utilisateurs = await getAllUtilisateurs();
-    console.log('✅ Retour utilisateurs:', utilisateurs.length, 'utilisateurs');
-    console.log('📊 Données:', JSON.stringify(utilisateurs)); // Log les données pour déboguer
+    console.log('Retour utilisateurs:', utilisateurs.length, 'utilisateurs');
+    console.log('Données:', JSON.stringify(utilisateurs));
     res.json({ data: utilisateurs });
   } catch (error) {
-    console.error('❌ Erreur afficherUtilisateurs:', error.message);
+    console.error('Erreur afficherUtilisateurs:', error.message);
     next(error);
   }
 }
@@ -70,35 +69,30 @@ async function supprimerUtilisateur(req, res, next) {
 async function modifierMotDePasse(req, res, next) {
   try {
     const { ancien_mdp, nouveau_mdp } = req.body;
-    const utilisateurId = req.user.sub; // Assurez-vous que l'ID utilisateur est bien récupéré
+    const utilisateurId = req.user.sub;
 
-    console.log(`✅ Changement de mot de passe pour l'utilisateur ID: ${utilisateurId}`);
+    console.log(`Changement de mot de passe pour l'utilisateur ID: ${utilisateurId}`);
 
-    // Récupérer l'utilisateur par ID
     const utilisateur = await getUtilisateurById(utilisateurId);
     if (!utilisateur) {
       return res.status(404).json({ error: 'Utilisateur non trouvé.' });
     }
 
-    // Vérifier l'ancien mot de passe
     const match = await bcrypt.compare(ancien_mdp, utilisateur.mot_de_passe);
     if (!match) {
       return res.status(401).json({ error: 'Ancien mot de passe incorrect.' });
     }
 
-    // Hash le nouveau mot de passe
     const hashedPassword = await bcrypt.hash(nouveau_mdp, SALT_ROUNDS);
     await updateMotDePasse(utilisateurId, hashedPassword);
 
-    console.log(`✅ Mot de passe mis à jour pour l'utilisateur ID: ${utilisateurId}`);
+    console.log(`Mot de passe mis à jour pour l'utilisateur ID: ${utilisateurId}`);
     res.json({ message: 'Mot de passe modifié avec succès.' });
   } catch (error) {
-    console.error('❌ Erreur lors de la modification du mot de passe:', error.message);
+    console.error('Erreur lors de la modification du mot de passe:', error.message);
     next(error);
   }
 }
-
-
 
 module.exports = {
   afficherUtilisateurs,
