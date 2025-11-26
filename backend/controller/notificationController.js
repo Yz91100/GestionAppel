@@ -27,21 +27,21 @@ async function verifierCoursProchesExpiration() {
         row.email,
         row.nom_cours,
         row.heure_fin
-  );
+      );
 
-  // 👉 Marquer le cours comme notifié
+      //  Marquer le cours comme notifié
       await query(
         `UPDATE cours SET notification_envoyee = true WHERE id_cours = $1`,
         [row.id_cours]
       );
-}
+    }
 
     if (cours.length > 0) {
-      console.log("📧 Notifications envoyées :", cours.length);
+      console.log(" Notifications envoyées :", cours.length);
     }
 
   } catch (err) {
-    console.error("❌ Erreur notification cours:", err.message);
+    console.error(" Erreur notification cours:", err.message);
   }
 }
 module.exports = { verifierCoursProchesExpiration };

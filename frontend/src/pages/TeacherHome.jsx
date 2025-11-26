@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { getCoursWithAppelByEnseignant } from "../services/enseignantService";
 import { useNavigate } from "react-router-dom";
-import { useNavigationHistory } from "../hooks/useNavigationHistory";
 import { History, Bell, BellOff } from "lucide-react";
 import {
   requestNotificationPermission,
@@ -18,7 +17,6 @@ function TeacherHome() {
   const [notificationCheckInterval, setNotificationCheckInterval] = useState(null);
 
   const navigate = useNavigate();
-  useNavigationHistory();
 
   const user = JSON.parse(localStorage.getItem("user"));
   const idEnseignant = user?.id_utilisateur;
@@ -162,82 +160,82 @@ function TeacherHome() {
         <h3 className="text-lg font-bold text-gray-800">{course.nom_cours}</h3>
 
         <p className="text-gray-600 mt-1">
-          ⏰ {course.heure_debut} → {course.heure_fin}
+          {course.heure_debut} - {course.heure_fin}
         </p>
 
         <p className="text-gray-600">
-          📅 {course.date_cours}
+          {course.date_cours}
         </p>
 
         <p className="text-gray-600">
-          👥 Groupe : {course.nom_groupe}
+          Groupe : {course.nom_groupe}
         </p>
 
         <p className="text-gray-600">
-          🏫 Salle : {course.id_salle ?? "Non spécifiée"}
+          Salle : {course.id_salle ?? "Non spécifiée"}
         </p>
       </div>
 
       {/* BOUTONS SELON STATUT */}
-{course.date_cours === today && (
-  course.appel_statut === "expire" ? (
+      {course.date_cours === today && (
+        course.appel_statut === "expire" ? (
 
-    /* 👉 BOUTON APPEL EXPIRÉ */
-    <button
-      className="ml-4 px-4 py-2 bg-gray-300 text-gray-600 rounded-lg cursor-not-allowed"
-    >
-      Appel expiré
-    </button>
+          /* 👉 BOUTON APPEL EXPIRÉ */
+          <button
+            className="ml-4 px-4 py-2 bg-gray-300 text-gray-600 rounded-lg cursor-not-allowed"
+          >
+            Appel expiré
+          </button>
 
-  ) : course.appel_statut === "valide" ? (
+        ) : course.appel_statut === "valide" ? (
 
-    /* 👉 BOUTON SI APPEL VALIDÉ */
-    <button
-      onClick={async () => {
-        try {
-          const token = localStorage.getItem("token");
+          /* 👉 BOUTON SI APPEL VALIDÉ */
+          <button
+            onClick={async () => {
+              try {
+                const token = localStorage.getItem("token");
 
-          const res = await fetch(
-            `http://localhost:3000/api/appel/${course.id_appel}`,
-            { headers: { Authorization: `Bearer ${token}` } }
-          );
+                const res = await fetch(
+                  `http://localhost:3000/api/appel/${course.id_appel}`,
+                  { headers: { Authorization: `Bearer ${token}` } }
+                );
 
-          const data = await res.json();
+                const data = await res.json();
 
-          if (!res.ok) {
-            alert("Erreur lors du chargement du récapitulatif");
-            return;
-          }
+                if (!res.ok) {
+                  alert("Erreur lors du chargement du récapitulatif");
+                  return;
+                }
 
-          navigate(`/enseignant/appel/${course.id_appel}/review`, {
-            state: { appel: data.data }
-          });
-        } catch (err) {
-          alert("Erreur serveur : impossible de charger le récapitulatif");
-        }
-      }}
-      className="ml-4 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
-    >
-      Voir récapitulatif
-    </button>
+                navigate(`/enseignant/appel/${course.id_appel}/review`, {
+                  state: { appel: data.data }
+                });
+              } catch (err) {
+                alert("Erreur serveur : impossible de charger le récapitulatif");
+              }
+            }}
+            className="ml-4 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+          >
+            Voir récapitulatif
+          </button>
 
-  ) : (
+        ) : (
 
-    /* 👉 BOUTON FAIRE L’APPEL */
-    <button
-      onClick={() => navigate(`/enseignant/appel/${course.id_cours}/mode`)}
-      className="ml-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-    >
-      Faire l'appel
-    </button>
+          /* 👉 BOUTON FAIRE L’APPEL */
+          <button
+            onClick={() => navigate(`/enseignant/appel/${course.id_cours}/mode`)}
+            className="ml-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          >
+            Faire l'appel
+          </button>
 
-  )
-)}
+        )
+      )}
     </div>
   );
 
   if (loading)
-    return <p className="text-center p-10">Chargement…</p>;
+    return <p className="text-center p-10">Chargement...</p>;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -252,11 +250,10 @@ function TeacherHome() {
             {/* Bouton notifications */}
             <button
               onClick={handleToggleNotifications}
-              className={`px-4 py-3 rounded-lg transition shadow flex items-center gap-2 ${
-                notificationsEnabled
+              className={`px-4 py-3 rounded-lg transition shadow flex items-center gap-2 ${notificationsEnabled
                   ? "bg-yellow-400 text-white hover:bg-yellow-500"
                   : "bg-gray-300 text-gray-600 hover:bg-gray-400"
-              }`}
+                }`}
               title={
                 notificationsEnabled
                   ? "Désactiver les notifications"
@@ -292,7 +289,7 @@ function TeacherHome() {
         {/* ================= */}
         <div>
           <h2 className="text-2xl font-bold text-gray-900 mb-3">
-            📘 Cours aujourd'hui
+            Cours aujourd'hui
           </h2>
 
           {coursToday.length === 0 ? (
@@ -307,7 +304,7 @@ function TeacherHome() {
         {/* ================= */}
         <div>
           <h2 className="text-xl font-bold text-gray-900 mb-3">
-            📅 Cours demain
+            Cours demain
           </h2>
 
           {coursTomorrow.length === 0 ? (
@@ -322,7 +319,7 @@ function TeacherHome() {
         {/* ================= */}
         <div>
           <h2 className="text-xl font-bold text-gray-900 mb-3">
-            📆 Cours de la semaine
+            Cours de la semaine
           </h2>
 
           {upcomingWeek.length === 0 ? (

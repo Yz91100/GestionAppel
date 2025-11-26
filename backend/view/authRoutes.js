@@ -132,7 +132,7 @@ router.post('/test-email', async (req, res) => {
     await sendResetEmail(email, testToken);
     res.json({ message: 'Email de test envoyé avec succès.' });
   } catch (error) {
-    console.error('❌ ERREUR COMPLÈTE:', error);
+    console.error('ERREUR COMPLETE:', error);
     console.error('Message:', error.message);
     res.status(500).json({ error: 'Erreur envoi email', details: error.message });
   }

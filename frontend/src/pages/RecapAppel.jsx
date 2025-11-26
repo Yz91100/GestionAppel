@@ -81,10 +81,10 @@ export default function RecapAppel() {
       </h1>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        
+
         <div className="bg-green-50 bg-opacity-50 p-6 rounded-xl shadow border border-green-300">
           <h2 className="text-xl font-semibold text-green-800 mb-4 border-b-2 border-green-400 pb-2">
-            ✔ Présents ({presents.length})
+            Présents ({presents.length})
           </h2>
           <ul className="space-y-2">
             {presents.map(renderEtudiantCard)}
@@ -93,7 +93,7 @@ export default function RecapAppel() {
 
         <div className="bg-blue-50 bg-opacity-50 p-6 rounded-xl shadow border border-blue-300">
           <h2 className="text-xl font-semibold text-blue-800 mb-4 border-b-2 border-blue-400 pb-2">
-            ⏱ Retards ({retards.length})
+            Retards ({retards.length})
           </h2>
           <ul className="space-y-2">
             {retards.map(renderEtudiantCard)}
@@ -102,7 +102,7 @@ export default function RecapAppel() {
 
         <div className="bg-red-50 bg-opacity-50 p-6 rounded-xl shadow border border-red-300">
           <h2 className="text-xl font-semibold text-red-800 mb-4 border-b-2 border-red-400 pb-2">
-            ❌ Absents ({absents.length})
+            Absents ({absents.length})
           </h2>
           <ul className="space-y-2">
             {absents.map(renderEtudiantCard)}
