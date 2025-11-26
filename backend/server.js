@@ -15,6 +15,12 @@ const appelRoutes = require('./view/appelRoutes');
 const enseignantRoutes = require('./view/enseignantRoutes');
 const { checkAppelsExpires } = require("./models/appelModel");
 const { verifierCoursProchesExpiration } = require("./controller/notificationController");
+const MAIL_BEFORE_END_MS =
+  Number(process.env.MAIL_BEFORE_END_MS) || 1200000;
+
+
+const CHECK_APPELS_EXPIRES_INTERVAL =
+  Number(process.env.CHECK_APPELS_EXPIRES_INTERVAL) || 600000;
 
 
 
@@ -96,11 +102,11 @@ app.listen(PORT, () => {
 
 // Expiration auto
 checkAppelsExpires();
+
 setInterval(() => {
   console.log("Vérification automatique des appels expirés...");
   checkAppelsExpires();
-}, 600000);
+}, CHECK_APPELS_EXPIRES_INTERVAL);
 
-// Notification 20 min avant fin du cours
-setInterval(verifierCoursProchesExpiration, 60000);
+setInterval(verifierCoursProchesExpiration, MAIL_BEFORE_END_MS);
 
