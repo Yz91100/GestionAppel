@@ -1,0 +1,54 @@
+services:
+  # Base de données PostgreSQL
+  db:
+    image: postgres:15-alpine
+    container_name: gestion_appel_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: gestion_appel
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./documentation/db-schema.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Backend Express
+  backend:
+    build: ./backend
+    container_name: gestion_appel_backend
+    ports:
+      - "3000:3000"
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=admin
+      - DB_NAME=gestion_appel
+      - DB_SSL=false
+      - JWT_SECRET=8f7c3f8e4a2c4a7d9b3a6f1d2c5e7a9b1c3d5e7f9a2b4c6d8e0f1a2b3c4d5e6
+      - JWT_EXPIRES_IN=1h
+      - PORT=3000
+      - NODE_ENV=production
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Frontend React (Vite)
+  frontend:
+    build: ./frontend
+    container_name: gestion_appel_frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:3000/api
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
