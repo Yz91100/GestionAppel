@@ -73,11 +73,12 @@ CREATE TABLE cours (
     id_cours SERIAL PRIMARY KEY,
     id_matiere INTEGER NOT NULL,
     id_enseignant INTEGER,
-    id_salle INTEGER,
+    id_salle VARCHAR(10),
     id_groupe INTEGER NOT NULL,
     date_cours DATE NOT NULL,
     heure_debut TIME NOT NULL,
     heure_fin TIME NOT NULL,
+    notification_envoyee BOOLEAN DEFAULT FALSE,
     
     FOREIGN KEY (id_matiere) REFERENCES matiere(id_matiere) ON DELETE RESTRICT,
     FOREIGN KEY (id_enseignant) REFERENCES utilisateurs(id_utilisateur) ON DELETE SET NULL,
