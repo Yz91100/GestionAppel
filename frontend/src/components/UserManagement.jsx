@@ -9,6 +9,8 @@ function UserManagement() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [selectedRole, setSelectedRole] = useState('all');
+  const promotionsDisponibles = ['FISE1', 'FISE2', 'FISE3', 'BACHELOR'];
+
   
   // État du formulaire
   const [formData, setFormData] = useState({
@@ -17,7 +19,8 @@ function UserManagement() {
     role: 'enseignant',
     nom: '',
     prenom: '',
-    email: ''
+    email: '',
+    promotion: ''
   });
   
   // États pour la suppression
@@ -50,6 +53,12 @@ function UserManagement() {
       ...prev,
       [name]: value
     }));
+    if (name === 'role' && value !== 'scolarite') {
+    setFormData(prev => ({
+      ...prev,
+      promotion: ''
+    }));
+  }
   };
 
   const handleAddUser = async (e) => {
@@ -60,10 +69,19 @@ function UserManagement() {
       return;
     }
 
+    if (formData.role === 'scolarite' && !formData.promotion) {
+      setError('La promotion est obligatoire pour une scolarité');
+      return;
+    }
+
     try {
       setLoading(true);
       setError('');
-      await addUtilisateur(formData);
+      const dataToSend = {
+        ...formData,
+        promotion: formData.role === 'scolarite' ? formData.promotion : undefined
+      };
+      await addUtilisateur(dataToSend);
       setSuccess('✅ Utilisateur ajouté avec succès!');
       setFormData({
         login: '',
@@ -71,7 +89,8 @@ function UserManagement() {
         role: 'enseignant',
         nom: '',
         prenom: '',
-        email: ''
+        email: '',
+        promotion: ''
       });
       setTimeout(() => setSuccess(''), 3000);
       loadUtilisateurs();
@@ -232,6 +251,28 @@ function UserManagement() {
                   </select>
                 </div>
 
+                {formData.role === 'scolarite' && (
+                  <div className="animate-fadeIn">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Filière <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      name="promotion"
+                      value={formData.promotion}
+                      onChange={handleInputChange}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
+                      required={formData.role === 'scolarite'}
+                    >
+                      <option value="">-- Sélectionner une filière --</option>
+                      {promotionsDisponibles.map(promo => (
+                        <option key={promo} value={promo}>
+                          {promo}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Email
@@ -290,6 +331,9 @@ function UserManagement() {
                         <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
                           Rôle
                         </th>
+                        <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">
+                          Filière
+                        </th>
                         <th className="px-6 py-3 text-right text-sm font-semibold text-gray-700">
                           Actions
                         </th>
@@ -310,6 +354,15 @@ function UserManagement() {
                             <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${getRoleBgColor(user.role)}`}>
                               {getRoleLabel(user.role)}
                             </span>
+                          </td>
+                          <td className="px-6 py-4">
+                            {user.promotion ? (
+                              <span className="text-gray-700 font-medium">
+                                {user.promotion}
+                              </span>
+                            ) : (
+                              <span className="text-gray-400 italic">-</span>
+                            )}
                           </td>
                           <td className="px-6 py-4 text-right">
                             <button
