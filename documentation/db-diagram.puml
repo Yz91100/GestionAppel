@@ -1,0 +1,31 @@
+@startuml ER Diagram
+!define Table(name,desc) class name as "desc" << (T,#FFAAAA) >>
+!define primary_key(x) <b>x</b>
+!define foreign_key(x) <i>x</i>
+
+Table(matiere, "matiere\n--\nprimary_key(id_matiere) : SERIAL\nnom_cours : VARCHAR(100) UNIQUE")
+
+Table(groupe, "groupe\n--\nprimary_key(id_groupe) : SERIAL\nnom_groupe : VARCHAR(50) UNIQUE\ntype_groupe : VARCHAR(20)\npromotion : VARCHAR(10)")
+
+Table(etudiants, "etudiants\n--\nprimary_key(id_etudiant) : SERIAL\nnom : VARCHAR(100)\nprenom : VARCHAR(100)\nphoto : VARCHAR(255)")
+
+Table(e_groupe, "e_groupe\n--\nprimary_key(id_egroupe) : SERIAL\nforeign_key(id_etudiant) : INTEGER\nforeign_key(id_groupe) : INTEGER")
+
+Table(utilisateurs, "utilisateurs\n--\nprimary_key(id_utilisateur) : SERIAL\nlogin : VARCHAR(50) UNIQUE\nmot_de_passe : VARCHAR(255)\nrole : VARCHAR(20)\nnom : VARCHAR(100)\nprenom : VARCHAR(100)\nemail : VARCHAR(100) UNIQUE\n")
+
+Table(cours, "cours\n--\nprimary_key(id_cours) : SERIAL\nforeign_key(id_matiere) : INTEGER\nforeign_key(id_enseignant) : INTEGER\nid_salle : VARCHAR(10)\nforeign_key(id_groupe) : INTEGER\ndate_cours : DATE\nheure_debut : TIME\nheure_fin : TIME\nnotification_envoyee : BOOLEAN")
+
+Table(appel, "appel\n--\nprimary_key(id_appel) : SERIAL\nforeign_key(id_cours) : INTEGER UNIQUE\ndate_appel : TIMESTAMP\nstatut : VARCHAR(20)")
+
+Table(eappel, "eappel\n--\nprimary_key(id_eappel) : SERIAL\nforeign_key(id_etudiant) : INTEGER\nforeign_key(id_appel) : INTEGER\npresence : VARCHAR(10)\nminutes_retard : INTEGER")
+
+matiere ||..o{ cours : "1..N"
+groupe ||..o{ cours : "1..N"
+groupe }o..o{ e_groupe : "N..1" 
+utilisateurs ||..o{ cours : "1..N" 
+cours ||..|| appel : "1..1"
+appel ||..o{ eappel : "1..N"
+etudiants ||..o{ eappel : "1..N"
+etudiants }o..|{ e_groupe : "N..1" 
+
+@enduml
