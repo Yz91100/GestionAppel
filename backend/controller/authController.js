@@ -8,27 +8,26 @@ async function handleLogin(req, res, next) {
   try {
     const { email, login, mdp } = req.body || {};
     const identifier = login || email;
-    console.log(`🔐 LOGIN ATTEMPT - identifier: ${identifier}`);
-    
+    console.log(`LOGIN ATTEMPT - identifier: ${identifier}`);
+
     if (!identifier || !mdp) {
       return res.status(400).json({ error: 'login (ou email) et mdp sont requis' });
     }
-    
+
     const utilisateur = await getUtilisateurByLogin(identifier);
-    console.log(`🔍 User found: ${utilisateur ? 'YES' : 'NO'}`);
-    
+    console.log(`User found: ${utilisateur ? 'YES' : 'NO'}`);
+
     if (!utilisateur) {
       return res.status(401).json({ error: 'Identifiants invalides' });
     }
-    
-    // Comparer contre la colonne mot_de_passe (hash bcrypt attendu)
+
     const isValid = await bcrypt.compare(mdp, utilisateur.mot_de_passe);
-    console.log(`✅ Password valid: ${isValid}`);
-    
+    console.log(`Password valid: ${isValid}`);
+
     if (!isValid) {
       return res.status(401).json({ error: 'Identifiants invalides' });
     }
-    // Génération du JWT
+
     const secret = process.env.JWT_SECRET;
     const expiresIn = process.env.JWT_EXPIRES_IN || '1h';
     if (!secret) {
@@ -38,10 +37,10 @@ async function handleLogin(req, res, next) {
       sub: utilisateur.id_utilisateur,
       login: utilisateur.login,
       role: utilisateur.role,
-      promotion: utilisateur.promotion || null  // Ajouter cette ligne
+      promotion: utilisateur.promotion || null
     };
     const token = jwt.sign(payload, secret, { expiresIn });
-    // Succès: retourner token + infos de base
+
     return res.json({
       ok: true,
       token,
@@ -58,39 +57,33 @@ async function handleLogin(req, res, next) {
   }
 }
 
-// Fonction pour demander une réinitialisation
 async function requestPasswordReset(req, res) {
   try {
     const { email } = req.body;
-    
+
     if (!email) {
       return res.status(400).json({ message: 'Email requis' });
     }
 
-    // Vérifier que l'utilisateur existe
     const user = await getUtilisateurByEmail(email);
     if (!user) {
       return res.status(404).json({ message: 'Aucun utilisateur trouvé avec cet email' });
     }
 
-    // Générer un token de réinitialisation
     const resetToken = crypto.randomBytes(32).toString('hex');
-    const resetTokenExpiry = new Date(Date.now() + 3600000); // 1 heure
+    const resetTokenExpiry = new Date(Date.now() + 3600000);
 
-    // Sauvegarder le token dans la base de données
     await updateResetToken(email, resetToken, resetTokenExpiry);
 
-    // Envoyer l'email
     await sendResetEmail(email, resetToken);
 
     res.status(200).json({ message: 'Email de réinitialisation envoyé avec succès' });
   } catch (error) {
-    console.error('❌ Erreur requestPasswordReset:', error.message);
+    console.error('Erreur requestPasswordReset:', error.message);
     res.status(500).json({ message: 'Erreur serveur', error: error.message });
   }
 }
 
-// Fonction pour réinitialiser le mot de passe
 async function resetPassword(req, res) {
   try {
     const { token, newPassword } = req.body;
@@ -99,10 +92,8 @@ async function resetPassword(req, res) {
       return res.status(400).json({ message: 'Token et nouveau mot de passe requis' });
     }
 
-    // Hasher le nouveau mot de passe
     const hashedPassword = await bcrypt.hash(newPassword, 10);
 
-    // Mettre à jour le mot de passe et effacer le token
     const success = await updatePassword(token, hashedPassword);
 
     if (!success) {
@@ -111,7 +102,7 @@ async function resetPassword(req, res) {
 
     res.status(200).json({ message: 'Mot de passe réinitialisé avec succès' });
   } catch (error) {
-    console.error('❌ Erreur resetPassword:', error.message);
+    console.error('Erreur resetPassword:', error.message);
     res.status(500).json({ message: 'Erreur serveur', error: error.message });
   }
 }

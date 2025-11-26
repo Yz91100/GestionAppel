@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Wrench, UsersRound, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useNavigationHistory } from '../hooks/useNavigationHistory';
 import { getCurrentUser } from '../services/authService';
-import { 
-  getAbsencesFiltered, 
-  searchEtudiants, 
-  getGroupes, 
+import {
+  getAbsencesFiltered,
+  searchEtudiants,
+  getGroupes,
   getEnseignants,
   getCours
 } from '../services/scolariteService';
@@ -15,32 +14,29 @@ const ITEMS_PER_PAGE = 20;
 
 function ScolariteHome() {
   const navigate = useNavigate();
-  useNavigationHistory();
   const user = getCurrentUser();
-  
+
   const [absences, setAbsences] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
-  
-  // Pagination
+
   const [currentPage, setCurrentPage] = useState(1);
   const totalPages = Math.ceil(absences.length / ITEMS_PER_PAGE);
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const endIndex = startIndex + ITEMS_PER_PAGE;
   const paginatedAbsences = absences.slice(startIndex, endIndex);
-  
-  // Filtres
+
   const [filters, setFilters] = useState({
     idGroupe: '',
     idEnseignant: '',
-    idMatiere: '', 
+    idMatiere: '',
     dateDebut: '',
     dateFin: '',
     period: ''
   });
-  
+
   const [groupes, setGroupes] = useState([]);
   const [enseignants, setEnseignants] = useState([]);
   const [cours, setCours] = useState([]);
@@ -63,7 +59,6 @@ function ScolariteHome() {
     return () => clearTimeout(delayDebounce);
   }, [searchTerm]);
 
-  // Réinitialiser la page quand les absences changent
   useEffect(() => {
     setCurrentPage(1);
   }, [absences.length]);
@@ -115,12 +110,12 @@ function ScolariteHome() {
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
     const newFilters = { ...filters, [name]: value };
-    
+
     if (name === 'period' && value) {
       const now = new Date();
       let dateDebut, dateFin;
-      
-      switch(value) {
+
+      switch (value) {
         case 'day':
           dateDebut = new Date(now.getFullYear(), now.getMonth(), now.getDate());
           dateFin = new Date(dateDebut.getTime() + 24 * 60 * 60 * 1000);
@@ -142,7 +137,7 @@ function ScolariteHome() {
           dateDebut = null;
           dateFin = null;
       }
-      
+
       if (dateDebut && dateFin) {
         newFilters.dateDebut = dateDebut.toISOString().split('T')[0];
         newFilters.dateFin = dateFin.toISOString().split('T')[0];
@@ -151,7 +146,7 @@ function ScolariteHome() {
         newFilters.dateFin = '';
       }
     }
-    
+
     setFilters(newFilters);
   };
 
@@ -168,7 +163,6 @@ function ScolariteHome() {
     navigate(`/scolarite/appel/${idAppel}/edit`);
   };
 
-  // Fonctions de pagination
   const goToPage = (page) => {
     if (page >= 1 && page <= totalPages) {
       setCurrentPage(page);
@@ -187,11 +181,10 @@ function ScolariteHome() {
     }
   };
 
-  // Générer les numéros de page à afficher
   const getPageNumbers = () => {
     const pages = [];
     const maxVisiblePages = 5;
-    
+
     if (totalPages <= maxVisiblePages) {
       for (let i = 1; i <= totalPages; i++) {
         pages.push(i);
@@ -213,11 +206,10 @@ function ScolariteHome() {
         pages.push(totalPages);
       }
     }
-    
+
     return pages;
   };
 
-  // Fonction pour afficher le statut avec style
   const renderStatut = (abs) => {
     if (abs.presence === 'retard') {
       return (
@@ -237,7 +229,6 @@ function ScolariteHome() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
-        {/* Boutons d'accès aux nouvelles fonctionnalités */}
         <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
           <button
             onClick={() => navigate('/scolarite/users')}
@@ -245,11 +236,10 @@ function ScolariteHome() {
           >
             <div className="text-2xl mb-2"><UsersRound /></div>
             <h3 className="text-lg font-semibold mb-1">Gestion des utilisateurs</h3>
-            <p className="text-sm text-purple-100">Ajouter, consulter et supprimer des utilisateurs</p>
+            <p className="text-sm text-blue-100">Ajouter, consulter et supprimer des utilisateurs</p>
           </button>
         </div>
 
-        {/* US33 - Recherche étudiant */}
         <div className="bg-white p-6 rounded-lg shadow">
           <h2 className="text-lg font-semibold mb-4">Rechercher un étudiant</h2>
           <div className="flex gap-2">
@@ -266,12 +256,12 @@ function ScolariteHome() {
                   onClick={clearSearch}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xl"
                 >
-                  ✕
+                  x
                 </button>
               )}
             </div>
           </div>
-          
+
           {isSearching && searchResults.length > 0 && (
             <div className="mt-4">
               <div className="flex justify-between items-center mb-3">
@@ -321,7 +311,6 @@ function ScolariteHome() {
 
         {!isSearching && (
           <>
-            {/* US30, US34 - Filtres */}
             <div className="bg-white p-6 rounded-lg shadow">
               <h2 className="text-lg font-semibold mb-4">Filtrer les absences et retards</h2>
               <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
@@ -408,7 +397,6 @@ function ScolariteHome() {
               </button>
             </div>
 
-            {/* US30, US31, US34 - Tableau des absences avec pagination */}
             <div className="bg-white p-6 rounded-lg shadow">
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-lg font-semibold">
@@ -420,7 +408,7 @@ function ScolariteHome() {
                   </p>
                 )}
               </div>
-              
+
               {loading ? (
                 <div className="text-center py-8">
                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
@@ -452,7 +440,7 @@ function ScolariteHome() {
                             <td className="px-4 py-3 border-b">{abs.nom_cours}</td>
                             <td className="px-4 py-3 border-b">{new Date(abs.date_cours).toLocaleDateString('fr-FR')}</td>
                             <td className="px-4 py-3 border-b">
-                              {abs.heure_debut && abs.heure_fin 
+                              {abs.heure_debut && abs.heure_fin
                                 ? `${abs.heure_debut} - ${abs.heure_fin}`
                                 : abs.creneau || '-'
                               }
@@ -473,15 +461,13 @@ function ScolariteHome() {
                     </table>
                   </div>
 
-                  {/* Pagination */}
                   {totalPages > 1 && (
                     <div className="mt-6 flex items-center justify-between border-t pt-4">
                       <div className="text-sm text-gray-600">
                         Page {currentPage} sur {totalPages}
                       </div>
-                      
+
                       <div className="flex items-center gap-2">
-                        {/* Bouton précédent */}
                         <button
                           onClick={goToPreviousPage}
                           disabled={currentPage === 1}
@@ -491,7 +477,6 @@ function ScolariteHome() {
                           Précédent
                         </button>
 
-                        {/* Numéros de page */}
                         <div className="flex items-center gap-1">
                           {getPageNumbers().map((page, idx) => (
                             page === '...' ? (
@@ -500,11 +485,10 @@ function ScolariteHome() {
                               <button
                                 key={page}
                                 onClick={() => goToPage(page)}
-                                className={`px-3 py-2 rounded-lg ${
-                                  currentPage === page
+                                className={`px-3 py-2 rounded-lg ${currentPage === page
                                     ? 'bg-blue-600 text-white'
                                     : 'border hover:bg-gray-100'
-                                }`}
+                                  }`}
                               >
                                 {page}
                               </button>
@@ -512,7 +496,6 @@ function ScolariteHome() {
                           ))}
                         </div>
 
-                        {/* Bouton suivant */}
                         <button
                           onClick={goToNextPage}
                           disabled={currentPage === totalPages}
@@ -523,7 +506,6 @@ function ScolariteHome() {
                         </button>
                       </div>
 
-                      {/* Sélecteur de page */}
                       <div className="flex items-center gap-2">
                         <span className="text-sm text-gray-600">Aller à la page :</span>
                         <input

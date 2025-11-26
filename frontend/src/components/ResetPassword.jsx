@@ -16,7 +16,7 @@ function ResetPassword() {
 
   useEffect(() => {
     if (!token) {
-      setError('❌ Token manquant. Lien invalide ou expiré.');
+      setError('Token manquant. Lien invalide ou expiré.');
     }
   }, [token]);
 
@@ -58,7 +58,7 @@ function ResetPassword() {
         return;
       }
 
-      setSuccess('✅ Mot de passe réinitialisé avec succès ! Redirection...');
+      setSuccess('Mot de passe réinitialisé avec succès ! Redirection...');
       setTimeout(() => navigate('/'), 1800);
     } catch (err) {
       console.error('ResetPassword error', err);
@@ -74,10 +74,10 @@ function ResetPassword() {
         <div className="w-full max-w-md">
           <div className="bg-white rounded-2xl shadow-xl p-8 text-center">
             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4">
-              <p>❌ Lien de réinitialisation invalide ou expiré</p>
+              <p>Lien de réinitialisation invalide ou expiré</p>
             </div>
-            <Link 
-              to="/" 
+            <Link
+              to="/"
               className="inline-block mt-4 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
               Retour à la connexion
@@ -94,7 +94,7 @@ function ResetPassword() {
         <div className="bg-white rounded-2xl shadow-xl p-8 space-y-6">
           <div className="text-center">
             <h1 className="text-3xl font-bold text-gray-800 mb-2">
-              🔒 Nouveau mot de passe
+              Nouveau mot de passe
             </h1>
             <p className="text-gray-500 text-sm">
               Entrez votre nouveau mot de passe
@@ -121,7 +121,7 @@ function ResetPassword() {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-3 text-gray-600 hover:text-gray-800"
                 >
-                  {showPassword ? '👁️' : '👁️‍🗨️'}
+                  {showPassword ? 'Masquer' : 'Afficher'}
                 </button>
               </div>
               <p className="text-xs text-gray-500 mt-1">Minimum 6 caractères</p>

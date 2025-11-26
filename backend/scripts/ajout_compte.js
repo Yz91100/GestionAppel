@@ -27,10 +27,10 @@ async function run() {
     }
 
     await client.query('COMMIT');
-    console.log('✅ Script ajout_compte terminé');
+    console.log('Script ajout_compte terminé');
   } catch (err) {
     await client.query('ROLLBACK');
-    console.error('❌ Erreur ajout_compte:', err.message || err);
+    console.error('Erreur ajout_compte:', err.message || err);
   } finally {
     client.release();
     process.exit(0);

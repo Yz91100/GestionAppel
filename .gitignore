@@ -50,3 +50,6 @@ frontend/.cache/
 backend/.cache/
 
 backend/uploads/
+
+# --- Docker (volumes locaux)
+postgres_data/
