@@ -128,6 +128,11 @@ function TeacherHome() {
   // COURSES DEMAIN
   const coursTomorrow = cours.filter((c) => c.date_cours === tomorrow);
 
+  // ✅ APPELS EXPIRÉS DE CET ENSEIGNANT
+  const appelsExpires = cours.filter(
+    (c) => c.appel_statut === "expire"
+  );
+
   // COURSES FUTURS (semaine)
   const upcomingWeek = cours.filter((c) => {
     const cDate = new Date(c.date_cours);
@@ -181,15 +186,13 @@ function TeacherHome() {
       {/* BOUTONS SELON STATUT */}
 {course.date_cours === today && (
   course.appel_statut === "expire" ? (
-
-    /* 👉 BOUTON APPEL EXPIRÉ */
-    <button
-      className="ml-4 px-4 py-2 bg-gray-300 text-gray-600 rounded-lg cursor-not-allowed"
-    >
-      Appel expiré
-    </button>
-
-  ) : course.appel_statut === "valide" ? (
+  <button
+    onClick={() => navigate(`/enseignant/appel/${course.id_cours}/mode`)}
+    className="ml-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+  >
+    Régulariser l'appel
+  </button>
+) : course.appel_statut === "valide" ? (
 
     /* 👉 BOUTON SI APPEL VALIDÉ */
     <button
@@ -287,6 +290,51 @@ function TeacherHome() {
           </div>
         </div>
 
+
+
+
+        {/* ================= */}
+        {/* SECTION APPELS EXPIRÉS */}
+        {/* ================= */}
+        {appelsExpires.length > 0 && (
+          <div className="bg-red-50 border border-red-300 rounded-xl p-4">
+            <h2 className="text-xl font-bold text-red-700 mb-3">
+              ⚠️ Appels expirés non validés
+            </h2>
+
+            <div className="space-y-3">
+              {appelsExpires.map((course) => (
+                <div
+                  key={course.id_cours}
+                  onClick={() =>
+                    navigate(`/enseignant/appel/${course.id_cours}/mode`)
+                  }
+                  className="p-4 bg-white rounded-xl shadow border cursor-pointer hover:bg-red-100 transition"
+                >
+                  <h3 className="text-lg font-bold text-gray-800">
+                    {course.nom_cours}
+                  </h3>
+
+                  <p className="text-gray-600 mt-1">
+                    ⏰ {course.heure_debut} → {course.heure_fin}
+                  </p>
+
+                  <p className="text-gray-600">
+                    📅 {course.date_cours}
+                  </p>
+
+                  <p className="text-gray-600">
+                    👥 Groupe : {course.nom_groupe}
+                  </p>
+
+                  <p className="text-xs font-bold text-red-600 mt-1">
+                    Statut : EXPIRÉ — Cliquer pour régulariser
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         {/* ================= */}
         {/* SECTION COURS DU JOUR */}
         {/* ================= */}

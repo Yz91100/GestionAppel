@@ -99,7 +99,7 @@ checkAppelsExpires();
 setInterval(() => {
   console.log("⏳ Vérification automatique des appels expirés...");
   checkAppelsExpires();
-}, 600000);
+}, /*600000*/ 10000);
 
 // Notification 20 min avant fin du cours
 setInterval(verifierCoursProchesExpiration, 60000);

@@ -84,6 +84,10 @@ function AppelProfil() {
     loadData();
   }, [id]);
 
+
+
+  
+
   const current = etudiants[index];
 
   function setPresence(status) {
