@@ -24,7 +24,7 @@ const CHECK_APPELS_EXPIRES_INTERVAL =
 
 
 
-console.log('🟢 loaded all route files');
+console.log('Loaded all route files');
 
 const backendEnvPath = path.resolve(__dirname, '.env');
 const rootEnvPath = path.resolve(__dirname, '..', '.env');
@@ -53,14 +53,14 @@ app.use((req, res, next) => {
   }
   res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  
+
   if (req.method === 'OPTIONS') return res.sendStatus(200);
   next();
 });
 
 // Logging
 app.use((req, res, next) => {
-  console.log(`📨 ${req.method} ${req.path}`);
+  console.log(`${req.method} ${req.path}`);
   next();
 });
 
@@ -77,7 +77,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Test route
 app.get('/', (req, res) => {
-  res.send('Bienvenue sur mon API Express 🚀');
+  res.send('Bienvenue sur mon API Express');
 });
 
 // =====================
@@ -97,17 +97,16 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, () => {
-  console.info(`✅ Serveur démarré sur http://localhost:${PORT}`);
+  console.info(`Serveur démarré sur http://localhost:${PORT}`);
 });
 
 // Expiration auto
 checkAppelsExpires();
 
 setInterval(() => {
-  console.log("⏳ Vérification automatique des appels expirés...");
+  console.log("Vérification automatique des appels expirés...");
   checkAppelsExpires();
 }, CHECK_APPELS_EXPIRES_INTERVAL);
 
 setInterval(verifierCoursProchesExpiration, MAIL_BEFORE_END_MS);
-
 

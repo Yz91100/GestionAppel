@@ -23,7 +23,7 @@ function AppelModeSelection() {
           onClick={() => navigate(`/enseignant/appel/${id}/profil`)}
           className="w-full p-6 bg-white border rounded-xl shadow hover:shadow-md flex items-center gap-4"
         >
-          <span className="text-4xl">👤</span>
+          <span className="text-4xl text-blue-600 font-bold">P</span>
           <div className="text-left">
             <h2 className="text-xl font-semibold">Mode Profil</h2>
             <p className="text-gray-600">
@@ -37,7 +37,7 @@ function AppelModeSelection() {
           onClick={() => navigate(`/enseignant/appel/${id}`)}
           className="w-full p-6 bg-white border rounded-xl shadow hover:shadow-md flex items-center gap-4"
         >
-          <span className="text-4xl">📋</span>
+          <span className="text-4xl text-blue-600 font-bold">L</span>
           <div className="text-left">
             <h2 className="text-xl font-semibold">Mode Liste</h2>
             <p className="text-gray-600">

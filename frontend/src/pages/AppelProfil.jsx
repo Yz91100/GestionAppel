@@ -1,14 +1,12 @@
 ﻿import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useNavigationHistory } from "../hooks/useNavigationHistory";
 import BackButton from "../components/BackButton";
 
 const API_URL = "http://localhost:3000/api";
 
 function AppelProfil() {
-  const { id } = useParams(); // id_cours
+  const { id } = useParams();
   const navigate = useNavigate();
-  useNavigationHistory();
 
   const [etudiants, setEtudiants] = useState([]);
   const [index, setIndex] = useState(0);
@@ -18,6 +16,7 @@ function AppelProfil() {
   const [appelStatut, setAppelStatut] = useState(null);
   const [saving, setSaving] = useState(false);
   const [showMinutesSelect, setShowMinutesSelect] = useState(false);
+
 
   const normalizePresence = (p) => {
     if (!p) return "none";
@@ -38,7 +37,6 @@ function AppelProfil() {
       const token = localStorage.getItem("token");
 
       try {
-        // Récupérer ou créer l'appel pour ce cours
         const idAppelRes = await fetch(`${API_URL}/appel/byCours/${id}`, {
           headers: { Authorization: "Bearer " + token },
         });
@@ -56,7 +54,6 @@ function AppelProfil() {
           );
           setAppelStatut(idAppelData.data.statut || null);
         } else {
-          // Récupérer les détails de l'appel
           const appelRes = await fetch(
             `${API_URL}/appel/${idAppelData.id_appel}`,
             {
@@ -75,7 +72,7 @@ function AppelProfil() {
         }
       } catch (err) {
         console.error("Erreur chargement:", err);
-        setMessage("❌ Erreur lors du chargement des étudiants");
+        setMessage("Erreur lors du chargement des étudiants");
       } finally {
         setLoading(false);
       }
@@ -101,12 +98,10 @@ function AppelProfil() {
       )
     );
 
-    // Si on clique sur Retard, afficher le sélecteur de minutes
     if (status === "R") {
       setShowMinutesSelect(true);
     } else {
       setShowMinutesSelect(false);
-      // Passer automatiquement au suivant après un délai
       if (index < etudiants.length - 1) {
         setTimeout(() => setIndex(index + 1), 300);
       }
@@ -118,7 +113,6 @@ function AppelProfil() {
       prev.map((e, i) => (i === index ? { ...e, minutes_retard: minutes } : e))
     );
     setShowMinutesSelect(false);
-    // Passer au suivant après sélection des minutes
     if (index < etudiants.length - 1) {
       setTimeout(() => setIndex(index + 1), 300);
     }
@@ -141,13 +135,13 @@ function AppelProfil() {
   const buildPresencesPayload = () =>
     etudiants.map((e) => ({
       id_etudiant: e.id_etudiant,
-      presence: e.presence === "none" ? "P" : e.presence,  // "none" devient "P" (présent) par défaut
+      presence: e.presence === "none" ? "P" : e.presence,
       minutes_retard: e.presence === "R" ? e.minutes_retard : null,
     }));
 
   async function handleSave() {
     if (!idAppel || appelStatut === "valide") {
-      setMessage("❌ Impossible d'enregistrer");
+      setMessage("Impossible d'enregistrer");
       setTimeout(() => setMessage(""), 3000);
       return;
     }
@@ -171,10 +165,10 @@ function AppelProfil() {
         throw new Error(data.error || "Erreur lors de l'enregistrement");
       }
 
-      setMessage("✅ Appel enregistré avec succès !");
+      setMessage("Appel enregistré avec succès !");
       setTimeout(() => setMessage(""), 3000);
     } catch (err) {
-      setMessage(`❌ ${err.message || "Erreur serveur."}`);
+      setMessage(`${err.message || "Erreur serveur."}`);
       setTimeout(() => setMessage(""), 3000);
     } finally {
       setSaving(false);
@@ -183,25 +177,23 @@ function AppelProfil() {
 
   async function handleValidate() {
     if (!idAppel) {
-      setMessage("❌ Impossible de valider : appel inconnu.");
+      setMessage("Impossible de valider : appel inconnu.");
       setTimeout(() => setMessage(""), 3000);
       return;
     }
 
-    // Normaliser les présences pour le récapitulatif
-    // Les étudiants non marqués ("none") sont considérés comme PRÉSENTS par défaut
     const etudiantsNormalises = etudiants.map((e) => ({
       ...e,
       presence:
         e.presence === "P"
           ? "present"
           : e.presence === "R"
-          ? "retard"
-          : e.presence === "A"
-          ? "absent"
-          : e.presence === "none"
-          ? "present"  // "none" devient "present" par défaut
-          : e.presence,
+            ? "retard"
+            : e.presence === "A"
+              ? "absent"
+              : e.presence === "none"
+                ? "present"
+                : e.presence,
       minutes_retard: e.presence === "R" ? e.minutes_retard : null,
     }));
 
@@ -238,11 +230,10 @@ function AppelProfil() {
 
       {message && (
         <div
-          className={`mb-4 p-3 rounded-lg shadow ${
-            message.includes("❌")
+          className={`mb-4 p-3 rounded-lg shadow ${message.includes("Erreur") || message.includes("Impossible")
               ? "bg-red-100 text-red-800"
               : "bg-green-100 text-green-800"
-          }`}
+            }`}
         >
           {message}
         </div>
@@ -255,10 +246,9 @@ function AppelProfil() {
       )}
 
       <h1 className="text-2xl font-bold mb-4 text-center">
-        Appel – Étudiant {index + 1}/{etudiants.length}
+        Appel - Étudiant {index + 1}/{etudiants.length}
       </h1>
 
-      {/* Barre de progression */}
       <div className="w-full bg-gray-200 rounded-full h-2 mb-6">
         <div
           className="bg-blue-600 h-2 rounded-full transition-all duration-300"
@@ -266,19 +256,16 @@ function AppelProfil() {
         ></div>
       </div>
 
-      {/* Carte étudiant */}
       <div className="bg-white rounded-2xl shadow-lg p-6 mb-6">
         <div className="relative flex items-center justify-center mb-4">
-          {/* Bouton précédent */}
           <button
             onClick={goToPrevious}
             disabled={index === 0}
             className="absolute left-0 p-3 rounded-full shadow bg-gray-100 hover:bg-gray-200 transition disabled:opacity-30 disabled:cursor-not-allowed"
           >
-            ← Préc.
+            Préc.
           </button>
 
-          {/* Photo ou initiales */}
           <div className="w-48 h-60 bg-gray-200 rounded-xl shadow-inner flex items-center justify-center overflow-hidden">
             {current?.photo ? (
               <img
@@ -294,13 +281,12 @@ function AppelProfil() {
             )}
           </div>
 
-          {/* Bouton suivant */}
           <button
             onClick={goToNext}
             disabled={index === etudiants.length - 1}
             className="absolute right-0 p-3 rounded-full shadow bg-gray-100 hover:bg-gray-200 transition disabled:opacity-30 disabled:cursor-not-allowed"
           >
-            Suiv. →
+            Suiv.
           </button>
         </div>
 
@@ -308,76 +294,68 @@ function AppelProfil() {
           {current?.prenom} {current?.nom}
         </p>
 
-        {/* Afficher les minutes si retard sélectionné */}
         {current?.presence === "R" && current?.minutes_retard && (
           <p className="text-center text-blue-600 font-semibold mb-4">
             Retard de {current.minutes_retard} minutes
           </p>
         )}
 
-        {/* Statut actuel */}
         <div className="flex justify-center mb-4">
           <span
-            className={`px-4 py-2 rounded-full text-sm font-medium ${
-              current?.presence === "P"
+            className={`px-4 py-2 rounded-full text-sm font-medium ${current?.presence === "P"
                 ? "bg-green-100 text-green-800"
                 : current?.presence === "R"
-                ? "bg-blue-100 text-blue-800"
-                : current?.presence === "A"
-                ? "bg-red-100 text-red-800"
-                : "bg-gray-100 text-gray-600"
-            }`}
+                  ? "bg-blue-100 text-blue-800"
+                  : current?.presence === "A"
+                    ? "bg-red-100 text-red-800"
+                    : "bg-gray-100 text-gray-600"
+              }`}
           >
             {current?.presence === "P"
-              ? "✓ Présent"
+              ? "Présent"
               : current?.presence === "R"
-              ? `⏰ Retard${
-                  current?.minutes_retard ? ` (${current.minutes_retard} min)` : ""
+                ? `Retard${current?.minutes_retard ? ` (${current.minutes_retard} min)` : ""
                 }`
-              : current?.presence === "A"
-              ? "✗ Absent"
-              : "Non marqué"}
+                : current?.presence === "A"
+                  ? "Absent"
+                  : "Non marqué"}
           </span>
         </div>
       </div>
 
-      {/* Boutons de présence ou sélecteur de minutes */}
       {!showMinutesSelect ? (
         <div className="flex flex-col gap-4 mb-6">
           <button
             onClick={() => setPresence("P")}
             disabled={appelStatut === "valide"}
-            className={`py-4 rounded-xl font-bold text-lg transition disabled:opacity-50 ${
-              current?.presence === "P"
+            className={`py-4 rounded-xl font-bold text-lg transition disabled:opacity-50 ${current?.presence === "P"
                 ? "bg-green-600 text-white shadow-lg"
                 : "bg-green-100 text-green-800 hover:bg-green-200"
-            }`}
+              }`}
           >
-            ✅ Présent
+            Présent
           </button>
 
           <button
             onClick={() => setPresence("R")}
             disabled={appelStatut === "valide"}
-            className={`py-4 rounded-xl font-bold text-lg transition disabled:opacity-50 ${
-              current?.presence === "R"
+            className={`py-4 rounded-xl font-bold text-lg transition disabled:opacity-50 ${current?.presence === "R"
                 ? "bg-blue-600 text-white shadow-lg"
                 : "bg-blue-100 text-blue-800 hover:bg-blue-200"
-            }`}
+              }`}
           >
-            ⏰ Retard
+            Retard
           </button>
 
           <button
             onClick={() => setPresence("A")}
             disabled={appelStatut === "valide"}
-            className={`py-4 rounded-xl font-bold text-lg transition disabled:opacity-50 ${
-              current?.presence === "A"
+            className={`py-4 rounded-xl font-bold text-lg transition disabled:opacity-50 ${current?.presence === "A"
                 ? "bg-red-600 text-white shadow-lg"
                 : "bg-red-100 text-red-800 hover:bg-red-200"
-            }`}
+              }`}
           >
-            ❌ Absent
+            Absent
           </button>
         </div>
       ) : (
@@ -392,11 +370,10 @@ function AppelProfil() {
               <button
                 key={min}
                 onClick={() => setMinutesRetard(min)}
-                className={`py-3 rounded-lg font-semibold transition ${
-                  current?.minutes_retard === min
+                className={`py-3 rounded-lg font-semibold transition ${current?.minutes_retard === min
                     ? "bg-blue-600 text-white"
                     : "bg-white text-blue-800 border border-blue-300 hover:bg-blue-100"
-                }`}
+                  }`}
               >
                 {min} min
               </button>
@@ -405,7 +382,6 @@ function AppelProfil() {
           <button
             onClick={() => {
               setShowMinutesSelect(false);
-              // Passer au suivant si retard sans minutes
               if (index < etudiants.length - 1) {
                 setTimeout(() => setIndex(index + 1), 300);
               }
@@ -417,13 +393,12 @@ function AppelProfil() {
         </div>
       )}
 
-      {/* Boutons d'action */}
       <button
         onClick={handleSave}
         disabled={!idAppel || appelStatut === "valide" || saving}
         className="w-full py-3 bg-black text-white rounded-xl hover:bg-gray-900 transition disabled:opacity-50 mb-3"
       >
-        {saving ? "Enregistrement..." : "💾 Enregistrer l'appel"}
+        {saving ? "Enregistrement..." : "Enregistrer l'appel"}
       </button>
 
       <button
@@ -431,25 +406,22 @@ function AppelProfil() {
         disabled={!idAppel}
         className="w-full py-3 bg-blue-600 text-white text-lg rounded-xl shadow hover:bg-blue-700 transition disabled:opacity-50"
       >
-        ✓ Valider l'appel
+        Valider l'appel
       </button>
 
-      {/* Récapitulatif rapide */}
       <div className="mt-6 p-4 bg-gray-50 rounded-xl">
         <h3 className="font-semibold mb-2 text-center">Récapitulatif</h3>
         <div className="flex justify-around text-sm">
           <span className="text-green-600">
-            ✓{" "}
             {etudiants.filter((e) => e.presence === "P").length} présents
           </span>
           <span className="text-blue-600">
-            ⏰ {etudiants.filter((e) => e.presence === "R").length} retards
+            {etudiants.filter((e) => e.presence === "R").length} retards
           </span>
           <span className="text-red-600">
-            ✗ {etudiants.filter((e) => e.presence === "A").length} absents
+            {etudiants.filter((e) => e.presence === "A").length} absents
           </span>
           <span className="text-gray-500">
-            ?{" "}
             {etudiants.filter((e) => e.presence === "none").length} non marqués
           </span>
         </div>

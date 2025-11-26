@@ -60,9 +60,8 @@ CREATE TABLE utilisateurs (
     role VARCHAR(20) NOT NULL CHECK (role IN ('scolarite', 'enseignant')),
     nom VARCHAR(100) NOT NULL,
     prenom VARCHAR(100) NOT NULL,
-    email VARCHAR(100) NOT NULL UNIQUE,
-    reset_token VARCHAR(255),
-    reset_token_expiry TIMESTAMP
+    promotion VARCHAR(10),
+    email VARCHAR(100) NOT NULL UNIQUE
 );
 
 CREATE INDEX idx_utilisateurs_login ON utilisateurs(login);
@@ -73,11 +72,12 @@ CREATE TABLE cours (
     id_cours SERIAL PRIMARY KEY,
     id_matiere INTEGER NOT NULL,
     id_enseignant INTEGER,
-    id_salle INTEGER,
+    id_salle VARCHAR(10),
     id_groupe INTEGER NOT NULL,
     date_cours DATE NOT NULL,
     heure_debut TIME NOT NULL,
     heure_fin TIME NOT NULL,
+    notification_envoyee BOOLEAN DEFAULT FALSE,
     
     FOREIGN KEY (id_matiere) REFERENCES matiere(id_matiere) ON DELETE RESTRICT,
     FOREIGN KEY (id_enseignant) REFERENCES utilisateurs(id_utilisateur) ON DELETE SET NULL,
@@ -96,7 +96,7 @@ CREATE TABLE appel (
     id_appel SERIAL PRIMARY KEY,
     id_cours INTEGER NOT NULL UNIQUE,
     date_appel TIMESTAMP DEFAULT NOW(),
-    statut VARCHAR(20) DEFAULT 'en_cours' CHECK (statut IN ('en_cours', 'valide', 'annule')),
+    statut VARCHAR(20) DEFAULT 'en_cours' CHECK (statut IN ('en_cours', 'valide', 'annule', 'expire')),
     
     FOREIGN KEY (id_cours) REFERENCES cours(id_cours) ON DELETE CASCADE
 );
@@ -110,6 +110,7 @@ CREATE TABLE eappel (
     id_etudiant INTEGER NOT NULL,
     id_appel INTEGER NOT NULL,
     presence VARCHAR(10) NOT NULL CHECK (presence IN ('present', 'absent', 'retard')),
+    minutes_retard INTEGER,
     
     FOREIGN KEY (id_etudiant) REFERENCES etudiants(id_etudiant) ON DELETE CASCADE,
     FOREIGN KEY (id_appel) REFERENCES appel(id_appel) ON DELETE CASCADE,
@@ -207,9 +208,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-ALTER TABLE eappel ADD COLUMN IF NOT EXISTS minutes_retard INTEGER;
 
-ALTER TABLE appel DROP CONSTRAINT IF EXISTS appel_statut_check;
-ALTER TABLE appel ADD CONSTRAINT appel_statut_check CHECK (statut IN ('en_cours', 'valide', 'annule', 'expire'));
-ALTER TABLE utilisateurs ADD COLUMN IF NOT EXISTS promotion VARCHAR(10);
+
+
 SELECT 'Base de donnees creee avec succes !' AS message;
