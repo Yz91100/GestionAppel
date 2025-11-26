@@ -25,11 +25,18 @@ async function afficherUtilisateurs(req, res, next) {
 async function ajouterUtilisateur(req, res, next) {
   try {
     const {
-      login, mot_de_passe, role, nom, prenom, email,
+      login, mot_de_passe, role, nom, prenom, email, promotion,
     } = req.body || {};
 
     if (!login || !mot_de_passe || !role || !nom || !prenom || !email) {
       return res.status(400).json({ error: 'Champs manquants' });
+    }
+
+
+    if (role === 'scolarite' && !promotion) {
+      return res.status(400).json({ 
+        error: 'La promotion est obligatoire pour une scolarité' 
+      });
     }
 
     const hashedPassword = await bcrypt.hash(mot_de_passe, SALT_ROUNDS);
@@ -40,6 +47,7 @@ async function ajouterUtilisateur(req, res, next) {
       nom,
       prenom,
       email,
+      promotion: role === 'scolarite' ? promotion : null,
     });
 
     return res.status(201).json({
