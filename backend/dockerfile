@@ -1,0 +1,30 @@
+# Image de base Node.js
+FROM node:18-alpine
+
+# Installer les dépendances de build pour bcrypt
+RUN apk add --no-cache python3 make g++
+
+# Dossier de travail dans le conteneur
+WORKDIR /app
+
+# Copier les fichiers package.json
+COPY package*.json ./
+
+# Supprimer node_modules local s'il existe et installer les dépendances
+RUN rm -rf node_modules && npm install --build-from-source
+
+# Copier le reste du code source (sauf node_modules via .dockerignore)
+COPY . .
+
+# Rendre le script d'initialisation exécutable
+RUN chmod +x scripts/docker-entrypoint.sh
+
+# Variables d'environnement par défaut
+ENV PORT=3000
+ENV NODE_ENV=production
+
+# Port exposé
+EXPOSE 3000
+
+# Utiliser le script d'entrée personnalisé
+ENTRYPOINT ["sh", "scripts/docker-entrypoint.sh"]

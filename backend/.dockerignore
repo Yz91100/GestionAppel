@@ -1,0 +1,19 @@
+# Node modules (IMPORTANT: exclure pour éviter les binaires Windows)
+node_modules
+node_modules/
+**/node_modules
+
+# Logs
+npm-debug.log
+*.log
+
+# Environnement local
+.env
+
+# Git
+.git
+.gitignore
+
+# Cache
+.cache
+.vscode
