@@ -16,6 +16,8 @@ function TeacherHome() {
   const [loading, setLoading] = useState(true);
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
   const [notificationCheckInterval, setNotificationCheckInterval] = useState(null);
+  const NOTIF_CHECK_INTERVAL =
+    Number(import.meta.env.VITE_NOTIF_CHECK_INTERVAL_MS) || 60000;
 
   const navigate = useNavigate();
   useNavigationHistory();
@@ -92,12 +94,10 @@ function TeacherHome() {
       // Vérifier immédiatement
       checkAndNotifyUpcomingCourses(todaysCourses);
 
-      // Puis vérifier toutes les 1 minute (60 secondes) POUR LE TEST
-      // À changer en: 1.5 * 60 * 60 * 1000 (1h30) pour la production
+      
       const interval = setInterval(() => {
         checkAndNotifyUpcomingCourses(todaysCourses);
-      }, 60 * 1000); // 1 minute pour le test
-
+      }, NOTIF_CHECK_INTERVAL);
       setNotificationCheckInterval(interval);
 
       return () => clearInterval(interval);
