@@ -2,7 +2,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-d
 import { useState, useEffect } from "react";
 import Login from "./components/Login";
 import Header from "./components/Header";
-import TeacherHome from "./pages/TeacherHome";
+import EnseignantHome from "./pages/EnseignantHome";
 import AppelEnseignant from "./pages/AppelEnseignant.jsx";
 import AppelModeSelection from "./pages/AppelModeSelection.jsx";
 import AppelProfil from "./pages/AppelProfil.jsx";
@@ -134,7 +134,7 @@ function App() {
           path="/enseignant"
           element={
             user?.role === "enseignant" ? (
-              <ProtectedLayout component={TeacherHome} />
+              <ProtectedLayout component={EnseignantHome} />
             ) : (
               <Navigate to="/login" />
             )

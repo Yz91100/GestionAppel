@@ -7,10 +7,10 @@ const options = {
     info: {
       title: 'API Gestion de Présence - Documentation',
       version: '1.0.0',
-      description: 'API REST pour la gestion des présences et absences des étudiants',
+      description: 'API REST pour la gestion des présences et absences des étudiants - Projet TSE 2025',
       contact: {
-        name: 'Support API',
-        email: 'support@example.com'
+        name: 'Équipe TSE',
+        email: 'support@tse.com'
       }
     },
     servers: [
@@ -18,6 +18,14 @@ const options = {
         url: `http://localhost:${process.env.PORT || 3000}`,
         description: 'Serveur de développement'
       }
+    ],
+    tags: [
+      { name: 'Auth', description: 'Authentification et gestion des mots de passe' },
+      { name: 'Utilisateurs', description: 'Gestion des utilisateurs' },
+      { name: 'Appel', description: 'Gestion des appels (enseignant)' },
+      { name: 'Enseignant', description: 'Routes spécifiques enseignant' },
+      { name: 'Scolarité', description: 'Routes spécifiques scolarité' },
+      { name: 'Étudiants', description: 'Gestion des étudiants' }
     ],
     components: {
       securitySchemes: {
@@ -38,269 +46,228 @@ const options = {
             }
           }
         },
+        Success: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean' },
+            message: { type: 'string' }
+          }
+        },
         LoginRequest: {
           type: 'object',
-          required: ['mdp'],
+          required: ['login', 'mdp'],
           properties: {
-            email: {
-              type: 'string',
-              format: 'email',
-              description: 'Email de l\'utilisateur (optionnel si login fourni)'
-            },
             login: {
               type: 'string',
-              description: 'Login de l\'utilisateur (optionnel si email fourni)'
+              description: 'Login de l\'utilisateur',
+              example: 'prof_1'
             },
             mdp: {
               type: 'string',
               format: 'password',
-              description: 'Mot de passe'
+              description: 'Mot de passe',
+              example: 'future'
             }
           }
         },
         LoginResponse: {
           type: 'object',
           properties: {
-            ok: {
-              type: 'boolean'
-            },
-            token: {
-              type: 'string',
-              description: 'Token JWT pour l\'authentification'
-            },
-            user: {
-              type: 'object',
-              properties: {
-                id_utilisateur: {
-                  type: 'integer'
-                },
-                login: {
-                  type: 'string'
-                },
-                role: {
-                  type: 'string',
-                  enum: ['scolarite', 'enseignant', 'etudiant']
-                },
-                nom: {
-                  type: 'string'
-                },
-                prenom: {
-                  type: 'string'
-                }
-              }
-            }
+            ok: { type: 'boolean' },
+            token: { type: 'string', description: 'Token JWT' },
+            user: { $ref: '#/components/schemas/Utilisateur' }
           }
         },
         Utilisateur: {
           type: 'object',
           properties: {
-            id_utilisateur: {
-              type: 'integer'
-            },
-            login: {
-              type: 'string'
-            },
-            nom: {
-              type: 'string'
-            },
-            prenom: {
-              type: 'string'
-            },
-            email: {
-              type: 'string',
-              format: 'email'
-            },
-            role: {
-              type: 'string',
-              enum: ['scolarite', 'enseignant', 'etudiant']
-            }
+            id_utilisateur: { type: 'integer' },
+            login: { type: 'string' },
+            nom: { type: 'string' },
+            prenom: { type: 'string' },
+            email: { type: 'string', format: 'email' },
+            role: { type: 'string', enum: ['scolarite', 'enseignant'] },
+            promotion: { type: 'string', nullable: true }
           }
         },
         CreateUtilisateur: {
           type: 'object',
           required: ['login', 'mot_de_passe', 'role', 'nom', 'prenom', 'email'],
           properties: {
-            login: {
-              type: 'string'
-            },
-            mot_de_passe: {
-              type: 'string',
-              format: 'password'
-            },
-            role: {
-              type: 'string',
-              enum: ['scolarite', 'enseignant', 'etudiant']
-            },
-            nom: {
-              type: 'string'
-            },
-            prenom: {
-              type: 'string'
-            },
-            email: {
-              type: 'string',
-              format: 'email'
-            }
+            login: { type: 'string' },
+            mot_de_passe: { type: 'string', format: 'password' },
+            role: { type: 'string', enum: ['scolarite', 'enseignant'] },
+            nom: { type: 'string' },
+            prenom: { type: 'string' },
+            email: { type: 'string', format: 'email' }
+          }
+        },
+        ChangePasswordRequest: {
+          type: 'object',
+          required: ['ancien_mdp', 'nouveau_mdp'],
+          properties: {
+            ancien_mdp: { type: 'string', format: 'password' },
+            nouveau_mdp: { type: 'string', format: 'password' }
           }
         },
         ForgotPasswordRequest: {
           type: 'object',
           required: ['email'],
           properties: {
-            email: {
-              type: 'string',
-              format: 'email'
-            }
+            email: { type: 'string', format: 'email' }
           }
         },
         ResetPasswordRequest: {
           type: 'object',
           required: ['token', 'newPassword'],
           properties: {
-            token: {
-              type: 'string'
+            token: { type: 'string' },
+            newPassword: { type: 'string', format: 'password' }
+          }
+        },
+        Etudiant: {
+          type: 'object',
+          properties: {
+            id_etudiant: { type: 'integer' },
+            nom: { type: 'string' },
+            prenom: { type: 'string' },
+            photo: { type: 'string', nullable: true }
+          }
+        },
+        EtudiantPresence: {
+          type: 'object',
+          properties: {
+            id_etudiant: { type: 'integer' },
+            nom: { type: 'string' },
+            prenom: { type: 'string' },
+            photo: { type: 'string', nullable: true },
+            presence: { type: 'string', enum: ['present', 'absent', 'retard'], nullable: true },
+            minutes_retard: { type: 'integer', nullable: true }
+          }
+        },
+        Groupe: {
+          type: 'object',
+          properties: {
+            id_groupe: { type: 'integer' },
+            nom_groupe: { type: 'string' },
+            type_groupe: { type: 'string' },
+            promotion: { type: 'string' }
+          }
+        },
+        Matiere: {
+          type: 'object',
+          properties: {
+            id_matiere: { type: 'integer' },
+            nom_cours: { type: 'string' }
+          }
+        },
+        Cours: {
+          type: 'object',
+          properties: {
+            id_cours: { type: 'integer' },
+            nom_cours: { type: 'string' },
+            nom_groupe: { type: 'string' },
+            date_cours: { type: 'string', format: 'date' },
+            heure_debut: { type: 'string' },
+            heure_fin: { type: 'string' },
+            id_salle: { type: 'integer' },
+            id_appel: { type: 'integer', nullable: true },
+            appel_statut: { type: 'string', enum: ['en_cours', 'valide', 'annule', 'expire'], nullable: true }
+          }
+        },
+        Appel: {
+          type: 'object',
+          properties: {
+            id_appel: { type: 'integer' },
+            id_cours: { type: 'integer' },
+            date_appel: { type: 'string', format: 'date-time' },
+            statut: { type: 'string', enum: ['en_cours', 'valide', 'annule', 'expire'] }
+          }
+        },
+        AppelDetails: {
+          type: 'object',
+          properties: {
+            id_appel: { type: 'integer' },
+            id_cours: { type: 'integer' },
+            date_appel: { type: 'string', format: 'date-time' },
+            statut: { type: 'string' },
+            nom_cours: { type: 'string' },
+            date_cours: { type: 'string', format: 'date' },
+            heure_debut: { type: 'string' },
+            heure_fin: { type: 'string' },
+            etudiants: {
+              type: 'array',
+              items: { $ref: '#/components/schemas/EtudiantPresence' }
             },
-            newPassword: {
-              type: 'string',
-              format: 'password'
+            nb_presents: { type: 'integer' },
+            nb_absents: { type: 'integer' },
+            nb_retards: { type: 'integer' }
+          }
+        },
+        PresenceUpdate: {
+          type: 'object',
+          required: ['id_etudiant', 'presence'],
+          properties: {
+            id_etudiant: { type: 'integer' },
+            presence: { type: 'string', enum: ['present', 'absent', 'retard', 'P', 'A', 'R'] },
+            minutes_retard: { type: 'integer', nullable: true }
+          }
+        },
+        EnregistrerAppelRequest: {
+          type: 'object',
+          required: ['presences'],
+          properties: {
+            presences: {
+              type: 'array',
+              items: { $ref: '#/components/schemas/PresenceUpdate' }
             }
           }
         },
-        ChangePasswordRequest: {
+        HistoriqueAppel: {
           type: 'object',
-          required: ['userId', 'currentPassword', 'newPassword'],
           properties: {
-            userId: {
-              type: 'string'
-            },
-            currentPassword: {
-              type: 'string',
-              format: 'password'
-            },
-            newPassword: {
-              type: 'string',
-              format: 'password'
+            id_appel: { type: 'integer' },
+            id_cours: { type: 'integer' },
+            date_appel: { type: 'string', format: 'date-time' },
+            statut: { type: 'string' },
+            nom_cours: { type: 'string' },
+            nom_groupe: { type: 'string' },
+            date_cours: { type: 'string', format: 'date' },
+            heure_debut: { type: 'string' },
+            heure_fin: { type: 'string' },
+            id_salle: { type: 'integer' },
+            nb_presents: { type: 'integer' },
+            nb_absents: { type: 'integer' },
+            nb_retards: { type: 'integer' },
+            etudiants: {
+              type: 'array',
+              items: { $ref: '#/components/schemas/EtudiantPresence' }
             }
           }
         },
         Absence: {
           type: 'object',
           properties: {
-            id_etudiant: {
-              type: 'integer'
-            },
-            nom: {
-              type: 'string'
-            },
-            prenom: {
-              type: 'string'
-            },
-            photo: {
-              type: 'string',
-              nullable: true
-            },
-            nom_cours: {
-              type: 'string'
-            },
-            date_cours: {
-              type: 'string',
-              format: 'date'
-            },
-            creneau: {
-              type: 'string'
-            }
+            id_etudiant: { type: 'integer' },
+            nom: { type: 'string' },
+            prenom: { type: 'string' },
+            photo: { type: 'string', nullable: true },
+            nom_cours: { type: 'string' },
+            date_cours: { type: 'string', format: 'date' },
+            creneau: { type: 'string' }
           }
         },
         HistoriqueEtudiant: {
           type: 'object',
           properties: {
-            id_appel: {
-              type: 'integer'
-            },
-            date_cours: {
-              type: 'string',
-              format: 'date'
-            },
-            creneau: {
-              type: 'string'
-            },
-            nom_cours: {
-              type: 'string'
-            },
-            presence: {
-              type: 'string',
-              enum: ['present', 'absent', 'retard']
-            },
-            nom_enseignant: {
-              type: 'string'
-            },
-            prenom_enseignant: {
-              type: 'string'
-            }
-          }
-        },
-        AppelDetails: {
-          type: 'object',
-          properties: {
-            id_appel: {
-              type: 'integer'
-            },
-            id_cours: {
-              type: 'integer'
-            },
-            date_cours: {
-              type: 'string',
-              format: 'date'
-            },
-            creneau: {
-              type: 'string'
-            },
-            nom_cours: {
-              type: 'string'
-            },
-            presences: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  id_etudiant: {
-                    type: 'integer'
-                  },
-                  nom: {
-                    type: 'string'
-                  },
-                  prenom: {
-                    type: 'string'
-                  },
-                  presence: {
-                    type: 'string',
-                    enum: ['present', 'absent', 'retard']
-                  }
-                }
-              }
-            }
-          }
-        },
-        UpdateAppelRequest: {
-          type: 'object',
-          required: ['presences'],
-          properties: {
-            presences: {
-              type: 'array',
-              items: {
-                type: 'object',
-                required: ['id_etudiant', 'presence'],
-                properties: {
-                  id_etudiant: {
-                    type: 'integer'
-                  },
-                  presence: {
-                    type: 'string',
-                    enum: ['present', 'absent', 'retard']
-                  }
-                }
-              }
-            }
+            id_appel: { type: 'integer' },
+            date_cours: { type: 'string', format: 'date' },
+            creneau: { type: 'string' },
+            nom_cours: { type: 'string' },
+            presence: { type: 'string', enum: ['present', 'absent', 'retard'] },
+            minutes_retard: { type: 'integer', nullable: true },
+            nom_enseignant: { type: 'string' },
+            prenom_enseignant: { type: 'string' }
           }
         }
       }

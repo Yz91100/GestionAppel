@@ -7,7 +7,7 @@ function AppelReview() {
   const navigate = useNavigate();
   useNavigationHistory();
 
-  // On récupère l’objet envoyé depuis TeacherHome
+  // On récupère l'objet envoyé depuis EnseignantHome
   const appel = location.state?.appel;
 
   if (!appel) {
