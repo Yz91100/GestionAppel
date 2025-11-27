@@ -313,15 +313,15 @@ function EnseignantHome() {
                   </h3>
 
                   <p className="text-gray-600 mt-1">
-                    ⏰ {course.heure_debut} → {course.heure_fin}
+                     {course.heure_debut} → {course.heure_fin}
                   </p>
 
                   <p className="text-gray-600">
-                    📅 {course.date_cours}
+                     {course.date_cours}
                   </p>
 
                   <p className="text-gray-600">
-                    👥 Groupe : {course.nom_groupe}
+                     Groupe : {course.nom_groupe}
                   </p>
 
                   <p className="text-xs font-bold text-red-600 mt-1">
