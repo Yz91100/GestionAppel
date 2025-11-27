@@ -10,7 +10,7 @@ import {
   cleanupOldNotifications,
 } from "../services/notificationService";
 
-function TeacherHome() {
+function EnseignantHome() {
   const [cours, setCours] = useState([]);
   const [loading, setLoading] = useState(true);
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
@@ -382,4 +382,4 @@ function TeacherHome() {
   );
 }
 
-export default TeacherHome;
+export default EnseignantHome;
