@@ -98,9 +98,33 @@ router.post('/reset-password', authController.resetPassword);
  *             $ref: '#/components/schemas/ChangePasswordRequest'
  *     responses:
  *       200:
- *         description: Mot de passe modifié
+ *         description: Mot de passe modifié avec succès
+ *       400:
+ *         description: Ancien mot de passe incorrect
+ *       401:
+ *         description: Non authentifié
  */
-router.post('/change-password', verifierToken, modifierMotDePasse); // Vérification du token ici
+router.post('/change-password', verifierToken, modifierMotDePasse);
+
+/**
+ * @swagger
+ * /api/auth/change-password:
+ *   post:
+ *     summary: Changer le mot de passe (route alternative)
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/ChangePasswordRequest'
+ *     responses:
+ *       200:
+ *         description: Mot de passe modifié avec succès
+ */
+router.post('/auth/change-password', verifierToken, modifierMotDePasse);
 
 /**
  * @swagger

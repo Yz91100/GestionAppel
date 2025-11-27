@@ -40,7 +40,7 @@ function EtudiantDetails() {
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-5xl mx-auto px-4 py-6">
         <div className="mb-6">
-          <BackButton />
+          <BackButton homeOnly={true} />
         </div>
 
         <div className="bg-white p-6 rounded-lg shadow mb-6">
