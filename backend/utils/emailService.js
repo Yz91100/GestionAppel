@@ -37,11 +37,11 @@ exports.sendResetEmail = async (email, resetToken) => {
     const mailOptions = {
       from: process.env.EMAIL_FROM,
       to: email,
-      subject: 'Réinitialisation de votre mot de passe - DOTIONER',
+      subject: 'Réinitialisation de votre mot de passe',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
           <div style="text-align: center; margin-bottom: 30px;">
-            <h1 style="color: #333; margin: 0;">DOTIONER</h1>
+            <h1 style="color: #333; margin: 0;">Réinitialisation du mot de passe</h1>
             <p style="color: #666; margin: 5px 0 0 0;">Réinitialisation de mot de passe</p>
           </div>
           
@@ -65,12 +65,12 @@ exports.sendResetEmail = async (email, resetToken) => {
           <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 30px 0;">
           
           <div style="text-align: center; color: #999; font-size: 12px;">
-            <p>Équipe DOTIONER</p>
+            <p>Réinitialisation de votre mot de passe</p>
             <p>Si vous rencontrez des problèmes, contactez-nous à ${process.env.EMAIL_FROM}</p>
           </div>
         </div>
       `,
-      text: `Réinitialisation de mot de passe DOTIONER\n\nCliquez sur ce lien pour réinitialiser votre mot de passe : ${resetUrl}\n\nCe lien expirera dans 1 heure.`
+      text: `Réinitialisation de mot de passe \n\nCliquez sur ce lien pour réinitialiser votre mot de passe : ${resetUrl}\n\nCe lien expirera dans 1 heure.`
     };
 
     await mailer.sendMail(mailOptions);

@@ -1,3 +1,6 @@
+
+
+
 import { useNavigate, useLocation } from 'react-router-dom';
 
 export default function BackButton({ className = '', homeOnly = false }) {
@@ -31,7 +34,7 @@ export default function BackButton({ className = '', homeOnly = false }) {
       return;
     }
 
-    // Vérifier si on est sur une page de détail (contient un ID dans l'URL)
+    
     const currentPath = location.pathname;
     const user = localStorage.getItem('user');
     
@@ -44,29 +47,22 @@ export default function BackButton({ className = '', homeOnly = false }) {
       const userData = JSON.parse(user);
       const role = userData.role;
 
-      // Pages où on doit retourner à l'accueil du rôle plutôt qu'utiliser l'historique
-      const shouldGoHome = 
-        // Scolarité - pages de détail
-        (role === 'scolarite' && currentPath.includes('/scolarite/etudiant/')) ||
-        (role === 'scolarite' && currentPath.includes('/scolarite/appel/')) ||
-        (role === 'scolarite' && currentPath === '/scolarite/users') ||
-        // Enseignant - pages de détail
-        (role === 'enseignant' && currentPath.includes('/enseignant/appel/')) ||
-        (role === 'enseignant' && currentPath.includes('/enseignant/historique'));
+      
+      const isRootPage = 
+        currentPath === '/scolarite' ||
+        currentPath === '/enseignant' ||
+        currentPath === '/' ||
+        currentPath === '/admin';
 
-      if (shouldGoHome) {
+      
+      if (isRootPage) {
         goToHome();
-      } else if (window.history.length > 2) {
-        // Vérifier que la page précédente n'est pas le login
-        const referrer = document.referrer;
-        if (referrer && (referrer.includes('/login') || referrer.includes('/forgot-password'))) {
-          goToHome();
-        } else {
-          navigate(-1);
-        }
-      } else {
-        goToHome();
+        return;
       }
+
+      
+      navigate(-1);
+
     } catch {
       goToHome();
     }
@@ -83,3 +79,7 @@ export default function BackButton({ className = '', homeOnly = false }) {
     </button>
   );
 }
+
+
+
+
