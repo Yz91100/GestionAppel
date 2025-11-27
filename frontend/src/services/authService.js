@@ -10,7 +10,7 @@ export const login = async (login, password) => {
   try {
     const response = await axios.post(`${API_URL}/login`, {
       login,
-      mdp: password
+      mdp: password 
     });
     
     if (response.data.ok && response.data.token) {
